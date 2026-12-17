@@ -392,14 +392,7 @@ body.savia5 .arbol { filter: brightness(1.25) saturate(1.3); }
   animation: none;
 }
 .marco.sacude { animation: sacude calc(.35s * var(--vel)) ease-out; }
-.tronco {
-  position: absolute; z-index: 3; pointer-events: none;
-  top: calc(var(--bt) * -1); right: calc(var(--br) * -1); bottom: calc(var(--bb) * -1); left: calc(var(--bl) * -1);
-  border-style: solid; border-width: var(--bt) var(--br) var(--bb) var(--bl);
-  border-image: url(img/marco.webp) 259 203 234 200 stretch;
-  filter: drop-shadow(0 10px 18px #000b);
-  transition: filter .5s;
-}
+.tronco { position: absolute; inset: 0; z-index: 3; pointer-events: none; filter: drop-shadow(0 10px 18px #000b); transition: filter .5s; }
 .marco.abre .tronco { animation: abre-tronco calc(.8s * var(--vel)) ease-out; }
 @keyframes abre-tronco { 30% { filter: drop-shadow(0 0 24px #3ff5d4) brightness(1.5); } }
 body.savia3 .tronco { filter: drop-shadow(0 0 10px #3ff5d4aa) brightness(1.1); }
@@ -631,3 +624,51 @@ body.bono .corredora { opacity: 0; transition: opacity .4s; }
   .escena { padding-top: 34px; }
   .regla { max-width: 37%; white-space: normal; font-size: 11px; line-height: 1.2; text-align: left; }
 }
+
+/* ---------- Marco por piezas ---------- */
+.marco { --hs: calc(var(--s) * .8); }
+.tronco { --o: calc(var(--b) * -0.4); --c: calc(var(--s) * 0.95); --sh: calc(var(--s) * 0.6); --sr: calc(var(--s) * 0.5); }
+.m { position: absolute; display: block; background-repeat: no-repeat; background-size: 100% 100%; }
+.m-arriba { left: var(--o); right: var(--o); top: calc(var(--o) - 83.5 * var(--s)); height: calc(137 * var(--s));
+  background: url(img/marco/borde-arriba.webp) repeat-x 0 0 / auto 100%; }
+.m-abajo { left: var(--o); right: var(--o); bottom: calc(var(--o) - 67 * var(--s)); height: calc(177 * var(--s));
+  background: url(img/marco/borde-abajo.webp) repeat-x 0 0 / auto 100%; }
+.m-izq { top: var(--o); bottom: var(--o); left: calc(var(--o) - 98.5 * var(--s)); width: calc(186 * var(--s));
+  background: url(img/marco/borde-izq.webp) repeat-y 0 0 / 100% auto; }
+.m-der { top: var(--o); bottom: var(--o); right: calc(var(--o) - 99.5 * var(--s)); width: calc(186 * var(--s));
+  background: url(img/marco/borde-der.webp) repeat-y 0 0 / 100% auto; }
+.m-esq.ai { background-image: url(img/marco/esq-ai.webp); width: calc(359 * var(--c)); height: calc(284 * var(--c)); left: calc(var(--o) - 108.5 * var(--c)); top: calc(var(--o) - 112.5 * var(--c)); }
+.m-esq.ad { background-image: url(img/marco/esq-ad.webp); width: calc(357 * var(--c)); height: calc(284 * var(--c)); right: calc(var(--o) - 109 * var(--c)); top: calc(var(--o) - 112.5 * var(--c)); }
+.m-esq.bi { background-image: url(img/marco/esq-bi.webp); width: calc(365 * var(--c)); height: calc(268 * var(--c)); left: calc(var(--o) - 150 * var(--c)); bottom: calc(var(--o) - 80 * var(--c)); }
+.m-esq.bd { background-image: url(img/marco/esq-bd.webp); width: calc(365 * var(--c)); height: calc(271 * var(--c)); right: calc(var(--o) - 150 * var(--c)); bottom: calc(var(--o) - 80 * var(--c)); }
+.m-cresta { background-image: url(img/marco/cresta.webp); width: calc(708 * var(--s) * .8); height: calc(253 * var(--s) * .8); left: 50%; top: calc(var(--o) - 156 * var(--s) * .8); transform: translateX(-50%); }
+.m-rama { width: calc(641 * var(--sr)); height: calc(391 * var(--sr)); bottom: 12%; transform-origin: var(--ox) 75%; transition: transform .8s cubic-bezier(.3,1.4,.5,1); }
+.m-rama.izq { --ox: 90%; background-image: url(img/marco/rama-izq.webp); left: calc(var(--o) - 577 * var(--sr)); }
+.m-rama.der { --ox: 10%; background-image: url(img/marco/rama-der.webp); right: calc(var(--o) - 577 * var(--sr)); }
+.m-rama.brota { animation: brota-rama 1s cubic-bezier(.3,1.5,.5,1); }
+@keyframes brota-rama { 0% { transform: scale(.1) rotate(8deg); opacity: .2; } 60% { transform: scale(1.12); opacity: 1; } }
+.hueco { position: absolute; z-index: 4; pointer-events: none; width: calc(532 * var(--hs)); height: calc(534 * var(--hs)); top: calc(var(--b) * -0.3);
+  background: no-repeat center / 100% 100%; filter: drop-shadow(0 8px 12px #000a); }
+.hueco.izq { background-image: url(img/marco/hueco-izq.webp); left: calc(var(--b) * -0.4 - 438 * var(--hs)); }
+.hueco.der { background-image: url(img/marco/hueco-der.webp); right: calc(var(--b) * -0.4 - 438 * var(--hs)); }
+/* la mochila y la cadena viven dentro de los huecos del tronco */
+@media (min-width: 701px) {
+  .mochila, .combo { z-index: 15; top: calc(var(--b) * -0.3 + 158 * var(--hs)); width: calc(262 * var(--hs)); height: calc(200 * var(--hs));
+    min-width: 0; padding: 4px 2px; box-sizing: border-box; justify-content: center; gap: 1px;
+    background: radial-gradient(ellipse at 50% 40%, #00000033, #00000000 70%); border: 0; border-radius: 30%; box-shadow: none; }
+  .mochila { right: auto; left: calc(var(--b) * -0.4 - 293 * var(--hs)); }
+  .combo { left: auto; right: calc(var(--b) * -0.4 - 295 * var(--hs)); }
+  .mochila small, .combo small { font-size: 10px; letter-spacing: .08em; }
+  .mochila b { font-size: calc(var(--cell) * .3); }
+  .mochila-fila img { width: calc(var(--cell) * .3); height: auto; }
+  .mochila-barra { width: 80%; }
+  .mochila em { font-size: 10px; }
+  .mochila em.tira { font-size: 10px; max-width: 95%; line-height: 1.1; }
+  .combo b { font-size: calc(var(--cell) * .5); }
+  .combo-barra i { width: 8px; }
+  .mochila.llena { box-shadow: 0 0 22px #ffd45c88; border: 0; }
+  .combo.max { box-shadow: 0 0 22px #ffd45c88; border: 0; }
+  .combo { opacity: .35; transform: none; }
+  .combo.ve { opacity: 1; }
+}
+@media (max-width: 700px) { .hueco, .m-rama { display: none; } }

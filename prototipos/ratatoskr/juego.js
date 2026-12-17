@@ -87,27 +87,30 @@
   // ---------- Tamaño: la grilla entra entera con 8 filas en cualquier pantalla ----------
   // El marco es una sola imagen: el hueco mide 665x907 px en el original y los bordes
   // (arriba, derecha, abajo, izquierda) 259, 203, 234 y 200 px. Se escala con la grilla.
-  var HUECO_ANCHO = 665, BORDE = [259, 203, 234, 200];
+  // El marco es de piezas (esquinas, tramos que se repiten, cresta, huecos y ramas). b = grosor de la corteza.
+  var KB = 0.75, PT = 0.47, PB = 0.65, PS = 0.35;
   function medir() {
     var escena = $('escena').getBoundingClientRect();
     var angosta = window.innerWidth <= 700;
-    var F = angosta ? 0.5 : 0.62;               // qué tan grueso se ve el marco respecto de la grilla
     gap = window.innerWidth <= 560 ? 3 : 4;
-    var ancho = window.innerWidth * (angosta ? 1.04 : 0.96);
+    var ancho = window.innerWidth * (angosta ? 1.0 : 0.96);
     var alto = escena.height - 34 - (angosta ? 34 : 0); // en celu deja lugar arriba para la ardilla
-    // ancho total = 6c(1 + F·(200+203)/665) ; alto total = 8c + F·(259+234)/665·6c (+ huecos)
-    var kx = 1 + F * (BORDE[1] + BORDE[3]) / HUECO_ANCHO, ky = F * (BORDE[0] + BORDE[2]) / HUECO_ANCHO;
-    var porAncho = ancho / (M.COLS_MAX + 6 * (kx - 1)) - gap, porAlto = alto / (M.FILAS_MAX + 6 * ky) - gap;
+    // en compu, a los costados van los huecos (mochila y cadena) y las ramas: ~3,4 b de cada lado
+    var lados = angosta ? 2 * 1.15 * KB : 2 * 4.2 * KB;
+    var porAncho = ancho / (M.COLS_MAX + lados) - gap;
+    var porAlto = alto / (M.FILAS_MAX + (1.35 + 1.3) * KB) - gap;
     celda = Math.max(30, Math.min(92, Math.floor(Math.min(porAncho, porAlto))));
-    var k = F * (6 * celda + 5 * gap) / HUECO_ANCHO;
+    var b = celda * KB;
     var raiz = document.documentElement.style;
     raiz.setProperty('--cell', celda + 'px');
     raiz.setProperty('--gap', gap + 'px');
-    raiz.setProperty('--bt', Math.round(BORDE[0] * k) + 'px');
-    raiz.setProperty('--br', Math.round(BORDE[1] * k) + 'px');
-    raiz.setProperty('--bb', Math.round(BORDE[2] * k) + 'px');
-    raiz.setProperty('--bl', Math.round(BORDE[3] * k) + 'px');
-    bordes = BORDE.map(function (b) { return b * k; });
+    raiz.setProperty('--b', b.toFixed(1) + 'px');
+    raiz.setProperty('--s', (b / 97).toFixed(4) + 'px');
+    bordes = [1.35 * b, 1.15 * b, 1.3 * b, 1.15 * b];
+    raiz.setProperty('--bt', Math.round(bordes[0]) + 'px');
+    raiz.setProperty('--br', Math.round(bordes[1]) + 'px');
+    raiz.setProperty('--bb', Math.round(bordes[2]) + 'px');
+    raiz.setProperty('--bl', Math.round(bordes[3]) + 'px');
     raiz.setProperty('--rs', (celda * 1.4 * 1.5 / 815).toFixed(4));
     fichas.forEach(function (f, r) { f.forEach(function (el, c) { if (el) mover(el, r, c); }); });
   }
@@ -121,7 +124,7 @@
     var pos = 0.08, viaje = null, ultimo = 0, paso = 0, quieta = 0;
     function pista() {
       var W = marco.clientWidth, H = marco.clientHeight;
-      var T = -bordes[0] * 0.2, B = H + bordes[2] * 0.92, L = -bordes[3] * 0.32, R = W + bordes[1] * 0.32;
+      var T = -bordes[0] * PT, B = H + bordes[2] * PB, L = -bordes[3] * PS, R = W + bordes[1] * PS;
       return { T: T, B: B, L: L, R: R, w: R - L, h: B - T, p: 2 * (R - L) + 2 * (B - T) };
     }
     // punto sobre el rectángulo (d en px desde la esquina de arriba a la izquierda)
@@ -277,7 +280,7 @@
 
   // Posiciones fijas de la pista (fracción del recorrido)
   function lugar(que) {
-    var m = $('marco'), W = m.clientWidth + (bordes[1] + bordes[3]) * 0.32, H = m.clientHeight + (bordes[0] * 0.2 + bordes[2] * 0.92);
+    var m = $('marco'), W = m.clientWidth + (bordes[1] + bordes[3]) * PS, H = m.clientHeight + (bordes[0] * PT + bordes[2] * PB);
     var p = 2 * W + 2 * H;
     if (que === 'aguila') return (W * 0.32) / p;                 // arriba, cerca de la percha
     if (que === 'dragon') return (W + H + W * 0.3) / p;          // abajo, cerca del hueco del dragón
@@ -555,6 +558,9 @@
       astillas(izq ? 0 : m.clientWidth, m.clientHeight / 2, 6);
       await esperar(230);
     }
+    // la rama del costado brota con hojas
+    var rb = $(izq ? 'ramaIzq' : 'ramaDer'); rb.classList.remove('brota'); void rb.offsetWidth; rb.classList.add('brota');
+    var rr = rb.getBoundingClientRect(); Particulas.estallido(rr.left + rr.width * (izq ? 0.2 : 0.8), rr.top + rr.height * 0.4, 'hojas', 22);
     m.classList.remove('abre'); void m.offsetWidth; m.classList.add('abre');
     ardilla.pose('festeja', 'festeja');
     ponerCols(ev.cols);
@@ -591,8 +597,8 @@
       var it = ev.items[i];
       // corre arriba, encima de la columna donde va a tirar
       var W = m.clientWidth, x = (it.c + 0.5) * (celda + gap) + parseFloat(getComputedStyle(m).paddingLeft);
-      var pista = W + (bordes[1] + bordes[3]) * 0.32, H = m.clientHeight + bordes[0] * 0.2 + bordes[2] * 0.92;
-      await ardilla.irA((x + bordes[3] * 0.32) / (2 * pista + 2 * H), i ? 0.8 : 0.5);
+      var pista = W + (bordes[1] + bordes[3]) * PS, H = m.clientHeight + bordes[0] * PT + bordes[2] * PB;
+      await ardilla.irA((x + bordes[3] * PS) / (2 * pista + 2 * H), i ? 0.8 : 0.5);
       ardilla.pose('manzana', 'festeja');
       // la bellota vuela en arco hasta la casilla
       var vuela = document.createElement('img');
