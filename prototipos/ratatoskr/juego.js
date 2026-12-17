@@ -156,15 +156,19 @@
       var q = enRect(k, d);
       return q;
     }
+    var atras = false, LENTO = 0.55; // LENTO: multiplica todas las velocidades de la ardilla
     function lado(a) { a = ((a % 360) + 360) % 360; return a < 45 || a > 315 ? 'arriba' : a < 135 ? 'derecha' : a < 225 ? 'abajo' : 'izquierda'; }
     function pintar() {
       var q = punto(pos), a = q.a, espejo = false;
       // abajo corre de derecha a izquierda: en vez de ir cabeza abajo se da vuelta
       if (a > 135 && a < 225) { a -= 180; espejo = true; }
+      // si va para atrás, mira para el otro lado
+      if (atras) espejo = !espejo;
       el.style.transform = 'translate(' + q.x.toFixed(1) + 'px,' + q.y.toFixed(1) + 'px) translate(-50%,-100%) rotate(' + a.toFixed(1) + 'deg)' + (espejo ? ' scaleX(-1)' : '');
       el.classList.toggle('aire', !!q.salto && !!viaje);
     }
-    function suave(u) { return u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; }
+    // arranque y frenada suaves (seno): la velocidad máxima es solo 1,6 veces la media
+    function suave(u) { return (1 - Math.cos(Math.PI * u)) / 2; }
     function cuadroAnim(ts) {
       var dt = Math.min(50, ts - (ultimo || ts)); ultimo = ts;
       if (viaje) {
@@ -176,7 +180,7 @@
         paso += dt * Math.min(2.2, 0.5 + v * 3);
         if (paso > 120) { paso = 0; el.classList.toggle('f1'); }
         if (u >= 1) {
-          var fin = viaje; viaje = null; pos = pos % 1;
+          var fin = viaje; viaje = null; pos = ((pos % 1) + 1) % 1; atras = false;
           el.classList.remove('corriendo');
           derrape();
           fin.ok();
@@ -244,12 +248,15 @@
     function irA(t, rapidez, vueltas) {
       var hasta = Math.floor(pos) + t + (vueltas || 0);
       while (hasta <= pos + 0.03) hasta += 1;
-      var dist = hasta - pos;
+      // sin vuelta pedida, toma el camino más corto (puede ir para atrás)
+      if (!vueltas && hasta - pos > 0.5) hasta -= 1;
+      atras = hasta < pos;
+      var dist = Math.abs(hasta - pos);
       quieta = performance.now();
       ponerPose('sentada');
       el.classList.add('corriendo');
       return new Promise(function (ok) {
-        viaje = { desde: pos, hasta: hasta, t: 0, dur: Math.max(900, dist / (rapidez || 0.4) * 1000), ok: ok };
+        viaje = { desde: pos, hasta: hasta, t: 0, dur: Math.max(1500, dist / ((rapidez || 0.4) * LENTO) * 1000), ok: ok };
       });
     }
     // el túnel: corre hasta el hueco del dragón, se mete y sale disparada arriba
