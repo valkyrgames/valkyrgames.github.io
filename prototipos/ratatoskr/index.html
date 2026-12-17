@@ -8,7 +8,8 @@
 <meta name="claude:search" content="Prototipo jugable de un slot nórdico con pagos por cantidad en una grilla de 6 columnas que crece de 5 a 8 filas, sobre un Yggdrasil animado. Gemas rúnicas, objetos vikingos y manzanas doradas que maduran y multiplican. En las tiradas gratis aparecen la ardilla Ratatoskr, el águila y el dragón. Se juega con créditos ficticios, sin dinero real.">
 <meta name="description" content="Prototipo de slot de Valkyr Games. Demo con créditos de juego, sin dinero real.">
 <meta name="theme-color" content="#0b1a22">
-<link rel="preload" as="image" href="img/yggdrasil.webp">
+<link rel="preload" as="image" href="img/fondo-ancho.webp" media="(orientation: landscape)">
+<link rel="preload" as="image" href="img/yggdrasil.webp" media="(orientation: portrait)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
@@ -22,11 +23,13 @@
   <div class="rayos"></div>
   <div class="niebla"></div>
   <div class="vida" id="vida"></div>
+  <img class="farol izq" src="img/faroles.webp" alt="">
+  <img class="farol der" src="img/faroles.webp" alt="">
 </div>
 
 <main class="juego" id="juego">
   <header class="cabeza">
-    <h1>Ratatoskr <small>y los 9 Reinos</small></h1>
+    <h1><img src="img/logo.webp" alt="Ratatoskr y los 9 Reinos"></h1>
     <div class="acciones">
       <span class="demo">DEMO</span>
       <button class="btn-icono" id="btnInfo" type="button" aria-label="Reglas y pagos">?</button>
@@ -35,11 +38,14 @@
 
   <section class="escena" id="escena">
     <div class="marco" id="marco">
+      <div class="deco columna izq" aria-hidden="true"><img src="img/columna.webp" alt=""></div>
+      <div class="deco columna der" aria-hidden="true"><img src="img/columna.webp" alt=""></div>
+      <img class="deco arco" src="img/arco.webp" alt="" aria-hidden="true">
       <div class="guardian aguila" id="aguila"><img src="img/aguila.webp" alt="El águila"></div>
       <div class="guardian ardilla" id="ardilla"><img src="img/ardilla.webp" alt="Ratatoskr"><b id="multArdilla">x0</b></div>
       <div class="guardian dragon" id="dragon"><img src="img/dragon.webp" alt="El dragón"></div>
       <div class="tablero" id="tablero" role="img" aria-label="Grilla del juego"></div>
-      <div class="raices" id="raices" aria-hidden="true"></div>
+      <img class="deco raices" id="raices" src="img/raices.webp" alt="" aria-hidden="true">
       <div class="cartel" id="cartel" hidden></div>
     </div>
     <div class="regla" id="regla">8 iguales en cualquier lugar</div>
