@@ -9,10 +9,11 @@ var rng = mulberry32(semilla);
 
 var total = 0, total2 = 0, conPremio = 0, bonos = 0, totalBono = 0, totalBase = 0, maximo = 0, topes = 0;
 var cortes = [1, 10, 100, 1000], sobre = [0, 0, 0, 0];
-var mochila = Motor.nuevaMochila(), niveles = [0, 0, 0, 0, 0, 0];
+var mochila = Motor.nuevaMochila(), niveles = [0, 0, 0, 0, 0, 0], abrazos = 0, premioAbrazo = 0;
 for (var i = 0; i < N; i++) {
   niveles[mochila.nivel]++;
   var j = Motor.jugada(rng, mochila);
+  if (j.serpiente.abrazo) { abrazos++; premioAbrazo += j.base.premio; }
   var w = j.premio;
   total += w; total2 += w * w;
   if (w > 0) conPremio++;
@@ -34,3 +35,5 @@ cortes.forEach(function (c, k) { console.log('  Premios ≥', c + 'x: 1 cada', s
 console.log('Nivel de la mochila al girar:', niveles.slice(1).map(function (x, i) { return 'N' + (i + 1) + ' ' + pct(x / N); }).join(' · '));
 var se = desvio / Math.sqrt(N);
 console.log('Margen del RTP (95%): ±' + pct(1.96 * se));
+
+console.log('Abrazo de Jörmungandr: 1 cada ' + (N / Math.max(1, abrazos)).toFixed(1) + ' giros · el giro paga en promedio ' + (premioAbrazo / Math.max(1, abrazos)).toFixed(2) + 'x');

@@ -590,6 +590,25 @@
     d.remove(); ardilla.pose('sentada');
   }
 
+  // ---------- Jörmungandr se muerde la cola y escupe bellotas ----------
+  async function abrazoSerpiente(ev) {
+    var d = document.createElement('div');
+    d.className = 'sube-nivel serp';
+    d.innerHTML = '<b>¡Jörmungandr!</b><small>Se muerde la cola y escupe bellotas</small>';
+    $('marco').appendChild(d);
+    sacudir();
+    await esperar(700);
+    for (var i = 0; i < ev.items.length; i++) {
+      var it = ev.items[i], el = fichas[it.r][it.c];
+      var p = enPantalla(it.r, it.c);
+      Particulas.estallido(p[0], p[1], 'agua', 26);
+      if (el) { pintarFicha(el, it.cas); el.classList.add('cae-bellota'); }
+      await esperar(350);
+    }
+    await esperar(500);
+    d.remove();
+  }
+
   // ---------- La mochila: Ratatoskr tira bellotas a la grilla ----------
   async function tirarMochila(ev) {
     var m = $('marco');
@@ -775,6 +794,7 @@
       else if (ev.t === 'chisme') await chisme(ev);
       else if (ev.t === 'rama') await rama(ev);
       else if (ev.t === 'mochila') await tirarMochila(ev);
+      else if (ev.t === 'serpiente') await abrazoSerpiente(ev);
     }
   }
 

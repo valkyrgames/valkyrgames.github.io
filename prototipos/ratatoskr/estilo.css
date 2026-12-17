@@ -672,3 +672,25 @@ body.bono .corredora { opacity: 0; transition: opacity .4s; }
   .combo.ve { opacity: 1; }
 }
 @media (max-width: 700px) { .hueco, .m-rama { display: none; } }
+/* la ardilla pasa de un dibujo a otro fundiendo, sin saltos */
+.corredora .corre, .corredora .pose, .corredora .rigw, .corredora .salto { display: block !important; opacity: 0; transition: opacity .16s ease; }
+.corredora.corriendo:not(.aire) .corre { opacity: 1; }
+.corredora.corriendo.aire .salto { opacity: 1; }
+.corredora:not(.corriendo).rigon .rigw { opacity: 1; }
+.corredora:not(.corriendo):not(.rigon) .pose { opacity: 1; }
+.corredora.corriendo .cuerpo { animation: galope-suave .3s ease-in-out infinite alternate; }
+@keyframes galope-suave { from { transform: translateY(0) scale(1.02, .98); } to { transform: translateY(-9%) scale(.98, 1.03); } }
+/* los huecos y sus textos siempre por encima de la ardilla */
+@media (min-width: 701px) {
+  .hueco { z-index: 26; }
+  .mochila, .combo { z-index: 27; overflow: hidden; }
+  .mochila small, .mochila em { display: none; }
+  .mochila-fila { flex-direction: column; gap: 0; }
+  .mochila-fila img { width: calc(var(--cell) * .34); }
+  .mochila b { font-size: calc(var(--cell) * .28); white-space: nowrap; }
+  .mochila-barra { width: 70%; height: 6px; margin-top: 2px; }
+  .combo small { display: none; }
+  .combo b { font-size: calc(var(--cell) * .5); }
+  .combo-barra { gap: 2px; }
+  .combo-barra i { width: calc(var(--cell) * .1); height: 5px; }
+}

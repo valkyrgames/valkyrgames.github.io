@@ -47,7 +47,7 @@
     ramaProb: 0.4,            // juego base: cuando el árbol crece, probabilidad de que sea de costado (Ratatoskr roe una rama)
     chismeProb: 0.10,         // juego base: probabilidad de que Ratatoskr cuente un chisme al arrancar la tirada
     chismeAguila: 0.55,       // de esos chismes, cuántos ofenden al águila (si no, al dragón)         // bono: probabilidad de que el águila chille en una tirada con manzanas (las duplica)
-    escalaBase: 0.448,               // perilla solo del juego base (para equilibrar la mochila)
+    escalaBase: 0.418,               // perilla solo del juego base (para equilibrar la mochila)
     escalaTotal: 0.743,          // perilla final de RTP: multiplica todos los pagos
     // La mochila de Ratatoskr: en cada giro del juego base tira bellotas comodín (y en el nivel 5 una manzana).
     // Cada cascada en la que una bellota ayuda a ganar suma un pergamino; con los pergaminos sube de nivel.
@@ -61,7 +61,10 @@
     minimoConBellota: 7,                // la bellota solo ayuda a un símbolo que ya tiene al menos 5 en la grilla
     pergaminosNivel: [0, 8, 10, 12, 14],
     tiradasNivel5: 10,                  // en el nivel 5 la mochila dura 10 giros y vuelve al nivel 1   // pergaminos para pasar del nivel i al i+1
-    mochilaBono: [0, 0, 1, 2, 3, 5],    // multiplicador con el que arranca Ratatoskr en el bono según el nivel
+    mochilaBono: [0, 0, 1, 2, 3, 5],
+    // Jörmungandr: rodea el marco. Cada cascada del juego base le prende un tramo; con todos prendidos,
+    // en el giro siguiente se muerde la cola y escupe bellotas con multiplicador además de las de la mochila.
+    serpiente: { tramos: 18, bellotas: 2, mult: [[2, 50], [3, 35], [5, 15]] },    // multiplicador con el que arranca Ratatoskr en el bono según el nivel
     premioMaximo: 5000,
     maxPasos: 200
   };
@@ -192,6 +195,16 @@
         items.push({ r: p[0], c: p[1], cas: { s: cas.s, v: cas.v, m: cas.m } });
       }
       ev.push({ t: 'mochila', nivel: mochila.nivel, items: items, grilla: copiar(g) });
+      if (mochila.abrazo) {
+        var sp = CFG.serpiente, its = [];
+        for (var b2 = 0; b2 < sp.bellotas && libres.length; b2++) {
+          var q = libres.splice(Math.floor(rng() * libres.length), 1)[0];
+          var cs = { s: COMODIN, m: sp.mult[elegir(sp.mult.map(function (x) { return x[1]; }), rng)][0] };
+          g[q[0]][q[1]] = cs;
+          its.push({ r: q[0], c: q[1], cas: { s: cs.s, m: cs.m } });
+        }
+        ev.push({ t: 'serpiente', items: its, grilla: copiar(g) });
+      }
     }
 
     while (pasos++ < CFG.maxPasos) {
@@ -274,7 +287,7 @@
     if (pr) ev.push({ t: 'runas', cuantas: runas, premio: pr });
     premio += pr;
 
-    return { eventos: ev, premio: premio, runas: runas, filas: g.length, pergaminos: pergaminos };
+    return { eventos: ev, premio: premio, runas: runas, filas: g.length, pergaminos: pergaminos, cascadas: cascadas };
   }
 
   function bono(rng, runas, yaGanado, multInicial) {
@@ -294,11 +307,16 @@
 
   // Una jugada pagada: giro base y, si caen 4 o más runas, las tiradas gratis.
   // mochila: { nivel, pergaminos } — se guarda aparte para cada apuesta; la jugada la actualiza.
-  function nuevaMochila() { return { nivel: 1, pergaminos: 0, turnos: 0 }; }
+  function nuevaMochila() { return { nivel: 1, pergaminos: 0, turnos: 0, serpiente: 0 }; }
   function jugada(rng, mochila) {
     mochila = mochila || nuevaMochila();
     var antes = mochila.nivel;
+    mochila.serpiente = mochila.serpiente || 0;
+    var serpAntes = mochila.serpiente;
+    mochila.abrazo = serpAntes >= CFG.serpiente.tramos;
     var base = girar(rng, null, mochila);
+    mochila.serpiente = mochila.abrazo ? 0 : Math.min(CFG.serpiente.tramos, serpAntes + base.cascadas);
+    var abrazo = mochila.abrazo; delete mochila.abrazo;
     var res = { base: base, bono: null, premio: base.premio, tope: false };
     mochila.pergaminos += base.pergaminos;
     while (mochila.nivel < 5 && mochila.pergaminos >= CFG.pergaminosNivel[mochila.nivel]) {
@@ -309,6 +327,7 @@
       if (mochila.turnos >= CFG.tiradasNivel5) { mochila.nivel = 1; mochila.pergaminos = 0; mochila.turnos = 0; }
     } else if (mochila.nivel === 5) { mochila.pergaminos = 0; mochila.turnos = 0; }
     res.mochila = { antes: antes, nivel: mochila.nivel, pergaminos: mochila.pergaminos, sumo: base.pergaminos, turnos: mochila.turnos || 0 };
+    res.serpiente = { antes: serpAntes, ahora: mochila.serpiente, abrazo: abrazo, llena: mochila.serpiente >= CFG.serpiente.tramos };
     if (base.runas >= 4) {
       // la mochila se vacía en el bono: Ratatoskr arranca con multiplicador según el nivel
       var inicial = CFG.mochilaBono[mochila.nivel];
