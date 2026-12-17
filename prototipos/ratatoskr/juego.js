@@ -94,7 +94,7 @@
     var F = angosta ? 0.5 : 0.62;               // qué tan grueso se ve el marco respecto de la grilla
     gap = window.innerWidth <= 560 ? 3 : 4;
     var ancho = window.innerWidth * (angosta ? 1.04 : 0.96);
-    var alto = escena.height - 34;
+    var alto = escena.height - 34 - (angosta ? 34 : 0); // en celu deja lugar arriba para la ardilla
     // ancho total = 6c(1 + F·(200+203)/665) ; alto total = 8c + F·(259+234)/665·6c (+ huecos)
     var kx = 1 + F * (BORDE[1] + BORDE[3]) / HUECO_ANCHO, ky = F * (BORDE[0] + BORDE[2]) / HUECO_ANCHO;
     var porAncho = ancho / (M.COLS_MAX + 6 * (kx - 1)) - gap, porAlto = alto / (M.FILAS_MAX + 6 * ky) - gap;

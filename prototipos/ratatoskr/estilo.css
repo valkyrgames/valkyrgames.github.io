@@ -619,3 +619,15 @@ body.bono .corredora { opacity: 0; transition: opacity .4s; }
 .premio-centro.festeja b { font-size: clamp(30px, calc(var(--cell) * .85), 64px); color: #fff3c4; text-shadow: 0 3px 0 #3a1a00, 0 0 4px #2a1000, 0 0 18px #ffb300; }
 .premio-centro.festeja.enorme b { font-size: clamp(36px, calc(var(--cell) * 1.05), 80px); }
 @media (prefers-reduced-motion: reduce) { .fx, .banner { animation: none !important; } }
+/* celu: mochila y cadena van debajo del marco, en la fila de la regla, así no tapan la grilla */
+@media (max-width: 700px) {
+  .mochila { left: auto; right: 2%; top: calc(100% + var(--bb) + 2px); max-width: none; padding: 4px 8px; flex-wrap: nowrap; }
+  .mochila em#mochilaTxt { display: none; }
+  .combo { right: calc(2% + 118px); left: auto; top: calc(100% + var(--bb) + 2px); padding: 3px 10px; flex-direction: row; gap: 6px; border-radius: 12px; }
+  .combo small, .combo .combo-barra { display: none; }
+  .combo b { font-size: 22px; }
+}
+@media (max-width: 700px) {
+  .escena { padding-top: 34px; }
+  .regla { max-width: 37%; white-space: normal; font-size: 11px; line-height: 1.2; text-align: left; }
+}
