@@ -4,7 +4,7 @@
  */
 (function () {
   'use strict';
-  var M = window.Motor, CFG = M.CFG, SIM = M.SIM, COLS = M.COLS;
+  var M = window.Motor, CFG = M.CFG, SIM = M.SIM, cols = M.COLS;
   var APUESTAS = [0.2, 0.4, 1, 2, 5, 10, 20];
   var $ = function (id) { return document.getElementById(id); };
   var tablero = $('tablero');
@@ -60,10 +60,16 @@
     setTimeout(function () { el.remove(); }, 320);
   }
 
+  function ponerCols(n) {
+    cols = n;
+    document.documentElement.style.setProperty('--cols', n);
+    ponerFilas(filas);
+  }
+
   function ponerFilas(n) {
     filas = n;
     document.documentElement.style.setProperty('--filas', n);
-    var min = M.minimoPara(n);
+    var min = M.minimoPara(n, cols);
     var regla = $('regla');
     var texto = min + ' iguales en cualquier lugar';
     if (regla.textContent !== texto) {
@@ -85,7 +91,7 @@
     var alto = escena.height - 34;
     // ancho total = 6c(1 + F·(200+203)/665) ; alto total = 8c + F·(259+234)/665·6c (+ huecos)
     var kx = 1 + F * (BORDE[1] + BORDE[3]) / HUECO_ANCHO, ky = F * (BORDE[0] + BORDE[2]) / HUECO_ANCHO;
-    var porAncho = ancho / (6 * kx) - gap, porAlto = alto / (M.FILAS_MAX + 6 * ky) - gap;
+    var porAncho = ancho / (M.COLS_MAX + 6 * (kx - 1)) - gap, porAlto = alto / (M.FILAS_MAX + 6 * ky) - gap;
     celda = Math.max(30, Math.min(92, Math.floor(Math.min(porAncho, porAlto))));
     var k = F * (6 * celda + 5 * gap) / HUECO_ANCHO;
     var raiz = document.documentElement.style;
@@ -101,84 +107,145 @@
   var bordes = [60, 50, 55, 50];
 
   // ---------- Ratatoskr corre por la rama que rodea el marco ----------
+  // Recorre la pista en sentido horario con aceleración y frenada, salta las esquinas en arco,
+  // a veces usa el túnel del dragón (entra abajo a la derecha y sale arriba, junto al águila).
   var ardilla = (function () {
     var el = $('corredora'), pose = $('pose'), marco = $('marco');
-    var pos = 0.08, destino = null, vel = 0, ultimo = 0, paso = 0, resolver = null, quieta = 0;
-    // pista: rectángulo sobre la rama (la ardilla corre en sentido horario)
+    var pos = 0.08, viaje = null, ultimo = 0, paso = 0, quieta = 0;
     function pista() {
       var W = marco.clientWidth, H = marco.clientHeight;
       var T = -bordes[0] * 0.2, B = H + bordes[2] * 0.42, L = -bordes[3] * 0.32, R = W + bordes[1] * 0.32;
       return { T: T, B: B, L: L, R: R, w: R - L, h: B - T, p: 2 * (R - L) + 2 * (B - T) };
     }
-    // posición 0..1 a punto y orientación
-    function punto(t) {
-      var k = pista(), d = ((t % 1) + 1) % 1 * k.p;
-      if (d < k.w) return { x: k.L + d, y: k.T, a: 0, lado: 'arriba' };
+    // punto sobre el rectángulo (d en px desde la esquina de arriba a la izquierda)
+    function enRect(k, d) {
+      d = ((d % k.p) + k.p) % k.p;
+      if (d < k.w) return { x: k.L + d, y: k.T, a: 0 };
       d -= k.w;
-      if (d < k.h) return { x: k.R, y: k.T + d, a: 90, lado: 'derecha' };
+      if (d < k.h) return { x: k.R, y: k.T + d, a: 90 };
       d -= k.h;
-      if (d < k.w) return { x: k.R - d, y: k.B, a: 0, espejo: true, lado: 'abajo' };
+      if (d < k.w) return { x: k.R - d, y: k.B, a: 180 };
       d -= k.w;
-      return { x: k.L, y: k.B - d, a: -90, lado: 'izquierda' };
+      return { x: k.L, y: k.B - d, a: 270 };
     }
+    // con salto en las esquinas: cerca de cada esquina va en línea recta por el aire, con un arco hacia afuera
+    function punto(t) {
+      var k = pista(), d = (((t % 1) + 1) % 1) * k.p;
+      var J = Math.min(celda * 0.9, k.w * 0.2, k.h * 0.2);
+      var esquinas = [0, k.w, k.w + k.h, 2 * k.w + k.h, k.p];
+      for (var i = 0; i < esquinas.length; i++) {
+        var e = esquinas[i];
+        if (Math.abs(d - e) < J) {
+          var u = (d - (e - J)) / (2 * J), p0 = enRect(k, e - J), p1 = enRect(k, e + J), ec = enRect(k, e);
+          var x = p0.x + (p1.x - p0.x) * u, y = p0.y + (p1.y - p0.y) * u;
+          // arco hacia afuera del marco (desde el centro de la esquina)
+          var cx = (k.L + k.R) / 2, cy = (k.T + k.B) / 2, ox = ec.x - cx, oy = ec.y - cy, n = Math.hypot(ox, oy) || 1;
+          var alto = Math.sin(Math.PI * u) * J * 0.55;
+          x += ox / n * alto; y += oy / n * alto;
+          var a0 = p0.a, a1 = p1.a; if (a1 < a0 - 180) a1 += 360; if (a0 === 270 && a1 === 0) a1 = 360;
+          return { x: x, y: y, a: a0 + (a1 - a0) * u, salto: true };
+        }
+      }
+      var q = enRect(k, d);
+      return q;
+    }
+    function lado(a) { a = ((a % 360) + 360) % 360; return a < 45 || a > 315 ? 'arriba' : a < 135 ? 'derecha' : a < 225 ? 'abajo' : 'izquierda'; }
     function pintar() {
-      var q = punto(pos);
-      var tr = 'translate(' + q.x.toFixed(1) + 'px,' + q.y.toFixed(1) + 'px) translate(-50%,-100%) rotate(' + q.a + 'deg)' + (q.espejo ? ' scaleX(-1)' : '');
-      el.style.transform = tr;
+      var q = punto(pos), a = q.a, espejo = false;
+      // abajo corre de derecha a izquierda: en vez de ir cabeza abajo se da vuelta
+      if (a > 135 && a < 225) { a -= 180; espejo = true; }
+      el.style.transform = 'translate(' + q.x.toFixed(1) + 'px,' + q.y.toFixed(1) + 'px) translate(-50%,-100%) rotate(' + a.toFixed(1) + 'deg)' + (espejo ? ' scaleX(-1)' : '');
+      el.classList.toggle('aire', !!q.salto && !!viaje);
     }
+    function suave(u) { return u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; }
     function cuadroAnim(ts) {
       var dt = Math.min(50, ts - (ultimo || ts)); ultimo = ts;
-      if (destino !== null) {
-        var falta = destino - pos;
-        var v = vel * (est.rapido ? 1.8 : 1) * dt / 1000;
-        if (falta <= v) {
-          pos = destino % 1; destino = null;
+      if (viaje) {
+        viaje.t += dt * (est.rapido ? 1.8 : 1);
+        var u = Math.min(1, viaje.t / viaje.dur), antes = pos;
+        pos = viaje.desde + (viaje.hasta - viaje.desde) * suave(u);
+        // el paso de las patas sigue a la velocidad
+        var v = Math.abs(pos - antes) * 1000 / Math.max(dt, 1);
+        paso += dt * Math.min(2.2, 0.5 + v * 3);
+        if (paso > 80) { paso = 0; el.classList.toggle('f1'); }
+        if (u >= 1) {
+          var fin = viaje; viaje = null; pos = pos % 1;
           el.classList.remove('corriendo');
-          if (resolver) { var r = resolver; resolver = null; r(); }
-        } else {
-          pos += v;
-          paso += dt;
-          if (paso > 95) { paso = 0; el.classList.toggle('f1'); }
+          derrape();
+          fin.ok();
         }
-        pintar();
       } else if (!est.ocupado && !document.body.classList.contains('bono') && ts - quieta > 9000) {
-        // en reposo, de vez en cuando se va a otro lado del árbol
         quieta = ts;
-        irA(Math.random() < 0.5 ? 0.1 + Math.random() * 0.25 : 0.55 + Math.random() * 0.3, 0.12);
+        irA(Math.random() < 0.5 ? 0.06 + Math.random() * 0.3 : 0.52 + Math.random() * 0.34, 0.7);
       }
+      pintar();
       requestAnimationFrame(cuadroAnim);
     }
+    // al frenar se inclina y levanta hojitas
+    function derrape() {
+      el.classList.remove('derrapa'); void el.offsetWidth; el.classList.add('derrapa');
+      var q = punto(pos);
+      for (var i = 0; i < 6; i++) {
+        var h = document.createElement('i');
+        h.className = 'polvo';
+        h.style.left = q.x + 'px'; h.style.top = q.y + 'px';
+        h.style.setProperty('--dx', (Math.random() * 60 - 30).toFixed(0) + 'px');
+        h.style.setProperty('--dy', (-10 - Math.random() * 30).toFixed(0) + 'px');
+        marco.appendChild(h);
+        setTimeout(function (x) { return function () { x.remove(); }; }(h), 700);
+      }
+    }
     function ponerPose(nombre, clase) {
-      el.classList.remove('festeja', 'rie', 'chismea');
+      el.classList.remove('festeja', 'rie', 'chismea', 'roe');
       if (clase) el.classList.add(clase);
       pose.src = 'img/ardilla-' + nombre + '.webp';
     }
-    // corre hasta la posición t (0..1), dando 'vueltas' extra; devuelve una promesa
-    function irA(t, velocidad, vueltas) {
-      var objetivo = Math.floor(pos) + t + (vueltas || 0);
-      while (objetivo <= pos + 0.02) objetivo += 1;
-      destino = objetivo; vel = velocidad || 0.35;
-      el.classList.add('corriendo');
-      ponerPose('sentada');
+    // corre hasta t (0..1). rapidez: vueltas por segundo aprox. Devuelve una promesa.
+    function irA(t, rapidez, vueltas) {
+      var hasta = Math.floor(pos) + t + (vueltas || 0);
+      while (hasta <= pos + 0.03) hasta += 1;
+      var dist = hasta - pos;
       quieta = performance.now();
-      return new Promise(function (ok) { resolver = ok; });
+      ponerPose('sentada');
+      el.classList.add('corriendo');
+      return new Promise(function (ok) {
+        viaje = { desde: pos, hasta: hasta, t: 0, dur: Math.max(550, dist / (rapidez || 0.6) * 1000), ok: ok };
+      });
     }
-    function lado() { return punto(pos).lado; }
-    // la pose solo se ve bien arriba o abajo: si está en un costado, se corre a la esquina
+    // el túnel: corre hasta el hueco del dragón, se mete y sale disparada arriba
+    async function tunel(t, rapidez) {
+      await irA(lugar('hueco'), rapidez || 1);
+      el.classList.add('entra');
+      await esperar(380);
+      pos = lugar('aguila') - 0.04;
+      pintar();
+      el.classList.remove('entra'); el.classList.add('sale');
+      await esperar(420);
+      el.classList.remove('sale');
+      if (t !== undefined) await irA(t, rapidez || 1);
+    }
     requestAnimationFrame(cuadroAnim);
-    window.addEventListener('resize', pintar);
-    return { irA: irA, pose: ponerPose, lado: lado, punto: function () { return punto(pos); }, pintar: pintar,
-      pos: function () { return pos % 1; } };
+    return { irA: irA, tunel: tunel, pose: ponerPose, pintar: pintar, lado: function () { return lado(punto(pos).a); } };
   })();
 
-  // Posiciones fijas de la pista (fracción del recorrido) según el ancho y alto del marco
+  // Posiciones fijas de la pista (fracción del recorrido)
   function lugar(que) {
     var m = $('marco'), W = m.clientWidth + (bordes[1] + bordes[3]) * 0.32, H = m.clientHeight + (bordes[0] * 0.2 + bordes[2] * 0.42);
     var p = 2 * W + 2 * H;
     if (que === 'aguila') return (W * 0.32) / p;                 // arriba, cerca de la percha
     if (que === 'dragon') return (W + H + W * 0.3) / p;          // abajo, cerca del hueco del dragón
+    if (que === 'hueco') return (W + H + W * 0.08) / p;          // la entrada del túnel
+    if (que === 'der') return (W + H * 0.5) / p;                 // mitad del costado derecho
+    if (que === 'izq') return (2 * W + H + H * 0.5) / p;         // mitad del costado izquierdo
     if (que === 'arriba') return (W * (0.15 + Math.random() * 0.7)) / p;
-    return (W + H + W * (0.15 + Math.random() * 0.7)) / p;
+    return (W + H + W * (0.25 + Math.random() * 0.6)) / p;
+  }
+  // un viaje distinto en cada tirada
+  function viajeDeTirada() {
+    var r = Math.random(), destino = lugar(Math.random() < 0.5 ? 'arriba' : 'abajo');
+    if (r < 0.25) return ardilla.tunel(destino, 1.1);
+    if (r < 0.45) return ardilla.irA(destino, 1.4, 1);            // vuelta entera a toda velocidad
+    return ardilla.irA(destino, 0.8);
   }
 
   // ---------- Vida del árbol: hojas que caen y luciérnagas ----------
@@ -269,19 +336,20 @@
       c.classList.add('max');
       $('marco').classList.remove('sacude'); void $('marco').offsetWidth; $('marco').classList.add('sacude');
       lluviaHojas(30, true);
-      monto('¡El árbol despierta!', (celda + gap) * COLS / 2, (celda + gap) * filas / 2, true);
+      monto('¡El árbol despierta!', (celda + gap) * cols / 2, (celda + gap) * filas / 2, true);
     }
   }
 
   // ---------- Animación de eventos ----------
   async function llenar(g) {
     tablero.querySelectorAll('.ficha').forEach(function (el) { el.classList.add('chau'); setTimeout(function () { el.remove(); }, 300); });
+    cols = g[0].length; document.documentElement.style.setProperty('--cols', cols);
     ponerFilas(g.length);
     await esperar(150);
     fichas = [];
     for (var r = 0; r < g.length; r++) {
       fichas.push([]);
-      for (var c = 0; c < COLS; c++) {
+      for (var c = 0; c < cols; c++) {
         var el = crearFicha(g[r][c], r - g.length - 1, c);
         el.style.transitionDelay = ((c * 35 + (g.length - r) * 25) * (est.rapido ? 0.4 : 1)) + 'ms';
         fichas[r].push(el);
@@ -316,8 +384,8 @@
 
   async function caer(ev) {
     var F = ev.grilla.length, nuevas = [];
-    for (var r = 0; r < F; r++) nuevas.push(new Array(COLS).fill(null));
-    for (var c = 0; c < COLS; c++) {
+    for (var r = 0; r < F; r++) nuevas.push(new Array(cols).fill(null));
+    for (var c = 0; c < cols; c++) {
       var nNuevas = 0;
       for (var r1 = 0; r1 < F; r1++) if (ev.desde[r1][c] < 0) nNuevas++;
       for (var r2 = 0; r2 < F; r2++) {
@@ -354,7 +422,7 @@
     var r = ev.filas - 1;
     ponerFilas(ev.filas);
     var fila = [];
-    for (var c = 0; c < COLS; c++) fila.push(crearFicha(ev.fila[c], r + 1.2, c));
+    for (var c = 0; c < cols; c++) fila.push(crearFicha(ev.fila[c], r + 1.2, c));
     fichas.push(fila);
     await cuadro();
     fila.forEach(function (el, c) { mover(el, r, c); });
@@ -388,7 +456,7 @@
     }
     var mult = enBono ? ev.mult : ev.suma;
     monto(dinero(ev.antes * apuesta()) + ' × ' + mult + ' = ' + dinero(ev.premio * apuesta()),
-      (celda + gap) * COLS / 2, (celda + gap) * filas / 2, true);
+      (celda + gap) * cols / 2, (celda + gap) * filas / 2, true);
     acum.v += ev.premio - ev.antes; premioPantalla(acum.v);
     await esperar(1100);
     ev.manzanas.forEach(function (m) { var el = fichas[m[0]][m[1]]; if (el) el.classList.remove('gana'); });
@@ -396,9 +464,47 @@
 
   async function runas(ev, acum) {
     fichas.forEach(function (f) { f.forEach(function (el) { if (el && +el.dataset.s === SIM.RUNA) el.classList.add('gana'); }); });
-    monto(ev.cuantas + ' runas: ' + dinero(ev.premio * apuesta()), (celda + gap) * COLS / 2, (celda + gap) * filas / 2, true);
+    monto(ev.cuantas + ' runas: ' + dinero(ev.premio * apuesta()), (celda + gap) * cols / 2, (celda + gap) * filas / 2, true);
     acum.v += ev.premio; premioPantalla(acum.v);
     await esperar(900);
+  }
+
+  // ---------- Ratatoskr roe una rama: el árbol crece de costado ----------
+  function astillas(x, y, n) {
+    for (var i = 0; i < n; i++) {
+      var p = document.createElement('i');
+      p.className = 'pluma astilla';
+      p.style.left = x + 'px'; p.style.top = y + 'px';
+      p.style.setProperty('--dx', (Math.random() * 160 - 80).toFixed(0) + 'px');
+      p.style.setProperty('--dy', (Math.random() * 120 - 60).toFixed(0) + 'px');
+      p.style.setProperty('--giro', (Math.random() * 720 - 360).toFixed(0) + 'deg');
+      $('marco').appendChild(p);
+      setTimeout(function (q) { return function () { q.remove(); }; }(p), 1200);
+    }
+  }
+  async function rama(ev) {
+    var izq = ev.lado === 'izq', m = $('marco');
+    await ardilla.irA(lugar(ev.lado), 1.2);
+    ardilla.pose('chismea', 'roe');
+    for (var i = 0; i < 3; i++) {
+      astillas(izq ? 0 : m.clientWidth, m.clientHeight / 2, 6);
+      await esperar(230);
+    }
+    m.classList.remove('abre'); void m.offsetWidth; m.classList.add('abre');
+    ardilla.pose('festeja', 'festeja');
+    ponerCols(ev.cols);
+    var c0 = izq ? -1.3 : ev.cols - 1 + 1.3;
+    fichas.forEach(function (f, r) {
+      var nueva = crearFicha(ev.col[r], r, c0);
+      if (izq) f.unshift(nueva); else f.push(nueva);
+    });
+    await cuadro();
+    fichas.forEach(function (f, r) {
+      f.forEach(function (el, c) { if (el) { el.style.transitionDelay = (izq ? 0 : 0) + (r * 40) + 'ms'; mover(el, r, c); } });
+    });
+    await esperar(700);
+    tablero.querySelectorAll('.ficha').forEach(function (el) { el.style.transitionDelay = ''; });
+    ardilla.pose('sentada');
   }
 
   // ---------- El chisme de Ratatoskr ----------
@@ -478,7 +584,7 @@
 
   async function animar(tirada, acum, enBono) {
     var conChisme = tirada.eventos.some(function (e) { return e.t === 'chisme'; });
-    if (!enBono && !conChisme) ardilla.irA(lugar(Math.random() < 0.5 ? 'arriba' : 'abajo'), 0.8);
+    if (!enBono && !conChisme) viajeDeTirada();
     for (var i = 0; i < tirada.eventos.length; i++) {
       var ev = tirada.eventos[i];
       if (ev.t === 'llenar') { comboReset(); sacudir(); await llenar(ev.grilla); }
@@ -491,6 +597,7 @@
       else if (ev.t === 'ardilla') await multiplicar(ev, acum, true);
       else if (ev.t === 'runas') await runas(ev, acum);
       else if (ev.t === 'chisme') await chisme(ev);
+      else if (ev.t === 'rama') await rama(ev);
     }
   }
 
@@ -609,7 +716,7 @@
     medir();
     // grilla de arranque sin premio
     var g = [], orden = [0, 4, 1, 5, 2, 6, 3, 7, 8, 0, 1, 2];
-    for (var r = 0; r < M.FILAS_MIN; r++) { g.push([]); for (var c = 0; c < COLS; c++) g[r].push({ s: orden[(r * 5 + c * 7) % orden.length] }); }
+    for (var r = 0; r < M.FILAS_MIN; r++) { g.push([]); for (var c = 0; c < M.COLS; c++) g[r].push({ s: orden[(r * 5 + c * 7) % orden.length] }); }
     g[2][3] = { s: SIM.MANZANA, v: 5 };
     ponerFilas(M.FILAS_MIN);
     fichas = g.map(function (f, r) { return f.map(function (cas, c) { return crearFicha(cas, r, c); }); });

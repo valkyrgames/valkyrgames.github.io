@@ -12,7 +12,7 @@
 })(this, function () {
   'use strict';
 
-  var COLS = 6, FILAS_MIN = 5, FILAS_MAX = 8;
+  var COLS = 6, COLS_MAX = 7, FILAS_MIN = 5, FILAS_MAX = 8;
 
   // Símbolos: 0-3 gemas rúnicas (bajos), 4-8 objetos (altos), 9 runa del árbol, 10 manzana de Iðunn
   var RUBI = 0, ZAFIRO = 1, ESMERALDA = 2, AMATISTA = 3, ESCUDO = 4, HACHA = 5, YELMO = 6, CUERNO = 7, ANILLO = 8;
@@ -44,9 +44,10 @@
     cascadasPorFila: 2,       // juego base: cada 2 cascadas el árbol abre una fila nueva (hasta 8)
     dragonCascadas: 2,        // bono: con 2 cascadas en una tirada el dragón muerde y abre una fila para todo el bono
     aguilaProb: 0.22,
+    ramaProb: 0.4,            // juego base: cuando el árbol crece, probabilidad de que sea de costado (Ratatoskr roe una rama)
     chismeProb: 0.10,         // juego base: probabilidad de que Ratatoskr cuente un chisme al arrancar la tirada
     chismeAguila: 0.55,       // de esos chismes, cuántos ofenden al águila (si no, al dragón)         // bono: probabilidad de que el águila chille en una tirada con manzanas (las duplica)
-    escalaTotal: 0.770,          // perilla final de RTP: multiplica todos los pagos
+    escalaTotal: 0.774,          // perilla final de RTP: multiplica todos los pagos
     premioMaximo: 5000,
     maxPasos: 200
   };
@@ -72,9 +73,9 @@
 
   function copiar(g) { return g.map(function (f) { return f.map(function (c) { return c ? { s: c.s, v: c.v } : null; }); }); }
 
-  function filaNueva(pesos, rng) {
+  function filaNueva(pesos, rng, cols) {
     var f = [];
-    for (var c = 0; c < COLS; c++) f.push(nueva(pesos, rng));
+    for (var c = 0; c < (cols || COLS); c++) f.push(nueva(pesos, rng));
     return f;
   }
 
@@ -84,20 +85,20 @@
     return n;
   }
 
-  // Cuántos iguales hacen falta: 8 con 5 filas, y uno más por cada fila que abre el árbol
-  function minimoPara(filas) { return CFG.minimo + (filas - FILAS_MIN); }
+  // Cuántos iguales hacen falta: 8 con 6x5, y uno más por cada fila o columna que abre el árbol
+  function minimoPara(filas, cols) { return CFG.minimo + (filas - FILAS_MIN) + ((cols || COLS) - COLS); }
 
   // Pago según cuántos hay por encima del mínimo: [mínimo o +1, +2 o +3, +4 o más]
-  function pagoDe(s, n, filas) {
-    var t = CFG.tabla[s], extra = n - minimoPara(filas || FILAS_MIN);
+  function pagoDe(s, n, filas, cols) {
+    var t = CFG.tabla[s], extra = n - minimoPara(filas || FILAS_MIN, cols);
     return extra >= 4 ? t[2] : extra >= 2 ? t[1] : t[0];
   }
 
   // Cascada: lo que queda cae, entra lo nuevo desde arriba. desde[r][c] = fila de origen, o negativo si es nuevo.
   function caer(g, pesos, rng) {
-    var F = g.length, desde = [];
-    for (var r = 0; r < F; r++) desde.push(new Array(COLS).fill(0));
-    for (var c = 0; c < COLS; c++) {
+    var F = g.length, C = g[0].length, desde = [];
+    for (var r = 0; r < F; r++) desde.push(new Array(C).fill(0));
+    for (var c = 0; c < C; c++) {
       var w = F - 1;
       for (var r1 = F - 1; r1 >= 0; r1--) {
         if (g[r1][c]) { var x = g[r1][c]; g[r1][c] = null; g[w][c] = x; desde[w][c] = r1; w--; }
@@ -164,13 +165,13 @@
     }
 
     while (pasos++ < CFG.maxPasos) {
-      var n = contar(g), ganan = [], minimo = minimoPara(g.length);
+      var n = contar(g), ganan = [], minimo = minimoPara(g.length, g[0].length);
       for (var s = 0; s <= ANILLO; s++) if ((n[s] || 0) >= minimo) ganan.push(s);
       if (!ganan.length) break;
 
       var detalle = [], celdas = [], total = 0;
       ganan.forEach(function (s) {
-        var v = pagoDe(s, n[s], g.length) * k;
+        var v = pagoDe(s, n[s], g.length, g[0].length) * k;
         total += v;
         detalle.push({ sim: s, cuantos: n[s], premio: v });
       });
@@ -184,13 +185,26 @@
       g.forEach(function (f, rr) { f.forEach(function (c, cc) { if (c && c.s === MANZANA) { c.v += CFG.maduraPorCascada; maduran.push([rr, cc, c.v]); } }); });
       ev.push({ t: 'caer', desde: caer(g, pesosCaida, rng), grilla: copiar(g), maduran: maduran });
 
-      // el árbol crece: en el base cada 2 cascadas; en el bono muerde el dragón
-      var crece = g.length < FILAS_MAX && (enBono ? cascadas === CFG.dragonCascadas : cascadas % CFG.cascadasPorFila === 0);
-      if (crece) {
-        var nf = filaNueva(pesosCaida, rng);
-        g.push(nf);
-        if (enBono) bono.filas = g.length;
-        ev.push({ t: enBono ? 'dragon' : 'raices', fila: nf.map(function (c) { return { s: c.s, v: c.v }; }), filas: g.length });
+      // el árbol crece: en el base cada 2 cascadas (para abajo con las raíces o de costado si Ratatoskr roe una rama);
+      // en el bono muerde el dragón
+      if (enBono) {
+        if (g.length < FILAS_MAX && cascadas === CFG.dragonCascadas) {
+          var nfB = filaNueva(pesosCaida, rng, g[0].length);
+          g.push(nfB); bono.filas = g.length;
+          ev.push({ t: 'dragon', fila: nfB.map(function (c) { return { s: c.s, v: c.v }; }), filas: g.length });
+        }
+      } else if (cascadas % CFG.cascadasPorFila === 0) {
+        var puedeAbajo = g.length < FILAS_MAX, puedeCostado = g[0].length < COLS_MAX;
+        var costado = puedeCostado && (!puedeAbajo || rng() < CFG.ramaProb);
+        if (costado) {
+          var izq = rng() < 0.5, col = [];
+          g.forEach(function (f) { var c = nueva(pesosCaida, rng); col.push({ s: c.s, v: c.v }); if (izq) f.unshift(c); else f.push(c); });
+          ev.push({ t: 'rama', lado: izq ? 'izq' : 'der', col: col, cols: g[0].length });
+        } else if (puedeAbajo) {
+          var nf = filaNueva(pesosCaida, rng, g[0].length);
+          g.push(nf);
+          ev.push({ t: 'raices', fila: nf.map(function (c) { return { s: c.s, v: c.v }; }), filas: g.length });
+        }
       }
     }
 
@@ -245,7 +259,7 @@
   }
 
   return {
-    COLS: COLS, FILAS_MIN: FILAS_MIN, FILAS_MAX: FILAS_MAX, CFG: CFG, NOMBRES: NOMBRES, IMAGENES: IMAGENES,
+    COLS: COLS, COLS_MAX: COLS_MAX, FILAS_MIN: FILAS_MIN, FILAS_MAX: FILAS_MAX, CFG: CFG, NOMBRES: NOMBRES, IMAGENES: IMAGENES,
     SIM: { RUBI: RUBI, ZAFIRO: ZAFIRO, ESMERALDA: ESMERALDA, AMATISTA: AMATISTA, ESCUDO: ESCUDO, HACHA: HACHA, YELMO: YELMO, CUERNO: CUERNO, ANILLO: ANILLO, RUNA: RUNA, MANZANA: MANZANA },
     girar: girar, bono: bono, jugada: jugada, pagoDe: pagoDe, minimoPara: minimoPara
   };
