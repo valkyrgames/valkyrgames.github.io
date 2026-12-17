@@ -325,3 +325,60 @@ body.bono .ardilla img { animation: salta 1.1s ease-in-out infinite; }
   .columna.der { transform: translateX(80%) scaleX(-1); }
 }
 @media (prefers-reduced-motion: reduce) { .deco, .deco img, .farol, .cabeza h1 img { animation: none !important; } }
+
+/* ---------- Sacudir el árbol ---------- */
+.marco { cursor: pointer; touch-action: manipulation; }
+.marco.sacude { animation: sacude calc(.55s * var(--vel)) cubic-bezier(.36,.07,.19,.97), latido-marco 4s ease-in-out infinite; }
+@keyframes sacude {
+  10%, 90% { transform: translate(-2px, 1px) rotate(-.4deg); }
+  20%, 80% { transform: translate(4px, -1px) rotate(.6deg); }
+  30%, 50%, 70% { transform: translate(-6px, 2px) rotate(-.8deg); }
+  40%, 60% { transform: translate(6px, -2px) rotate(.8deg); }
+}
+.marco.sacude .columna img { animation-duration: .4s; }
+.hoja-cae {
+  position: absolute; top: -6%; z-index: 9; width: 16px; height: 11px; pointer-events: none;
+  border-radius: 0 100% 0 100%; background: linear-gradient(135deg, #b8f06a, #4f9a2a); box-shadow: 0 0 6px #9be36a88;
+  animation: hoja-cae 2s ease-in forwards;
+}
+.hoja-cae.dorada { background: linear-gradient(135deg, #fff2a8, #e0a920); box-shadow: 0 0 10px #ffd45ccc; }
+@keyframes hoja-cae {
+  0% { top: -6%; transform: translate(0, 0) rotate(0); opacity: 0; }
+  12% { opacity: 1; }
+  100% { top: 104%; transform: translate(var(--dx), 0) rotate(var(--giro)); opacity: 0; }
+}
+
+/* ---------- Combo de savia ---------- */
+.combo {
+  position: absolute; z-index: 15; right: -22%; top: 4%; pointer-events: none;
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 8px 14px 10px; border-radius: 16px;
+  background: radial-gradient(circle at 50% 30%, #1d4a3fee, #0a1d1aee); border: 2px solid #3ff5d4;
+  box-shadow: 0 0 18px #3ff5d488, 0 6px 14px #000a;
+  opacity: 0; transform: scale(.4); transition: opacity .25s, transform .35s cubic-bezier(.3,1.6,.5,1);
+}
+.combo small { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: #9ff7e4; }
+.combo b { font-size: clamp(26px, 4vw, 40px); line-height: 1; color: #fff; text-shadow: 0 0 12px #3ff5d4, 0 2px 0 #0a3b33; }
+.combo-barra { display: flex; gap: 3px; margin-top: 3px; }
+.combo-barra i { width: 12px; height: 6px; border-radius: 3px; background: #ffffff22; transition: background .3s, box-shadow .3s; }
+.combo-barra i.on { background: #3ff5d4; box-shadow: 0 0 6px #3ff5d4; }
+.combo.ve { opacity: 1; transform: scale(1); }
+.combo.pum b { animation: pum .45s cubic-bezier(.3,1.8,.5,1); }
+@keyframes pum { 0% { transform: scale(1.9); } 100% { transform: scale(1); } }
+.combo.max { border-color: #ffd45c; box-shadow: 0 0 30px #ffd45ccc, 0 6px 14px #000a; }
+.combo.max b { text-shadow: 0 0 14px #ffd45c, 0 2px 0 #5a3b00; }
+.combo.max .combo-barra i.on { background: #ffd45c; box-shadow: 0 0 6px #ffd45c; }
+
+/* El árbol se enciende con la cadena */
+.savia, .marco, .columna img, .raices, .arco { transition: filter .5s, opacity .5s; }
+body.savia2 .savia { opacity: 1; filter: blur(14px) brightness(1.5); }
+body.savia3 .columna img, body.savia3 .arco { filter: drop-shadow(0 0 10px #3ff5d4aa) brightness(1.12); }
+body.savia3 .arbol { filter: brightness(1.08) saturate(1.1); }
+body.savia4 .columna img, body.savia4 .arco, body.savia4 .raices { filter: drop-shadow(0 0 18px #3ff5d4) brightness(1.25); }
+body.savia4 .arbol { filter: brightness(1.15) saturate(1.2); }
+body.savia5 .columna img, body.savia5 .arco, body.savia5 .raices { filter: drop-shadow(0 0 26px #ffd45c) brightness(1.4) saturate(1.2); }
+body.savia5 .arbol { filter: brightness(1.25) saturate(1.3); }
+.arbol { transition: filter .6s; }
+
+@media (max-width: 700px) { .combo { top: -13%; right: 2%; padding: 6px 10px 8px; } }
+@media (prefers-reduced-motion: reduce) { .marco.sacude { animation: none; } .hoja-cae { display: none; } }

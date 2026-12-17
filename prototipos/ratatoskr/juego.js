@@ -138,6 +138,45 @@
     setTimeout(function () { v.remove(); }, 700 * (est.rapido ? 0.4 : 1));
   }
 
+  // ---------- Combo de savia: cada cascada encadenada enciende más el árbol ----------
+  var cadena = 0;
+  function comboReset() {
+    cadena = 0;
+    document.body.classList.remove('savia1', 'savia2', 'savia3', 'savia4', 'savia5');
+    $('combo').classList.remove('ve', 'max');
+  }
+  function lluviaHojas(n, doradas) {
+    var m = $('marco');
+    for (var i = 0; i < n; i++) {
+      var h = document.createElement('i');
+      h.className = 'hoja-cae' + (doradas ? ' dorada' : '');
+      h.style.left = (Math.random() * 100).toFixed(1) + '%';
+      h.style.animationDelay = (Math.random() * 0.5).toFixed(2) + 's';
+      h.style.animationDuration = (1.4 + Math.random() * 1.2).toFixed(2) + 's';
+      h.style.setProperty('--giro', (Math.random() * 720 - 360).toFixed(0) + 'deg');
+      h.style.setProperty('--dx', (Math.random() * 80 - 40).toFixed(0) + 'px');
+      m.appendChild(h);
+      setTimeout(function (x) { return function () { x.remove(); }; }(h), 3200);
+    }
+  }
+  async function comboSube() {
+    cadena++;
+    var nivel = Math.min(cadena, 5);
+    document.body.classList.add('savia' + nivel);
+    if (cadena < 2) return;
+    var c = $('combo');
+    $('comboN').textContent = 'x' + cadena;
+    c.querySelectorAll('.combo-barra i').forEach(function (b, i) { b.classList.toggle('on', i < nivel); });
+    c.classList.remove('pum'); void c.offsetWidth; c.classList.add('ve', 'pum');
+    lluviaHojas(4 + nivel * 3, nivel >= 4);
+    if (cadena === 5) {
+      c.classList.add('max');
+      $('marco').classList.remove('sacude'); void $('marco').offsetWidth; $('marco').classList.add('sacude');
+      lluviaHojas(30, true);
+      monto('¡El árbol despierta!', (celda + gap) * COLS / 2, (celda + gap) * filas / 2, true);
+    }
+  }
+
   // ---------- Animación de eventos ----------
   async function llenar(g) {
     tablero.querySelectorAll('.ficha').forEach(function (el) { el.classList.add('chau'); setTimeout(function () { el.remove(); }, 300); });
@@ -173,6 +212,7 @@
       monto(d.cuantos + ' × ' + dinero(d.premio * apuesta()), ctr[0], ctr[1]);
     });
     acum.v += ev.premio; premioPantalla(acum.v);
+    comboSube();
     await esperar(700);
     ev.celdas.forEach(function (p) { quitar(p[0], p[1]); });
     await esperar(220);
@@ -268,7 +308,7 @@
   async function animar(tirada, acum, enBono) {
     for (var i = 0; i < tirada.eventos.length; i++) {
       var ev = tirada.eventos[i];
-      if (ev.t === 'llenar') await llenar(ev.grilla);
+      if (ev.t === 'llenar') { comboReset(); sacudir(); await llenar(ev.grilla); }
       else if (ev.t === 'gana') await gana(ev, acum);
       else if (ev.t === 'caer') await caer(ev);
       else if (ev.t === 'raices') await crecer(ev, false);
@@ -314,6 +354,13 @@
     $('estadoBono').hidden = true;
   }
 
+  // ---------- Sacudir el árbol: tocar el tablero también gira ----------
+  function sacudir() {
+    var m = $('marco');
+    m.classList.remove('sacude'); void m.offsetWidth; m.classList.add('sacude');
+    lluviaHojas(10, false);
+  }
+
   // ---------- Jugar ----------
   async function girar() {
     if (est.ocupado) return;
@@ -343,6 +390,7 @@
       await cartel('<h2>' + (j.tope ? '¡Premio máximo!' : j.premio >= 100 ? '¡Épico!' : '¡Gran premio!') + '</h2><p>' + dinero(j.premio * apuesta()) + '</p>', 2200);
     }
     est.ocupado = false; refrescar();
+    setTimeout(function () { if (!est.ocupado) comboReset(); }, 1500);
     avisoTiempo();
   }
 
@@ -391,6 +439,17 @@
   }
 
   $('girar').addEventListener('click', girar);
+  // Tocar o deslizar hacia abajo sobre el árbol: lo sacude y gira
+  (function () {
+    var m = $('marco'), y0 = null;
+    m.addEventListener('pointerdown', function (e) { y0 = e.clientY; });
+    m.addEventListener('pointerup', function (e) {
+      if (y0 === null) return;
+      var dy = e.clientY - y0; y0 = null;
+      if (Math.abs(dy) < 12 || dy > 30) girar();
+    });
+    m.addEventListener('pointercancel', function () { y0 = null; });
+  })();
   $('menos').addEventListener('click', function () { if (est.iApuesta > 0) { est.iApuesta--; refrescar(); } });
   $('mas').addEventListener('click', function () { if (est.iApuesta < APUESTAS.length - 1) { est.iApuesta++; refrescar(); } });
   $('rapido').addEventListener('click', function () {
