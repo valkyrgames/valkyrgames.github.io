@@ -14,6 +14,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="estilo.css">
+<link rel="preload" as="image" href="img/ardilla/cabeza.webp">
+<link rel="preload" as="image" href="img/ardilla/parpadea.webp">
+<link rel="preload" as="image" href="img/ardilla/carcajada.webp">
 </head>
 <body>
 <div class="mundo" aria-hidden="true">
@@ -39,7 +42,19 @@
   <section class="escena" id="escena">
     <div class="marco" id="marco">
       <div class="tronco" id="tronco" aria-hidden="true"></div>
-      <div class="corredora" id="corredora" aria-hidden="true"><div class="cuerpo"><div class="corre"><img src="img/ardilla-corre.webp" alt=""></div><img class="pose" id="pose" src="img/ardilla-sentada.webp" alt=""></div></div>
+      <div class="corredora rigon" id="corredora" aria-hidden="true"><div class="cuerpo">
+        <div class="corre"><img src="img/ardilla-corre.webp" alt=""></div>
+        <img class="salto" src="img/ardilla/salta.webp" alt="">
+        <img class="pose" id="pose" src="img/ardilla-sentada.webp" alt="">
+        <div class="rigw"><div class="rig" id="rig">
+          <img class="p cola" src="img/ardilla/cola.webp" alt="">
+          <img class="p brazo2" src="img/ardilla/brazo2.webp" alt="">
+          <img class="p torso" src="img/ardilla/torso.webp" alt="">
+          <img class="p pierna" src="img/ardilla/pierna.webp" alt="">
+          <div class="p cabezaw"><img class="p oreja1" src="img/ardilla/oreja1.webp" alt=""><img class="p oreja2" src="img/ardilla/oreja2.webp" alt=""><img class="p cabeza" id="rigCabeza" src="img/ardilla/cabeza.webp" alt=""></div>
+          <img class="p brazo" src="img/ardilla/brazo.webp" alt="">
+        </div></div>
+      </div></div>
       <div class="chisme" id="chisme" hidden><img src="img/globo.webp" alt=""><p id="chismeTxt"></p></div>
       <div class="ofendido" id="ofendido" hidden><img id="ofendidoImg" src="img/aguila-ofendida.webp" alt=""></div>
       <div class="guardian aguila" id="aguila"><img src="img/aguila.webp" alt="El águila"></div>

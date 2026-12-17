@@ -102,6 +102,7 @@
     raiz.setProperty('--bb', Math.round(BORDE[2] * k) + 'px');
     raiz.setProperty('--bl', Math.round(BORDE[3] * k) + 'px');
     bordes = BORDE.map(function (b) { return b * k; });
+    raiz.setProperty('--rs', (celda * 1.4 * 1.5 / 815).toFixed(4));
     fichas.forEach(function (f, r) { f.forEach(function (el, c) { if (el) mover(el, r, c); }); });
   }
   var bordes = [60, 50, 55, 50];
@@ -176,7 +177,17 @@
         }
       } else if (!est.ocupado && !document.body.classList.contains('bono') && ts - quieta > 9000) {
         quieta = ts;
-        irA(Math.random() < 0.5 ? 0.06 + Math.random() * 0.3 : 0.52 + Math.random() * 0.34, 0.7);
+        var arriba = Math.random() < 0.5;
+        irA(arriba ? 0.06 + Math.random() * 0.3 : 0.52 + Math.random() * 0.34, 0.7).then(function () {
+          // a veces, en vez de sentarse, se cuelga de la rama (arriba) o se asoma (abajo)
+          if (Math.random() < 0.45 && !est.ocupado) {
+            setTimeout(function () {
+              if (viaje || est.ocupado) return;
+              ponerPose(arriba ? 'colgada' : 'asoma');
+              setTimeout(function () { if (!viaje && !est.ocupado) ponerPose('sentada'); }, 3500);
+            }, 600);
+          }
+        });
       }
       pintar();
       requestAnimationFrame(cuadroAnim);
@@ -184,6 +195,10 @@
     // al frenar se inclina y levanta hojitas
     function derrape() {
       el.classList.remove('derrapa'); void el.offsetWidth; el.classList.add('derrapa');
+      if (el.classList.contains('rigon')) {
+        ponerPose('derrapa');
+        setTimeout(function () { if (!viaje && el.querySelector('.pose').src.indexOf('derrapa') >= 0) ponerPose('sentada'); }, 420);
+      }
       var q = punto(pos);
       for (var i = 0; i < 6; i++) {
         var h = document.createElement('i');
@@ -195,11 +210,30 @@
         setTimeout(function (x) { return function () { x.remove(); }; }(h), 700);
       }
     }
+    // Poses: 'sentada' y 'rie' usan el muñeco articulado; el resto son dibujos enteros
+    var NUEVAS = { salta: 1, derrapa: 1, colgada: 1, asoma: 1, manzana: 1, roe: 1 };
+    var cabeza = $('rigCabeza'), riendo = false;
     function ponerPose(nombre, clase) {
-      el.classList.remove('festeja', 'rie', 'chismea', 'roe');
+      el.classList.remove('festeja', 'rie', 'chismea', 'roe', 'rigon', 'colgada', 'asoma');
       if (clase) el.classList.add(clase);
-      pose.src = 'img/ardilla-' + nombre + '.webp';
+      riendo = nombre === 'rie';
+      if (nombre === 'sentada' || nombre === 'rie') {
+        el.classList.add('rigon');
+        cabeza.src = 'img/ardilla/' + (riendo ? 'carcajada' : 'cabeza') + '.webp';
+        return;
+      }
+      if (nombre === 'colgada' || nombre === 'asoma') el.classList.add(nombre);
+      pose.src = NUEVAS[nombre] ? 'img/ardilla/' + nombre + '.webp' : 'img/ardilla-' + nombre + '.webp';
     }
+    // parpadea cada tanto
+    (function parpadeo() {
+      setTimeout(function () {
+        if (!riendo) {
+          cabeza.src = 'img/ardilla/parpadea.webp';
+          setTimeout(function () { if (!riendo) cabeza.src = 'img/ardilla/cabeza.webp'; parpadeo(); }, 140);
+        } else parpadeo();
+      }, 2200 + Math.random() * 3200);
+    })();
     // corre hasta t (0..1). rapidez: vueltas por segundo aprox. Devuelve una promesa.
     function irA(t, rapidez, vueltas) {
       var hasta = Math.floor(pos) + t + (vueltas || 0);
@@ -443,6 +477,7 @@
 
   async function multiplicar(ev, acum, enBono) {
     var destino = enBono ? $('ardilla') : $('premio');
+    if (!enBono) ardilla.pose('manzana', 'festeja');
     ev.manzanas.forEach(function (m) {
       var el = fichas[m[0]][m[1]];
       if (el) { el.classList.add('gana'); volar('x' + m[2], el, destino); }
@@ -485,7 +520,7 @@
   async function rama(ev) {
     var izq = ev.lado === 'izq', m = $('marco');
     await ardilla.irA(lugar(ev.lado), 1.2);
-    ardilla.pose('chismea', 'roe');
+    ardilla.pose('roe', 'roe');
     for (var i = 0; i < 3; i++) {
       astillas(izq ? 0 : m.clientWidth, m.clientHeight / 2, 6);
       await esperar(230);

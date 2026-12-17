@@ -412,7 +412,7 @@ body.savia5 .tronco { filter: drop-shadow(0 0 26px #ffd45c) brightness(1.35) sat
 /* ---------- Ratatoskr corre por el borde ---------- */
 .corredora {
   position: absolute; z-index: 9; left: 0; top: 0; pointer-events: none;
-  width: calc(var(--cell) * 1.45); height: calc(var(--cell) * 1.12);
+  width: calc(var(--cell) * 1.8); height: calc(var(--cell) * 1.4);
   transform-origin: 50% 100%; will-change: transform;
 }
 .corredora .cuerpo { position: absolute; inset: 0; transform-origin: 50% 100%; }
@@ -479,3 +479,35 @@ body.bono .corredora { opacity: 0; transition: opacity .4s; }
   background: linear-gradient(135deg, #ffe27a, #b9791e); animation: polvo .7s ease-out forwards; }
 @keyframes polvo { to { transform: translate(var(--dx), var(--dy)) rotate(200deg); opacity: 0; } }
 .pluma.astilla { width: 8px; height: 14px; border-radius: 2px; background: linear-gradient(#d9a066, #7a4a1d); }
+
+/* ---------- Ratatoskr articulada (muñeco por partes, coordenadas en px del dibujo original) ---------- */
+.rig { position: absolute; left: 0; top: 0; width: 640px; height: 640px; transform-origin: 0 0; }
+.rig .p { position: absolute; display: block; }
+.rig .cola { left: -60px; top: 150px; width: 425px; transform-origin: 78% 96%; animation: rig-cola 2.6s ease-in-out infinite; }
+.rig .brazo2 { left: 300px; top: 395px; width: 273px; transform: rotate(10deg); transform-origin: 8% 25%; }
+.rig .torso { left: 150px; top: 300px; width: 355px; transform-origin: 50% 100%; animation: rig-respira 2.2s ease-in-out infinite; }
+.rig .pierna { left: 325px; top: 425px; width: 219px; transform: rotate(-8deg); transform-origin: 30% 15%; }
+.rig .cabezaw { left: 300px; top: 60px; width: 352px; height: 282px; transform-origin: 40% 95%; animation: rig-cabeza 4.4s ease-in-out infinite; }
+.rig .cabeza { left: 0; top: 0; width: 352px; }
+.rig .oreja1 { left: 40px; top: -150px; width: 155px; transform-origin: 50% 100%; transform: rotate(-12deg); animation: rig-oreja 5s ease-in-out infinite; }
+.rig .oreja2 { left: 170px; top: -160px; width: 152px; transform-origin: 50% 100%; transform: rotate(8deg); animation: rig-oreja 5s ease-in-out infinite -.4s; }
+.rig .brazo { left: 330px; top: 360px; width: 286px; transform-origin: 10% 25%; animation: rig-brazo 2.2s ease-in-out infinite; }
+@keyframes rig-cola { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(7deg) scale(1.02, .98); } }
+@keyframes rig-respira { 50% { transform: scale(1.015, 1.03); } }
+@keyframes rig-cabeza { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(-3deg); } 60% { transform: rotate(2deg) translateY(-4px); } }
+@keyframes rig-oreja { 0%, 88%, 100% { rotate: 0deg; } 91% { rotate: -14deg; } 94% { rotate: 6deg; } }
+@keyframes rig-brazo { 50% { transform: rotate(-4deg); } }
+.corredora .rigw { position: absolute; left: 50%; bottom: 0; width: 0; height: 0; display: none; }
+.corredora .rig { transform: scale(var(--rs, .12)) translate(-330px, -690px); filter: drop-shadow(0 30px 24px #000a); }
+.corredora.rigon .rigw { display: block; }
+.corredora.rigon .pose, .corredora.corriendo .rigw, .corredora .salto { display: none; }
+.corredora.rie .rig .cabezaw { animation: rig-carcajada .2s ease-in-out infinite alternate; }
+@keyframes rig-carcajada { from { transform: rotate(-4deg) translateY(0); } to { transform: rotate(3deg) translateY(-10px); } }
+.corredora.rie .rig .torso { animation: rig-respira .2s ease-in-out infinite alternate; }
+.corredora .salto { position: absolute; left: 50%; bottom: 0; height: 120%; transform: translateX(-50%); filter: drop-shadow(0 6px 6px #000a); }
+.corredora.corriendo.aire .salto { display: block; }
+.corredora.corriendo.aire .corre { display: none !important; }
+.corredora.colgada .pose { bottom: auto; top: 55%; height: 150%; transform-origin: 50% 0; animation: colgada 1.6s ease-in-out infinite alternate; }
+@keyframes colgada { from { transform: translateX(-50%) rotate(-7deg); } to { transform: translateX(-50%) rotate(7deg); } }
+.corredora.asoma .pose { bottom: -18%; height: 105%; animation: asoma 2.4s ease-in-out infinite; }
+@keyframes asoma { 0%, 100% { transform: translateX(-50%) translateY(10%); } 30%, 70% { transform: translateX(-50%) translateY(0); } }
