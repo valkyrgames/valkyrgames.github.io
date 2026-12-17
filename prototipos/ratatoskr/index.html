@@ -55,13 +55,14 @@
           <img class="p brazo" src="img/ardilla/brazo.webp" alt="">
         </div></div>
       </div></div>
-      <div class="chisme" id="chisme" hidden><img src="img/globo.webp" alt=""><p id="chismeTxt"></p></div>
+      <div class="premio-centro" id="premioCentro" hidden><small>Ganaste</small><b id="premioCentroN">0,00</b></div>
       <div class="ofendido" id="ofendido" hidden><img id="ofendidoImg" src="img/aguila-ofendida.webp" alt=""></div>
       <div class="guardian aguila" id="aguila"><img src="img/aguila.webp" alt="El águila"></div>
       <div class="guardian ardilla" id="ardilla"><img src="img/ardilla.webp" alt="Ratatoskr"><b id="multArdilla">x0</b></div>
       <div class="guardian dragon" id="dragon"><img src="img/dragon.webp" alt="El dragón"></div>
       <div class="tablero" id="tablero" role="img" aria-label="Grilla del juego"></div>
       <div class="cartel" id="cartel" hidden></div>
+      <div class="mochila" id="mochila" aria-live="polite"><small>Mochila</small><div class="mochila-fila"><img src="img/bellota.webp" alt=""><b>Nv <span id="mochilaNivel">1</span></b></div><span class="mochila-barra"><i id="mochilaBarra"></i></span><em id="mochilaTxt">0 / 8</em><em class="tira" id="mochilaTira">1 bellota</em></div>
       <div class="combo" id="combo" aria-live="polite"><small>Cadena</small><b id="comboN">x2</b><span class="combo-barra"><i></i><i></i><i></i><i></i><i></i></span></div>
     </div>
     <div class="regla" id="regla">8 iguales en cualquier lugar · tocá el árbol para sacudirlo</div>
@@ -103,6 +104,7 @@
     <li><b>Pagos por cantidad:</b> 8 o más símbolos iguales en cualquier lugar de la grilla pagan. Desaparecen, cae lo de arriba y se sigue (cascadas).</li>
     <li><b>El árbol crece:</b> cada 2 cascadas seguidas crece el árbol. A veces Ratatoskr roe una rama y se abre una columna al costado (hasta 7), y si no, las raíces abren una fila abajo (hasta 8). Con cada fila o columna nueva hace falta 1 igual más para ganar.</li>
     <li><b>Manzanas de Iðunn:</b> caen con un multiplicador y maduran +1 en cada cascada que sobreviven. Al final del giro, si hubo premio, se suman y lo multiplican.</li>
+    <li><b>La mochila de Ratatoskr:</b> en cada giro la ardilla tira bellotas comodín a la grilla. Una bellota reemplaza a un símbolo (al que más paga entre los que tienen 7 o más) y puede traer multiplicador x2, x3 o x5 que se suman. Cada cascada en la que se usan bellotas llena la mochila: al subir de nivel tira más y mejores bellotas. En el nivel 5 dura 10 giros y vuelve al 1. Si entrás al bono, la mochila se vacía y le da a Ratatoskr un multiplicador inicial (hasta x5). Cada apuesta tiene su propia mochila.</li>
     <li><b>El chisme de Ratatoskr:</b> a veces la ardilla corre por el árbol y cuenta un chisme. Si se ofende el águila, convierte todos los símbolos de un tipo en otro. Si se ofende el dragón, se come todos los de una gema y caen nuevos.</li>
     <li><b>Runas del árbol:</b> 4 runas dan 14 tiradas gratis, 5 dan 17 y 6 dan 22. En las tiradas gratis, 3 runas dan 5 más.</li>
     <li><b>En las tiradas gratis despiertan los guardianes:</b>

@@ -10,6 +10,11 @@
   var tablero = $('tablero');
 
   var est = { saldo: 1000, iApuesta: 2, ocupado: false, rapido: false, neto: 0, inicio: Date.now(), ultimoAviso: Date.now() };
+  // La mochila de Ratatoskr se guarda aparte para cada apuesta (así el nivel no se arrastra de una apuesta chica a una grande)
+  var mochilas = {};
+  try { mochilas = JSON.parse(localStorage.getItem('ratatoskr-mochilas') || '{}'); } catch (e) { mochilas = {}; }
+  function mochila() { var k = String(est.iApuesta); if (!mochilas[k]) mochilas[k] = M.nuevaMochila(); return mochilas[k]; }
+  function guardarMochilas() { try { localStorage.setItem('ratatoskr-mochilas', JSON.stringify(mochilas)); } catch (e) {} }
   var fichas = [], filas = M.FILAS_MIN, celda = 64, gap = 4;
 
   // Azar del navegador (la simulación usa una semilla)
@@ -30,7 +35,8 @@
   function pintarFicha(el, cas) {
     var legendaria = cas.s === SIM.MANZANA && cas.v >= 10;
     el.className = 'ficha ' + M.IMAGENES[cas.s] + (legendaria ? ' legendaria' : '');
-    el.innerHTML = img(legendaria ? 'manzana-legendaria' : M.IMAGENES[cas.s]) + (cas.s === SIM.MANZANA ? '<span class="mult">x' + cas.v + '</span>' : '');
+    el.innerHTML = img(legendaria ? 'manzana-legendaria' : M.IMAGENES[cas.s]) + (cas.s === SIM.MANZANA ? '<span class="mult">x' + cas.v + '</span>' : '') +
+      (cas.s === SIM.COMODIN && cas.m > 1 ? '<span class="mult bellota-x">x' + cas.m + '</span>' : '');
     el.dataset.s = cas.s;
     el.dataset.v = cas.v || '';
   }
@@ -115,7 +121,7 @@
     var pos = 0.08, viaje = null, ultimo = 0, paso = 0, quieta = 0;
     function pista() {
       var W = marco.clientWidth, H = marco.clientHeight;
-      var T = -bordes[0] * 0.2, B = H + bordes[2] * 0.42, L = -bordes[3] * 0.32, R = W + bordes[1] * 0.32;
+      var T = -bordes[0] * 0.2, B = H + bordes[2] * 0.92, L = -bordes[3] * 0.32, R = W + bordes[1] * 0.32;
       return { T: T, B: B, L: L, R: R, w: R - L, h: B - T, p: 2 * (R - L) + 2 * (B - T) };
     }
     // punto sobre el rectángulo (d en px desde la esquina de arriba a la izquierda)
@@ -264,7 +270,7 @@
 
   // Posiciones fijas de la pista (fracción del recorrido)
   function lugar(que) {
-    var m = $('marco'), W = m.clientWidth + (bordes[1] + bordes[3]) * 0.32, H = m.clientHeight + (bordes[0] * 0.2 + bordes[2] * 0.42);
+    var m = $('marco'), W = m.clientWidth + (bordes[1] + bordes[3]) * 0.32, H = m.clientHeight + (bordes[0] * 0.2 + bordes[2] * 0.92);
     var p = 2 * W + 2 * H;
     if (que === 'aguila') return (W * 0.32) / p;                 // arriba, cerca de la percha
     if (que === 'dragon') return (W + H + W * 0.3) / p;          // abajo, cerca del hueco del dragón
@@ -297,7 +303,19 @@
   }
 
   // ---------- Panel ----------
+  function pintarMochila(m) {
+    m = m || mochila();
+    var max = m.nivel >= 5 ? 1 : CFG.pergaminosNivel[m.nivel];
+    $('mochilaNivel').textContent = m.nivel;
+    $('mochila').classList.toggle('llena', m.nivel >= 5);
+    $('mochilaBarra').style.width = (m.nivel >= 5 ? 100 * (1 - (m.turnos || 0) / CFG.tiradasNivel5) : 100 * m.pergaminos / max) + '%';
+    $('mochilaTxt').textContent = m.nivel >= 5 ? 'Quedan ' + (CFG.tiradasNivel5 - (m.turnos || 0)) + ' giros' : m.pergaminos + ' / ' + max;
+    var nv = CFG.mochila[m.nivel];
+    $('mochilaTira').textContent = nv.bellotas + (nv.bellotas > 1 ? ' bellotas' : ' bellota') + (nv.mult.some(function (x) { return x[0] > 1; }) ? ' con multiplicador' : '');
+  }
+
   function refrescar() {
+    pintarMochila();
     $('saldo').textContent = dinero(est.saldo);
     $('apuesta').textContent = dinero(apuesta());
     $('menos').disabled = est.ocupado || est.iApuesta === 0;
@@ -409,6 +427,10 @@
       var ctr = centroDe(cs);
       monto(d.cuantos + ' × ' + dinero(d.premio * apuesta()), ctr[0], ctr[1]);
     });
+    if (ev.multComodin > 1 && ev.comodines && ev.comodines.length) {
+      var cw = centroDe(ev.comodines.map(function (p) { return [p[0], p[1]]; }));
+      monto('Bellota x' + ev.multComodin, cw[0], cw[1] - celda * 0.6, true);
+    }
     acum.v += ev.premio; premioPantalla(acum.v);
     comboSube();
     await esperar(700);
@@ -542,6 +564,49 @@
     ardilla.pose('sentada');
   }
 
+  async function subeNivel(n) {
+    var mo = $('mochila'); mo.classList.remove('sube'); void mo.offsetWidth; mo.classList.add('sube');
+    var nv = CFG.mochila[n], d = document.createElement('div');
+    d.className = 'sube-nivel';
+    d.innerHTML = '<b>¡Mochila nivel ' + n + '!</b><small>' + (n >= 5 ? '¡Mochila llena por ' + CFG.tiradasNivel5 + ' giros!' : 'Ahora tira ' + nv.bellotas + (nv.bellotas > 1 ? ' bellotas' : ' bellota') + ' · hasta x' + Math.max.apply(null, nv.mult.map(function (x) { return x[0]; }))) + '</small>';
+    $('marco').appendChild(d);
+    ardilla.pose('festeja', 'festeja');
+    await esperar(1500);
+    d.remove(); ardilla.pose('sentada');
+  }
+
+  // ---------- La mochila: Ratatoskr tira bellotas a la grilla ----------
+  async function tirarMochila(ev) {
+    var m = $('marco');
+    for (var i = 0; i < ev.items.length; i++) {
+      var it = ev.items[i];
+      // corre arriba, encima de la columna donde va a tirar
+      var W = m.clientWidth, x = (it.c + 0.5) * (celda + gap) + parseFloat(getComputedStyle(m).paddingLeft);
+      var pista = W + (bordes[1] + bordes[3]) * 0.32, H = m.clientHeight + bordes[0] * 0.2 + bordes[2] * 0.92;
+      await ardilla.irA((x + bordes[3] * 0.32) / (2 * pista + 2 * H), i ? 0.8 : 0.5);
+      ardilla.pose('manzana', 'festeja');
+      // la bellota vuela en arco hasta la casilla
+      var vuela = document.createElement('img');
+      vuela.className = 'bellota-vuela';
+      vuela.src = 'img/' + (it.cas.s === SIM.COMODIN ? 'bellota' : 'manzana') + '.webp';
+      var tb = tablero.getBoundingClientRect(), mb = m.getBoundingClientRect();
+      var x0 = x, y0 = -bordes[0] * 0.4, x1 = tb.left - mb.left + it.c * (celda + gap) + celda / 2, y1 = tb.top - mb.top + it.r * (celda + gap) + celda / 2;
+      vuela.style.left = x0 + 'px'; vuela.style.top = y0 + 'px'; vuela.style.width = celda * 0.9 + 'px';
+      vuela.style.setProperty('--dx', (x1 - x0) + 'px'); vuela.style.setProperty('--dy', (y1 - y0) + 'px');
+      m.appendChild(vuela);
+      await esperar(520);
+      vuela.remove();
+      var el = fichas[it.r][it.c];
+      if (el) {
+        pintarFicha(el, it.cas);
+        el.classList.add('cae-bellota');
+        astillas(x1, y1, 5);
+      }
+      await esperar(260);
+    }
+    ardilla.pose('sentada');
+  }
+
   // ---------- El chisme de Ratatoskr ----------
   var CHISMES = {
     // lo que la ardilla le cuenta al águila (el águila se ofende)
@@ -583,13 +648,7 @@
     var quien = ev.quien, m = $('marco');
     await ardilla.irA(lugar(quien), 0.55);
     ardilla.pose('chismea', 'chismea');
-    var g = $('chisme'), lista = CHISMES[quien];
-    $('chismeTxt').textContent = lista[Math.floor(Math.random() * lista.length)];
-    g.style.left = '50%'; g.style.transform = 'translateX(-50%)';
-    if (quien === 'aguila') { g.style.top = '6%'; g.style.bottom = ''; } else { g.style.top = ''; g.style.bottom = '8%'; }
-    g.hidden = false;
-    await esperar(1900);
-    g.hidden = true;
+    await esperar(1100);
     ardilla.pose('rie', 'rie');
     var o = $('ofendido');
     $('ofendidoImg').src = 'img/' + (quien === 'aguila' ? 'aguila-ofendida' : 'dragon-ofendido') + '.webp';
@@ -618,7 +677,7 @@
   }
 
   async function animar(tirada, acum, enBono) {
-    var conChisme = tirada.eventos.some(function (e) { return e.t === 'chisme'; });
+    var conChisme = tirada.eventos.some(function (e) { return e.t === 'chisme' || e.t === 'mochila'; });
     if (!enBono && !conChisme) viajeDeTirada();
     for (var i = 0; i < tirada.eventos.length; i++) {
       var ev = tirada.eventos[i];
@@ -633,6 +692,7 @@
       else if (ev.t === 'runas') await runas(ev, acum);
       else if (ev.t === 'chisme') await chisme(ev);
       else if (ev.t === 'rama') await rama(ev);
+      else if (ev.t === 'mochila') await tirarMochila(ev);
     }
   }
 
@@ -640,9 +700,10 @@
   async function jugarBono(bono, base, vistaPrevia) {
     await cartel('<div class="personajes">' + img('aguila') + img('ardilla') + img('dragon') + '</div>' +
       '<h2>¡Despiertan los guardianes!</h2><p>' + bono.inicial + ' tiradas gratis</p>' +
+      (bono.multInicial ? '<p>La mochila le da a Ratatoskr <b>x' + bono.multInicial + '</b> de arranque</p>' : '') +
       (vistaPrevia ? '<p class="chico">Vista previa: no suma al saldo.</p>' : ''), 2800);
     document.body.classList.add('bono');
-    $('multArdilla').textContent = 'x0';
+    $('multArdilla').textContent = 'x' + (bono.multInicial || 0);
     $('estadoBono').hidden = false;
     $('bonoTotal').textContent = dinero(0);
     var total = 0, quedan = bono.inicial;
@@ -677,6 +738,25 @@
     lluviaHojas(5, false);
   }
 
+  // ---------- Premio grande en el medio ----------
+  // Solo se festeja (brillo, rebote) si el premio supera la apuesta; si no, se muestra sobrio.
+  function premioGrande(x) {
+    var el = $('premioCentro'), n = $('premioCentroN'), festeja = x > 1;
+    el.className = 'premio-centro' + (festeja ? ' festeja' : '') + (x >= 10 ? ' enorme' : '');
+    el.hidden = false;
+    var fin = x * apuesta(), t0 = performance.now(), dur = (festeja ? Math.min(2200, 700 + x * 60) : 400) * (est.rapido ? 0.5 : 1);
+    return new Promise(function (ok) {
+      (function cuenta(ts) {
+        var u = Math.min(1, (ts - t0) / dur), e = 1 - Math.pow(1 - u, 3);
+        n.textContent = dinero(fin * e);
+        if (u < 1) return requestAnimationFrame(cuenta);
+        el.classList.add('listo');
+        if (festeja) lluviaHojas(18, true);
+        setTimeout(function () { el.hidden = true; ok(); }, (festeja ? 1100 : 700) * (est.rapido ? 0.5 : 1));
+      })(t0);
+    });
+  }
+
   // ---------- Jugar ----------
   async function girar() {
     if (est.ocupado) return;
@@ -689,11 +769,13 @@
     est.ocupado = true;
     est.saldo -= apuesta(); est.neto -= apuesta();
     refrescar(); premioPantalla(0);
-    var j = M.jugada(rng), acum = { v: 0 };
+    var j = M.jugada(rng, mochila()), acum = { v: 0 };
+    guardarMochilas();
     await animar(j.base, acum, false);
     var base = Math.min(j.base.premio, CFG.premioMaximo);
     est.saldo += base * apuesta(); est.neto += base * apuesta();
     premioPantalla(base); refrescar();
+    if (j.mochila && j.mochila.nivel > j.mochila.antes && !j.bono) await subeNivel(j.mochila.nivel);
     if (j.bono) {
       fichas.forEach(function (f) { f.forEach(function (el) { if (el && +el.dataset.s === SIM.RUNA) el.classList.add('gana'); }); });
       await esperar(900);
@@ -702,6 +784,7 @@
       est.saldo += resto * apuesta(); est.neto += resto * apuesta();
     }
     premioPantalla(j.premio);
+    if (j.premio > 0) await premioGrande(j.premio);
     if (j.premio > 1) {
       ardilla.pose('festeja', 'festeja');
       setTimeout(function () { if (!est.ocupado) ardilla.pose('sentada'); }, 1800);

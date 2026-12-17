@@ -511,3 +511,71 @@ body.bono .corredora { opacity: 0; transition: opacity .4s; }
 @keyframes colgada { from { transform: translateX(-50%) rotate(-7deg); } to { transform: translateX(-50%) rotate(7deg); } }
 .corredora.asoma .pose { bottom: -18%; height: 105%; animation: asoma 2.4s ease-in-out infinite; }
 @keyframes asoma { 0%, 100% { transform: translateX(-50%) translateY(10%); } 30%, 70% { transform: translateX(-50%) translateY(0); } }
+
+/* ---------- Premio en el medio ---------- */
+.premio-centro {
+  position: absolute; z-index: 24; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none;
+  display: flex; flex-direction: column; align-items: center; padding: 10px 26px 12px; border-radius: 18px;
+  background: radial-gradient(ellipse at 50% 40%, #1a3a3fee, #081a1ef0); border: 2px solid #ffffff33;
+  box-shadow: 0 10px 30px #000c; animation: premio-entra .3s ease-out;
+}
+.premio-centro small { font: 800 clamp(12px, calc(var(--cell) * .26), 16px) 'Nunito', sans-serif; letter-spacing: .18em; text-transform: uppercase; color: #cfeee8; }
+.premio-centro b { font: 900 clamp(26px, calc(var(--cell) * .7), 52px)/1.05 'Nunito', sans-serif; color: #fff; font-variant-numeric: tabular-nums; }
+.premio-centro.festeja { border-color: var(--oro); box-shadow: 0 0 30px #ffd45c99, 0 10px 30px #000c; animation: premio-entra .45s cubic-bezier(.3,1.7,.5,1); }
+.premio-centro.festeja b { color: #ffe27a; text-shadow: 0 0 18px #ffb300, 0 3px 0 #7a4a00; }
+.premio-centro.festeja.listo b { animation: pum .5s cubic-bezier(.3,1.8,.5,1); }
+.premio-centro.enorme b { font-size: clamp(34px, calc(var(--cell) * 1), 76px); }
+@keyframes premio-entra { from { opacity: 0; transform: translate(-50%, -50%) scale(.4); } }
+/* el cartel de racha va afuera del marco */
+.combo { right: auto; left: calc(100% + var(--br) * .35); }
+@media (max-width: 700px) { .combo { left: auto; right: 2%; } }
+
+/* ---------- La mochila de Ratatoskr ---------- */
+.mochila {
+  position: absolute; z-index: 15; top: 8%; right: calc(100% + var(--bl) * .35); pointer-events: none;
+  display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 96px;
+  padding: 8px 12px 10px; border-radius: 16px;
+  background: radial-gradient(circle at 50% 30%, #4a321dee, #1d130aee); border: 2px solid #e8a94a;
+  box-shadow: 0 0 16px #e8a94a66, 0 6px 14px #000a; transition: box-shadow .3s, border-color .3s;
+}
+.mochila small { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: #ffd9a0; }
+.mochila-fila { display: flex; align-items: center; gap: 6px; }
+.mochila-fila img { width: 30px; height: 30px; object-fit: contain; filter: drop-shadow(0 2px 2px #000a); }
+.mochila b { font-size: 22px; color: #fff; text-shadow: 0 0 10px #e8a94a, 0 2px 0 #3a2200; }
+.mochila-barra { width: 84px; height: 7px; border-radius: 4px; background: #ffffff22; overflow: hidden; }
+.mochila-barra i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #e8a94a, #ffe39a); transition: width .5s ease-out; }
+.mochila em { font-style: normal; font-size: 11px; color: #ffe8c2; }
+.mochila em.tira { color: #ffd45c; font-weight: 800; text-align: center; max-width: 110px; line-height: 1.15; }
+.mochila.llena { border-color: #ffd45c; box-shadow: 0 0 28px #ffd45ccc, 0 6px 14px #000a; animation: mochila-brilla 1.4s ease-in-out infinite; }
+.mochila.sube { animation: mochila-sube .7s cubic-bezier(.3,1.8,.5,1); }
+@keyframes mochila-brilla { 50% { box-shadow: 0 0 40px #ffd45c, 0 6px 14px #000a; } }
+@keyframes mochila-sube { 0% { transform: scale(1); } 40% { transform: scale(1.3); } 100% { transform: scale(1); } }
+@media (max-width: 700px) {
+  .mochila { right: auto; left: 2%; top: calc(var(--bt) * -0.9); flex-direction: row; flex-wrap: wrap; justify-content: center; max-width: 46%; padding: 4px 8px; min-width: 0; gap: 2px 6px; }
+  .mochila small, .mochila em.tira { display: none; }
+  .mochila-fila img { width: 22px; height: 22px; }
+  .mochila b { font-size: 16px; }
+  .mochila-barra { width: 54px; }
+}
+.bellota-vuela {
+  position: absolute; z-index: 40; pointer-events: none; transform: translate(-50%, -50%);
+  filter: drop-shadow(0 4px 6px #000c);
+  animation: bellota-vuela .52s cubic-bezier(.45,0,.6,1) forwards;
+}
+@keyframes bellota-vuela {
+  0% { transform: translate(-50%, -50%) scale(.5) rotate(0); }
+  50% { transform: translate(calc(-50% + var(--dx) * .5), calc(-50% + var(--dy) * .35 - 60px)) scale(1.15) rotate(260deg); }
+  100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1) rotate(540deg); }
+}
+.ficha.cae-bellota img { animation: cae-bellota .5s cubic-bezier(.3,1.8,.5,1); }
+@keyframes cae-bellota { 0% { transform: scale(1.5); filter: brightness(2.2); } 100% { transform: scale(1); filter: none; } }
+.ficha .mult.bellota-x { background: linear-gradient(#ffe39a, #e8a94a); color: #3a2200; }
+.sube-nivel {
+  position: absolute; z-index: 45; left: 50%; top: 40%; transform: translate(-50%, -50%); pointer-events: none;
+  text-align: center; font-family: 'Cinzel Decorative', serif; color: #ffe39a; white-space: nowrap;
+  padding: 14px 34px 16px; border-radius: 22px; background: radial-gradient(ellipse at 50% 50%, #2a1a08f5 50%, #2a1a0800 80%);
+  text-shadow: 0 0 18px #e8a94a, 0 3px 0 #3a2200; animation: sube-nivel 1.8s ease-out forwards;
+}
+.sube-nivel b { display: block; font-size: clamp(26px, 5vw, 52px); }
+.sube-nivel small { font-family: Nunito, sans-serif; font-weight: 800; font-size: clamp(13px, 2vw, 18px); color: #fff; }
+@keyframes sube-nivel { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.4); } 20% { opacity: 1; transform: translate(-50%, -50%) scale(1.1); } 30% { transform: translate(-50%, -50%) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -70%); } }

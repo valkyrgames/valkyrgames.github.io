@@ -16,9 +16,9 @@
 
   // Símbolos: 0-3 gemas rúnicas (bajos), 4-8 objetos (altos), 9 runa del árbol, 10 manzana de Iðunn
   var RUBI = 0, ZAFIRO = 1, ESMERALDA = 2, AMATISTA = 3, ESCUDO = 4, HACHA = 5, YELMO = 6, CUERNO = 7, ANILLO = 8;
-  var RUNA = 9, MANZANA = 10;
-  var NOMBRES = ['Rubí', 'Zafiro', 'Esmeralda', 'Amatista', 'Escudo', 'Hacha', 'Yelmo', 'Cuerno', 'Draupnir', 'Runa del árbol', 'Manzana de Iðunn'];
-  var IMAGENES = ['rubi', 'zafiro', 'esmeralda', 'amatista', 'escudo', 'hacha', 'yelmo', 'cuerno', 'anillo', 'runa', 'manzana'];
+  var RUNA = 9, MANZANA = 10, COMODIN = 11;
+  var NOMBRES = ['Rubí', 'Zafiro', 'Esmeralda', 'Amatista', 'Escudo', 'Hacha', 'Yelmo', 'Cuerno', 'Draupnir', 'Runa del árbol', 'Manzana de Iðunn', 'Bellota comodín'];
+  var IMAGENES = ['rubi', 'zafiro', 'esmeralda', 'amatista', 'escudo', 'hacha', 'yelmo', 'cuerno', 'anillo', 'runa', 'manzana', 'bellota'];
 
   // ---- Matemática (ver MATEMATICA.md) ----
   var YELMO_MAX = 7; // el chisme solo toca gemas y objetos (no Draupnir, runas ni manzanas)
@@ -47,7 +47,21 @@
     ramaProb: 0.4,            // juego base: cuando el árbol crece, probabilidad de que sea de costado (Ratatoskr roe una rama)
     chismeProb: 0.10,         // juego base: probabilidad de que Ratatoskr cuente un chisme al arrancar la tirada
     chismeAguila: 0.55,       // de esos chismes, cuántos ofenden al águila (si no, al dragón)         // bono: probabilidad de que el águila chille en una tirada con manzanas (las duplica)
-    escalaTotal: 0.774,          // perilla final de RTP: multiplica todos los pagos
+    escalaBase: 0.448,               // perilla solo del juego base (para equilibrar la mochila)
+    escalaTotal: 0.743,          // perilla final de RTP: multiplica todos los pagos
+    // La mochila de Ratatoskr: en cada giro del juego base tira bellotas comodín (y en el nivel 5 una manzana).
+    // Cada cascada en la que una bellota ayuda a ganar suma un pergamino; con los pergaminos sube de nivel.
+    mochila: [null,
+      { bellotas: 1, mult: [[1, 1]] },
+      { bellotas: 1, mult: [[1, 55], [2, 45]] },
+      { bellotas: 1, mult: [[2, 60], [3, 40]] },
+      { bellotas: 2, mult: [[1, 50], [2, 35], [3, 15]] },
+      { bellotas: 2, mult: [[2, 50], [3, 35], [5, 15]] }
+    ],
+    minimoConBellota: 7,                // la bellota solo ayuda a un símbolo que ya tiene al menos 5 en la grilla
+    pergaminosNivel: [0, 8, 10, 12, 14],
+    tiradasNivel5: 10,                  // en el nivel 5 la mochila dura 10 giros y vuelve al nivel 1   // pergaminos para pasar del nivel i al i+1
+    mochilaBono: [0, 0, 1, 2, 3, 5],    // multiplicador con el que arranca Ratatoskr en el bono según el nivel
     premioMaximo: 5000,
     maxPasos: 200
   };
@@ -71,7 +85,7 @@
     return s === MANZANA ? { s: s, v: valorManzana(rng, pesos === CFG.pesosBono || pesos.bono) } : { s: s };
   }
 
-  function copiar(g) { return g.map(function (f) { return f.map(function (c) { return c ? { s: c.s, v: c.v } : null; }); }); }
+  function copiar(g) { return g.map(function (f) { return f.map(function (c) { return c ? { s: c.s, v: c.v, m: c.m } : null; }); }); }
 
   function filaNueva(pesos, rng, cols) {
     var f = [];
@@ -119,11 +133,11 @@
    * bono (opcional): { filas, mult }. En el bono las filas abiertas y el multiplicador de Ratatoskr se guardan.
    * Devuelve { eventos, premio (× apuesta), runas, filas }
    */
-  function girar(rng, bono) {
+  function girar(rng, bono, mochila) {
     var enBono = !!bono;
     var pesos = enBono ? CFG.pesosBono : CFG.pesos;
     var filas = enBono ? bono.filas : FILAS_MIN;
-    var k = CFG.escalaTotal;
+    var k = CFG.escalaTotal * (enBono ? 1 : CFG.escalaBase);
 
     var g = [];
     for (var r = 0; r < filas; r++) g.push(filaNueva(pesos, rng));
@@ -164,21 +178,53 @@
       }
     }
 
+    // Juego base: Ratatoskr tira lo que tiene en la mochila
+    var pergaminos = 0;
+    if (!enBono && mochila) {
+      var nv = CFG.mochila[mochila.nivel], libres = [], items = [];
+      g.forEach(function (f, rr) { f.forEach(function (c, cc) { if (c.s !== RUNA && c.s !== MANZANA) libres.push([rr, cc]); }); });
+      var cuantos = nv.bellotas + (nv.manzana && rng() < nv.manzana ? 1 : 0);
+      for (var b = 0; b < cuantos && libres.length; b++) {
+        var p = libres.splice(Math.floor(rng() * libres.length), 1)[0];
+        var cas = b < nv.bellotas ? { s: COMODIN, m: nv.mult[elegir(nv.mult.map(function (x) { return x[1]; }), rng)][0] }
+          : { s: MANZANA, v: valorManzana(rng, false) };
+        g[p[0]][p[1]] = cas;
+        items.push({ r: p[0], c: p[1], cas: { s: cas.s, v: cas.v, m: cas.m } });
+      }
+      ev.push({ t: 'mochila', nivel: mochila.nivel, items: items, grilla: copiar(g) });
+    }
+
     while (pasos++ < CFG.maxPasos) {
-      var n = contar(g), ganan = [], minimo = minimoPara(g.length, g[0].length);
+      var n = contar(g), ganan = [], minimo = minimoPara(g.length, g[0].length), w = n[COMODIN] || 0;
       for (var s = 0; s <= ANILLO; s++) if ((n[s] || 0) >= minimo) ganan.push(s);
+      // las bellotas se suman a UN solo símbolo: el que más paga entre los que completan con ellas
+      var ayuda = -1;
+      if (w) {
+        for (var s2 = ANILLO; s2 >= 0; s2--) if (ganan.indexOf(s2) < 0 && (n[s2] || 0) >= CFG.minimoConBellota && (n[s2] || 0) + w >= minimo) { ayuda = s2; break; }
+        if (ayuda >= 0) ganan.push(ayuda);
+      }
       if (!ganan.length) break;
 
-      var detalle = [], celdas = [], total = 0;
+      var detalle = [], celdas = [], total = 0, comodines = [], multC = 1;
       ganan.forEach(function (s) {
-        var v = pagoDe(s, n[s], g.length, g[0].length) * k;
+        var cuantos = (n[s] || 0) + (s === ayuda ? w : 0);
+        var v = pagoDe(s, cuantos, g.length, g[0].length) * k;
+        if (s === ayuda) {
+          g.forEach(function (f) { f.forEach(function (c) { if (c && c.s === COMODIN) multC += (c.m || 1) - 1; }); });
+          v *= multC;
+        }
         total += v;
-        detalle.push({ sim: s, cuantos: n[s], premio: v });
+        detalle.push({ sim: s, cuantos: cuantos, premio: v, bellota: s === ayuda });
       });
-      g.forEach(function (f, rr) { f.forEach(function (c, cc) { if (c && ganan.indexOf(c.s) >= 0) { celdas.push([rr, cc]); g[rr][cc] = null; } }); });
+      g.forEach(function (f, rr) { f.forEach(function (c, cc) {
+        if (!c) return;
+        if (c.s === COMODIN && ayuda >= 0) { comodines.push([rr, cc, c.m || 1]); celdas.push([rr, cc]); g[rr][cc] = null; }
+        else if (ganan.indexOf(c.s) >= 0) { celdas.push([rr, cc]); g[rr][cc] = null; }
+      }); });
+      if (comodines.length) pergaminos++;
       ganado += total;
       cascadas++;
-      ev.push({ t: 'gana', detalle: detalle, celdas: celdas, premio: total, acumulado: ganado });
+      ev.push({ t: 'gana', detalle: detalle, celdas: celdas, premio: total, acumulado: ganado, comodines: comodines, multComodin: multC });
 
       // las manzanas que sobreviven maduran
       var maduran = [];
@@ -228,11 +274,11 @@
     if (pr) ev.push({ t: 'runas', cuantas: runas, premio: pr });
     premio += pr;
 
-    return { eventos: ev, premio: premio, runas: runas, filas: g.length };
+    return { eventos: ev, premio: premio, runas: runas, filas: g.length, pergaminos: pergaminos };
   }
 
-  function bono(rng, runas, yaGanado) {
-    var est = { filas: FILAS_MIN, mult: 0 };
+  function bono(rng, runas, yaGanado, multInicial) {
+    var est = { filas: FILAS_MIN, mult: multInicial || 0 };
     var inicial = CFG.tiradasRunas[Math.min(runas, 6)];
     var quedan = inicial, tiradas = [], total = 0;
     while (quedan > 0) {
@@ -247,12 +293,30 @@
   }
 
   // Una jugada pagada: giro base y, si caen 4 o más runas, las tiradas gratis.
-  function jugada(rng) {
-    var base = girar(rng, null);
+  // mochila: { nivel, pergaminos } — se guarda aparte para cada apuesta; la jugada la actualiza.
+  function nuevaMochila() { return { nivel: 1, pergaminos: 0, turnos: 0 }; }
+  function jugada(rng, mochila) {
+    mochila = mochila || nuevaMochila();
+    var antes = mochila.nivel;
+    var base = girar(rng, null, mochila);
     var res = { base: base, bono: null, premio: base.premio, tope: false };
+    mochila.pergaminos += base.pergaminos;
+    while (mochila.nivel < 5 && mochila.pergaminos >= CFG.pergaminosNivel[mochila.nivel]) {
+      mochila.pergaminos -= CFG.pergaminosNivel[mochila.nivel]; mochila.nivel++;
+    }
+    if (antes === 5) {
+      mochila.turnos = (mochila.turnos || 0) + 1;
+      if (mochila.turnos >= CFG.tiradasNivel5) { mochila.nivel = 1; mochila.pergaminos = 0; mochila.turnos = 0; }
+    } else if (mochila.nivel === 5) { mochila.pergaminos = 0; mochila.turnos = 0; }
+    res.mochila = { antes: antes, nivel: mochila.nivel, pergaminos: mochila.pergaminos, sumo: base.pergaminos, turnos: mochila.turnos || 0 };
     if (base.runas >= 4) {
-      res.bono = bono(rng, base.runas, base.premio);
+      // la mochila se vacía en el bono: Ratatoskr arranca con multiplicador según el nivel
+      var inicial = CFG.mochilaBono[mochila.nivel];
+      res.bono = bono(rng, base.runas, base.premio, inicial);
+      res.bono.multInicial = inicial;
       res.premio += res.bono.premio;
+      mochila.nivel = 1; mochila.pergaminos = 0; mochila.turnos = 0;
+      res.mochila.vacia = true;
     }
     if (res.premio >= CFG.premioMaximo) { res.premio = CFG.premioMaximo; res.tope = true; }
     return res;
@@ -260,7 +324,7 @@
 
   return {
     COLS: COLS, COLS_MAX: COLS_MAX, FILAS_MIN: FILAS_MIN, FILAS_MAX: FILAS_MAX, CFG: CFG, NOMBRES: NOMBRES, IMAGENES: IMAGENES,
-    SIM: { RUBI: RUBI, ZAFIRO: ZAFIRO, ESMERALDA: ESMERALDA, AMATISTA: AMATISTA, ESCUDO: ESCUDO, HACHA: HACHA, YELMO: YELMO, CUERNO: CUERNO, ANILLO: ANILLO, RUNA: RUNA, MANZANA: MANZANA },
-    girar: girar, bono: bono, jugada: jugada, pagoDe: pagoDe, minimoPara: minimoPara
+    SIM: { RUBI: RUBI, ZAFIRO: ZAFIRO, ESMERALDA: ESMERALDA, AMATISTA: AMATISTA, ESCUDO: ESCUDO, HACHA: HACHA, YELMO: YELMO, CUERNO: CUERNO, ANILLO: ANILLO, RUNA: RUNA, MANZANA: MANZANA, COMODIN: COMODIN },
+    girar: girar, bono: bono, jugada: jugada, nuevaMochila: nuevaMochila, pagoDe: pagoDe, minimoPara: minimoPara
   };
 });
