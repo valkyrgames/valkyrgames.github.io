@@ -644,35 +644,95 @@
       setTimeout(function (q) { return function () { q.remove(); }; }(p), 1200);
     }
   }
+  // efectos de los guardianes: imágenes sueltas sobre el marco
+  ['dragon-cuerpo', 'fuego', 'explosion', 'dragon-sonrie', 'aguila-picada', 'aguila-alas', 'plumas', 'pluma-runa', 'cartel-dragon', 'cartel-aguila', 'cartel-arbol', 'bellota'].forEach(function (n) { var i = new Image(); i.src = 'img/' + n + '.webp'; });
+  function fx(src, cls) {
+    var e = document.createElement('img');
+    e.src = 'img/' + src + '.webp'; e.alt = ''; e.className = 'fx ' + cls;
+    $('marco').appendChild(e); return e;
+  }
+  function enMarco(r, c) {
+    var tb = tablero.getBoundingClientRect(), mb = $('marco').getBoundingClientRect(), p = xy(r, c);
+    return [tb.left - mb.left + p[0] + celda / 2, tb.top - mb.top + p[1] + celda / 2];
+  }
+  function banner(quien, texto) {
+    var d = document.createElement('div');
+    d.className = 'banner banner-' + quien;
+    d.innerHTML = '<img src="img/cartel-' + quien + '.webp" alt=""><span>' + texto + '</span>';
+    $('marco').appendChild(d);
+    return d;
+  }
+  function quitarLuego(el, ms) { el.classList.add('sale'); setTimeout(function () { el.remove(); }, ms || 450); }
+
   async function chisme(ev) {
-    var quien = ev.quien, m = $('marco');
+    var quien = ev.quien, m = $('marco'), v = est.rapido ? 0.5 : 1;
+    // Ratatoskr corre a despertar al guardián
     await ardilla.irA(lugar(quien), 0.55);
     ardilla.pose('chismea', 'chismea');
-    await esperar(1100);
+    await esperar(700 * v);
     ardilla.pose('rie', 'rie');
-    var o = $('ofendido');
-    $('ofendidoImg').src = 'img/' + (quien === 'aguila' ? 'aguila-ofendida' : 'dragon-ofendido') + '.webp';
-    o.className = 'ofendido ' + quien; o.hidden = false;
-    await esperar(650);
-    if (quien === 'aguila') {
-      plumas(m.clientWidth / 2, 0, 14);
+    var tb = tablero.getBoundingClientRect(), mb = m.getBoundingClientRect();
+    var gx = tb.left - mb.left, gy = tb.top - mb.top, gw = tb.width, gh = tb.height;
+    if (quien === 'dragon') {
+      var cartelD = banner('dragon', '¡Aliento de fuego!');
+      // el dragón asoma por la izquierda, a la altura de la fila con más víctimas
+      var filas = {}; ev.celdas.forEach(function (p) { filas[p[0]] = (filas[p[0]] || 0) + 1; });
+      var fila = +Object.keys(filas).sort(function (x, y) { return filas[y] - filas[x]; })[0];
+      var yF = gy + fila * (celda + gap) + celda / 2;
+      var tam = Math.max(celda * 3.4, 120);
+      var dr = fx('dragon-cuerpo', 'dragon-fx');
+      dr.style.width = tam + 'px'; dr.style.left = (gx - tam * 0.78) + 'px'; dr.style.top = (yF - tam * 0.36) + 'px';
+      await esperar(550 * v);
+      sacudir();
+      var fu = fx('fuego', 'fuego-fx');
+      fu.style.left = (gx - tam * 0.2) + 'px'; fu.style.top = (yF - celda * 0.75) + 'px';
+      fu.style.width = (gw + tam * 0.25) + 'px'; fu.style.height = celda * 1.5 + 'px';
+      // el fuego barre de izquierda a derecha y prende fuego a las gemas
+      var orden = ev.celdas.slice().sort(function (p, q) { return p[1] - q[1]; });
+      orden.forEach(function (p) {
+        setTimeout(function () {
+          var el = fichas[p[0]][p[1]]; if (el) el.classList.add('quema');
+          var c = enMarco(p[0], p[1]), ex = fx('explosion', 'explosion-fx');
+          ex.style.width = celda * 1.5 + 'px'; ex.style.left = c[0] + 'px'; ex.style.top = c[1] + 'px';
+          setTimeout(function () { ex.remove(); }, 650);
+        }, (120 + p[1] * 70) * v);
+      });
+      await esperar((120 + cols * 70 + 500) * v);
+      quitarLuego(fu, 350);
+      ev.celdas.forEach(function (p) { quitar(p[0], p[1]); });
+      dr.src = 'img/dragon-sonrie.webp'; dr.classList.add('humo');
+      await esperar(650 * v);
+      quitarLuego(dr, 450); quitarLuego(cartelD, 450);
+      await esperar(200 * v);
+    } else {
+      var cartelA = banner('aguila', '¡Picada dorada!');
+      // el águila baja en picada desde arriba a la derecha hasta el centro de la grilla
+      var tamA = Math.max(celda * 3, 110);
+      var ag = fx('aguila-picada', 'aguila-fx');
+      ag.style.width = tamA + 'px'; ag.style.left = (gx + gw / 2) + 'px'; ag.style.top = (gy + gh / 2) + 'px';
+      ag.style.setProperty('--desde-x', (gw * 0.75) + 'px'); ag.style.setProperty('--desde-y', (-gh * 0.9) + 'px');
+      await esperar(520 * v);
+      sacudir();
+      var pl = fx('plumas', 'plumas-fx');
+      pl.style.width = Math.min(gw, celda * 4) + 'px'; pl.style.left = (gx + gw / 2) + 'px'; pl.style.top = (gy + gh / 2) + 'px';
+      setTimeout(function () { pl.remove(); }, 900);
+      ag.src = 'img/aguila-alas.webp'; ag.className = 'fx aguila-fx alas';
+      plumas(gx + gw / 2, gy + gh / 2, 10);
+      // cada ficha tocada se convierte con un destello de pluma
       ev.celdas.forEach(function (p, i) {
         setTimeout(function () {
           var el = fichas[p[0]][p[1]]; if (!el) return;
+          var c = enMarco(p[0], p[1]), pr = fx('pluma-runa', 'pluma-fx');
+          pr.style.width = celda * 0.9 + 'px'; pr.style.left = c[0] + 'px'; pr.style.top = c[1] + 'px';
+          setTimeout(function () { pr.remove(); }, 600);
           pintarFicha(el, ev.grilla[p[0]][p[1]]);
           el.classList.add('picada');
-        }, i * 60 * (est.rapido ? 0.4 : 1));
+        }, (250 + i * 70) * v);
       });
-      await esperar(ev.celdas.length * 60 + 550);
-    } else {
-      ev.celdas.forEach(function (p, i) {
-        setTimeout(function () { var el = fichas[p[0]][p[1]]; if (el) el.classList.add('mordida'); }, i * 50 * (est.rapido ? 0.4 : 1));
-      });
-      await esperar(ev.celdas.length * 50 + 420);
-      ev.celdas.forEach(function (p) { quitar(p[0], p[1]); });
-      await esperar(200);
+      await esperar((250 + ev.celdas.length * 70 + 600) * v);
+      quitarLuego(ag, 500); quitarLuego(cartelA, 450);
+      await esperar(250 * v);
     }
-    o.hidden = true;
     ardilla.pose('sentada');
   }
 

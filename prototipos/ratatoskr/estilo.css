@@ -579,3 +579,43 @@ body.bono .corredora { opacity: 0; transition: opacity .4s; }
 .sube-nivel b { display: block; font-size: clamp(26px, 5vw, 52px); }
 .sube-nivel small { font-family: Nunito, sans-serif; font-weight: 800; font-size: clamp(13px, 2vw, 18px); color: #fff; }
 @keyframes sube-nivel { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.4); } 20% { opacity: 1; transform: translate(-50%, -50%) scale(1.1); } 30% { transform: translate(-50%, -50%) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -70%); } }
+
+/* ---------- Guardianes: águila y dragón ---------- */
+.fx { position: absolute; z-index: 30; pointer-events: none; display: block; height: auto; }
+.fx.sale { transition: opacity .4s, transform .4s; opacity: 0 !important; }
+.banner { position: absolute; z-index: 32; left: 50%; top: calc(var(--bt) * -0.62); width: min(calc(100% + var(--bl) + var(--br)), 96vw, 640px); transform: translate(-50%, -50%); pointer-events: none;
+  animation: banner-baja .5s cubic-bezier(.3,1.5,.5,1); filter: drop-shadow(0 8px 12px #000b); }
+.banner img { display: block; width: 100%; }
+.banner span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding-top: 1%;
+  font: 900 clamp(14px, 2.6vw, 28px) 'Cinzel Decorative', serif; color: #ffe9a8; text-shadow: 0 2px 0 #3a1a00, 0 0 12px #ff9d2e; white-space: nowrap; }
+.banner.sale { transition: transform .4s ease-in, opacity .4s; transform: translate(-50%, -160%); opacity: 0; }
+@keyframes banner-baja { from { transform: translate(-50%, -220%); opacity: 0; } }
+.dragon-fx { z-index: 31; animation: dragon-entra .55s cubic-bezier(.3,1.4,.5,1); filter: drop-shadow(0 10px 14px #000c); }
+@keyframes dragon-entra { from { transform: translateX(-60%) scale(.6); opacity: 0; } }
+.dragon-fx.humo { animation: humo-mueve .6s ease-in-out; }
+@keyframes humo-mueve { 50% { transform: rotate(-4deg) scale(1.04); } }
+.fuego-fx { z-index: 30; object-fit: fill; transform-origin: 0 50%; mix-blend-mode: screen;
+  animation: fuego-sale .45s cubic-bezier(.2,.9,.3,1), fuego-tiembla .12s linear .45s infinite alternate; }
+@keyframes fuego-sale { from { transform: scaleX(0) scaleY(.4); } }
+@keyframes fuego-tiembla { to { transform: scaleY(1.08) translateY(-2%); } }
+.explosion-fx { z-index: 31; transform: translate(-50%, -50%); mix-blend-mode: screen; animation: explota .65s ease-out forwards; }
+@keyframes explota { 0% { transform: translate(-50%, -50%) scale(.2); opacity: 1; } 60% { opacity: 1; } 100% { transform: translate(-50%, -50%) scale(1.3); opacity: 0; } }
+.ficha.quema img { animation: quema .5s ease-in forwards; }
+@keyframes quema { 40% { filter: brightness(2.5) sepia(1) saturate(4) hue-rotate(-20deg); transform: scale(1.15); } 100% { filter: brightness(.2); transform: scale(.3); opacity: 0; } }
+.aguila-fx { z-index: 31; transform: translate(-50%, -50%); animation: picada-aguila .52s cubic-bezier(.6,0,.9,.6); filter: drop-shadow(0 10px 14px #000c); }
+@keyframes picada-aguila { from { transform: translate(calc(-50% + var(--desde-x)), calc(-50% + var(--desde-y))) scale(.5) rotate(-12deg); opacity: .2; } }
+.aguila-fx.alas { animation: alas-flota 1s ease-in-out infinite alternate, alas-entra .35s cubic-bezier(.3,1.6,.5,1); }
+.aguila-fx.alas.sale { transform: translate(-50%, -260%) scale(.7); }
+@keyframes alas-flota { to { transform: translate(-50%, -56%); } }
+@keyframes alas-entra { from { transform: translate(-50%, -50%) scale(.6); } }
+.plumas-fx { z-index: 30; transform: translate(-50%, -50%); animation: explota .9s ease-out forwards; }
+.pluma-fx { z-index: 31; transform: translate(-50%, -50%); animation: pluma-brilla .6s ease-out forwards; }
+@keyframes pluma-brilla { 0% { transform: translate(-50%, -50%) scale(.3) rotate(-40deg); opacity: 0; } 30% { opacity: 1; } 100% { transform: translate(-50%, -90%) scale(1.1) rotate(10deg); opacity: 0; } }
+/* premio grande sobre el cartel del árbol */
+.premio-centro.festeja { background: url(img/cartel-arbol.webp) center / 100% 100% no-repeat; border: 0; border-radius: 0; box-shadow: none;
+  width: min(96vw, calc(var(--cell) * 8.2)); aspect-ratio: 1000 / 315; padding: 8% 0 0; justify-content: center; gap: 0;
+  filter: drop-shadow(0 12px 18px #000c); }
+.premio-centro.festeja small { color: #ffe9a8; text-shadow: 0 2px 0 #3a1a00; }
+.premio-centro.festeja b { font-size: clamp(30px, calc(var(--cell) * .85), 64px); color: #fff3c4; text-shadow: 0 3px 0 #3a1a00, 0 0 4px #2a1000, 0 0 18px #ffb300; }
+.premio-centro.festeja.enorme b { font-size: clamp(36px, calc(var(--cell) * 1.05), 80px); }
+@media (prefers-reduced-motion: reduce) { .fx, .banner { animation: none !important; } }
