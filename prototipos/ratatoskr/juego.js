@@ -433,6 +433,7 @@
       if (!cs.length) return;
       var ctr = centroDe(cs);
       monto(d.cuantos + ' × ' + dinero(d.premio * apuesta()), ctr[0], ctr[1]);
+      var tbr = tablero.getBoundingClientRect(); Particulas.estallido(tbr.left + ctr[0], tbr.top + ctr[1], 'oro', 14);
     });
     if (ev.multComodin > 1 && ev.comodines && ev.comodines.length) {
       var cw = centroDe(ev.comodines.map(function (p) { return [p[0], p[1]]; }));
@@ -577,6 +578,7 @@
     d.className = 'sube-nivel';
     d.innerHTML = '<b>¡Mochila nivel ' + n + '!</b><small>' + (n >= 5 ? '¡Mochila llena por ' + CFG.tiradasNivel5 + ' giros!' : 'Ahora tira ' + nv.bellotas + (nv.bellotas > 1 ? ' bellotas' : ' bellota') + ' · hasta x' + Math.max.apply(null, nv.mult.map(function (x) { return x[0]; }))) + '</small>';
     $('marco').appendChild(d);
+    var rm = mo.getBoundingClientRect(); Particulas.estallido(rm.left + rm.width / 2, rm.top + rm.height / 2, 'oro', 30);
     ardilla.pose('festeja', 'festeja');
     await esperar(1500);
     d.remove(); ardilla.pose('sentada');
@@ -607,6 +609,7 @@
       if (el) {
         pintarFicha(el, it.cas);
         el.classList.add('cae-bellota');
+        var pb = enPantalla(it.r, it.c); Particulas.estallido(pb[0], pb[1], 'oro', 16);
         astillas(x1, y1, 5);
       }
       await esperar(260);
@@ -658,6 +661,8 @@
     e.src = 'img/' + src + '.webp'; e.alt = ''; e.className = 'fx ' + cls;
     $('marco').appendChild(e); return e;
   }
+  // centro de una casilla en coordenadas de pantalla (para las partículas)
+  function enPantalla(r, c) { var tb = tablero.getBoundingClientRect(), p = xy(r, c); return [tb.left + p[0] + celda / 2, tb.top + p[1] + celda / 2]; }
   function enMarco(r, c) {
     var tb = tablero.getBoundingClientRect(), mb = $('marco').getBoundingClientRect(), p = xy(r, c);
     return [tb.left - mb.left + p[0] + celda / 2, tb.top - mb.top + p[1] + celda / 2];
@@ -694,11 +699,13 @@
       var fu = fx('fuego', 'fuego-fx');
       fu.style.left = (gx - tam * 0.2) + 'px'; fu.style.top = (yF - celda * 0.75) + 'px';
       fu.style.width = (gw + tam * 0.25) + 'px'; fu.style.height = celda * 1.5 + 'px';
+      Particulas.fuego(mb.left + gx, mb.top + yF, mb.left + gx + gw, celda * 0.9, (120 + cols * 70 + 300) * v);
       // el fuego barre de izquierda a derecha y prende fuego a las gemas
       var orden = ev.celdas.slice().sort(function (p, q) { return p[1] - q[1]; });
       orden.forEach(function (p) {
         setTimeout(function () {
           var el = fichas[p[0]][p[1]]; if (el) el.classList.add('quema');
+          var pp = enPantalla(p[0], p[1]); Particulas.estallido(pp[0], pp[1], 'fuego', 18);
           var c = enMarco(p[0], p[1]), ex = fx('explosion', 'explosion-fx');
           ex.style.width = celda * 1.5 + 'px'; ex.style.left = c[0] + 'px'; ex.style.top = c[1] + 'px';
           setTimeout(function () { ex.remove(); }, 650);
@@ -725,6 +732,7 @@
       setTimeout(function () { pl.remove(); }, 900);
       ag.src = 'img/aguila-alas.webp'; ag.className = 'fx aguila-fx alas';
       plumas(gx + gw / 2, gy + gh / 2, 10);
+      Particulas.estallido(mb.left + gx + gw / 2, mb.top + gy + gh / 2, 'pluma', 22);
       // cada ficha tocada se convierte con un destello de pluma
       ev.celdas.forEach(function (p, i) {
         setTimeout(function () {
@@ -734,6 +742,7 @@
           setTimeout(function () { pr.remove(); }, 600);
           pintarFicha(el, ev.grilla[p[0]][p[1]]);
           el.classList.add('picada');
+          var pq = enPantalla(p[0], p[1]); Particulas.estallido(pq[0], pq[1], 'oro', 10);
         }, (250 + i * 70) * v);
       });
       await esperar((250 + ev.celdas.length * 70 + 600) * v);
@@ -818,7 +827,12 @@
         n.textContent = dinero(fin * e);
         if (u < 1) return requestAnimationFrame(cuenta);
         el.classList.add('listo');
-        if (festeja) lluviaHojas(18, true);
+        if (festeja) {
+          lluviaHojas(18, true);
+          var rc = el.getBoundingClientRect();
+          if (x >= 5) Particulas.fuente(rc.left + rc.width / 2, rc.top + rc.height * 0.3, x >= 20 ? 2200 : 1200);
+          else { Particulas.estallido(rc.left + rc.width * 0.12, rc.top + rc.height * 0.55, 'hojas', 14); Particulas.estallido(rc.right - rc.width * 0.12, rc.top + rc.height * 0.55, 'hojas', 14); }
+        }
         setTimeout(function () { el.hidden = true; ok(); }, (festeja ? 1100 : 700) * (est.rapido ? 0.5 : 1));
       })(t0);
     });
