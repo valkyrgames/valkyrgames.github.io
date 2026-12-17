@@ -421,7 +421,7 @@ body.savia5 .tronco { filter: drop-shadow(0 0 26px #ffd45c) brightness(1.35) sat
 .corredora.f1 .corre img { left: -100%; }
 .corredora.corriendo .corre { display: block; }
 .corredora.corriendo .pose { display: none; }
-.corredora.corriendo .cuerpo { animation: galope .18s ease-in-out infinite alternate; }
+.corredora.corriendo .cuerpo { animation: galope .26s ease-in-out infinite alternate; }
 @keyframes galope { from { transform: translateY(0) rotate(-2deg); } to { transform: translateY(-9%) rotate(2deg); } }
 .corredora .pose { position: absolute; left: 50%; bottom: 0; height: 125%; transform: translateX(-50%); transform-origin: 50% 100%; filter: drop-shadow(0 4px 4px #000a); animation: respira-pose 1.6s ease-in-out infinite; }
 @keyframes respira-pose { 50% { transform: translateX(-50%) scale(1.03, .97); } }
@@ -501,9 +501,9 @@ body.bono .corredora { opacity: 0; transition: opacity .4s; }
 .corredora .rig { transform: scale(var(--rs, .12)) translate(-330px, -690px); filter: drop-shadow(0 30px 24px #000a); }
 .corredora.rigon .rigw { display: block; }
 .corredora.rigon .pose, .corredora.corriendo .rigw, .corredora .salto { display: none; }
-.corredora.rie .rig .cabezaw { animation: rig-carcajada .2s ease-in-out infinite alternate; }
+.corredora.rie .rig .cabezaw { animation: rig-carcajada .3s ease-in-out infinite alternate; }
 @keyframes rig-carcajada { from { transform: rotate(-4deg) translateY(0); } to { transform: rotate(3deg) translateY(-10px); } }
-.corredora.rie .rig .torso { animation: rig-respira .2s ease-in-out infinite alternate; }
+.corredora.rie .rig .torso { animation: rig-respira .3s ease-in-out infinite alternate; }
 .corredora .salto { position: absolute; left: 50%; bottom: 0; height: 120%; transform: translateX(-50%); filter: drop-shadow(0 6px 6px #000a); }
 .corredora.corriendo.aire .salto { display: block; }
 .corredora.corriendo.aire .corre { display: none !important; }

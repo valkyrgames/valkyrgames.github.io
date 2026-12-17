@@ -162,13 +162,13 @@
     function cuadroAnim(ts) {
       var dt = Math.min(50, ts - (ultimo || ts)); ultimo = ts;
       if (viaje) {
-        viaje.t += dt * (est.rapido ? 1.8 : 1);
+        viaje.t += dt * (est.rapido ? 1.6 : 1);
         var u = Math.min(1, viaje.t / viaje.dur), antes = pos;
         pos = viaje.desde + (viaje.hasta - viaje.desde) * suave(u);
         // el paso de las patas sigue a la velocidad
         var v = Math.abs(pos - antes) * 1000 / Math.max(dt, 1);
         paso += dt * Math.min(2.2, 0.5 + v * 3);
-        if (paso > 80) { paso = 0; el.classList.toggle('f1'); }
+        if (paso > 120) { paso = 0; el.classList.toggle('f1'); }
         if (u >= 1) {
           var fin = viaje; viaje = null; pos = pos % 1;
           el.classList.remove('corriendo');
@@ -178,7 +178,7 @@
       } else if (!est.ocupado && !document.body.classList.contains('bono') && ts - quieta > 9000) {
         quieta = ts;
         var arriba = Math.random() < 0.5;
-        irA(arriba ? 0.06 + Math.random() * 0.3 : 0.52 + Math.random() * 0.34, 0.7).then(function () {
+        irA(arriba ? 0.06 + Math.random() * 0.3 : 0.52 + Math.random() * 0.34, 0.3).then(function () {
           // a veces, en vez de sentarse, se cuelga de la rama (arriba) o se asoma (abajo)
           if (Math.random() < 0.45 && !est.ocupado) {
             setTimeout(function () {
@@ -243,7 +243,7 @@
       ponerPose('sentada');
       el.classList.add('corriendo');
       return new Promise(function (ok) {
-        viaje = { desde: pos, hasta: hasta, t: 0, dur: Math.max(550, dist / (rapidez || 0.6) * 1000), ok: ok };
+        viaje = { desde: pos, hasta: hasta, t: 0, dur: Math.max(900, dist / (rapidez || 0.4) * 1000), ok: ok };
       });
     }
     // el túnel: corre hasta el hueco del dragón, se mete y sale disparada arriba
@@ -277,9 +277,9 @@
   // un viaje distinto en cada tirada
   function viajeDeTirada() {
     var r = Math.random(), destino = lugar(Math.random() < 0.5 ? 'arriba' : 'abajo');
-    if (r < 0.25) return ardilla.tunel(destino, 1.1);
-    if (r < 0.45) return ardilla.irA(destino, 1.4, 1);            // vuelta entera a toda velocidad
-    return ardilla.irA(destino, 0.8);
+    if (r < 0.25) return ardilla.tunel(destino, 0.6);
+    if (r < 0.45) return ardilla.irA(destino, 0.75, 1);            // vuelta entera a toda velocidad
+    return ardilla.irA(destino, 0.45);
   }
 
   // ---------- Vida del árbol: hojas que caen y luciérnagas ----------
@@ -519,7 +519,7 @@
   }
   async function rama(ev) {
     var izq = ev.lado === 'izq', m = $('marco');
-    await ardilla.irA(lugar(ev.lado), 1.2);
+    await ardilla.irA(lugar(ev.lado), 0.65);
     ardilla.pose('roe', 'roe');
     for (var i = 0; i < 3; i++) {
       astillas(izq ? 0 : m.clientWidth, m.clientHeight / 2, 6);
@@ -581,7 +581,7 @@
   }
   async function chisme(ev) {
     var quien = ev.quien, m = $('marco');
-    await ardilla.irA(lugar(quien), 0.9);
+    await ardilla.irA(lugar(quien), 0.55);
     ardilla.pose('chismea', 'chismea');
     var g = $('chisme'), lista = CHISMES[quien];
     $('chismeTxt').textContent = lista[Math.floor(Math.random() * lista.length)];
