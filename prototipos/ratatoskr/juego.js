@@ -358,7 +358,7 @@
   function sacudir() {
     var m = $('marco');
     m.classList.remove('sacude'); void m.offsetWidth; m.classList.add('sacude');
-    lluviaHojas(10, false);
+    lluviaHojas(5, false);
   }
 
   // ---------- Jugar ----------
