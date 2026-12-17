@@ -38,14 +38,14 @@
 
   <section class="escena" id="escena">
     <div class="marco" id="marco">
-      <div class="deco columna izq" aria-hidden="true"><img src="img/columna.webp" alt=""></div>
-      <div class="deco columna der" aria-hidden="true"><img src="img/columna.webp" alt=""></div>
-      <img class="deco arco" src="img/arco.webp" alt="" aria-hidden="true">
+      <div class="tronco" id="tronco" aria-hidden="true"></div>
+      <div class="corredora" id="corredora" aria-hidden="true"><div class="cuerpo"><div class="corre"><img src="img/ardilla-corre.webp" alt=""></div><img class="pose" id="pose" src="img/ardilla-sentada.webp" alt=""></div></div>
+      <div class="chisme" id="chisme" hidden><img src="img/globo.webp" alt=""><p id="chismeTxt"></p></div>
+      <div class="ofendido" id="ofendido" hidden><img id="ofendidoImg" src="img/aguila-ofendida.webp" alt=""></div>
       <div class="guardian aguila" id="aguila"><img src="img/aguila.webp" alt="El águila"></div>
       <div class="guardian ardilla" id="ardilla"><img src="img/ardilla.webp" alt="Ratatoskr"><b id="multArdilla">x0</b></div>
       <div class="guardian dragon" id="dragon"><img src="img/dragon.webp" alt="El dragón"></div>
       <div class="tablero" id="tablero" role="img" aria-label="Grilla del juego"></div>
-      <img class="deco raices" id="raices" src="img/raices.webp" alt="" aria-hidden="true">
       <div class="cartel" id="cartel" hidden></div>
       <div class="combo" id="combo" aria-live="polite"><small>Cadena</small><b id="comboN">x2</b><span class="combo-barra"><i></i><i></i><i></i><i></i><i></i></span></div>
     </div>
@@ -88,6 +88,7 @@
     <li><b>Pagos por cantidad:</b> 8 o más símbolos iguales en cualquier lugar de la grilla pagan. Desaparecen, cae lo de arriba y se sigue (cascadas).</li>
     <li><b>El árbol crece:</b> cada 2 cascadas seguidas las raíces se abren y la grilla suma una fila, hasta 8. Con cada fila nueva hace falta 1 igual más para ganar (6 filas: 9, 7 filas: 10, 8 filas: 11).</li>
     <li><b>Manzanas de Iðunn:</b> caen con un multiplicador y maduran +1 en cada cascada que sobreviven. Al final del giro, si hubo premio, se suman y lo multiplican.</li>
+    <li><b>El chisme de Ratatoskr:</b> a veces la ardilla corre por el árbol y cuenta un chisme. Si se ofende el águila, convierte todos los símbolos de un tipo en otro. Si se ofende el dragón, se come todos los de una gema y caen nuevos.</li>
     <li><b>Runas del árbol:</b> 4 runas dan 14 tiradas gratis, 5 dan 17 y 6 dan 22. En las tiradas gratis, 3 runas dan 5 más.</li>
     <li><b>En las tiradas gratis despiertan los guardianes:</b>
       <ul>

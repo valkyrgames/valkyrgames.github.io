@@ -21,6 +21,8 @@
   var IMAGENES = ['rubi', 'zafiro', 'esmeralda', 'amatista', 'escudo', 'hacha', 'yelmo', 'cuerno', 'anillo', 'runa', 'manzana'];
 
   // ---- Matemática (ver MATEMATICA.md) ----
+  var YELMO_MAX = 7; // el chisme solo toca gemas y objetos (no Draupnir, runas ni manzanas)
+
   var CFG = {
     // Pesos de aparición por casilla (índice = símbolo). La runa solo cae en el llenado inicial.
     pesos: [18, 17, 16, 15, 12, 10, 8, 6, 4, 2.2, 0.25],
@@ -41,8 +43,10 @@
     maduraPorCascada: 1,      // cada cascada que sobrevive, la manzana suma +1
     cascadasPorFila: 2,       // juego base: cada 2 cascadas el árbol abre una fila nueva (hasta 8)
     dragonCascadas: 2,        // bono: con 2 cascadas en una tirada el dragón muerde y abre una fila para todo el bono
-    aguilaProb: 0.22,         // bono: probabilidad de que el águila chille en una tirada con manzanas (las duplica)
-    escalaTotal: 0.848,          // perilla final de RTP: multiplica todos los pagos
+    aguilaProb: 0.22,
+    chismeProb: 0.10,         // juego base: probabilidad de que Ratatoskr cuente un chisme al arrancar la tirada
+    chismeAguila: 0.55,       // de esos chismes, cuántos ofenden al águila (si no, al dragón)         // bono: probabilidad de que el águila chille en una tirada con manzanas (las duplica)
+    escalaTotal: 0.770,          // perilla final de RTP: multiplica todos los pagos
     premioMaximo: 5000,
     maxPasos: 200
   };
@@ -133,6 +137,30 @@
       var celdasA = [];
       g.forEach(function (f, rr) { f.forEach(function (c, cc) { if (c.s === MANZANA) { c.v *= 2; celdasA.push([rr, cc, c.v]); } }); });
       ev.push({ t: 'aguila', manzanas: celdasA });
+    }
+
+    // Juego base: Ratatoskr cuenta un chisme y el ofendido reacciona
+    if (!enBono && rng() < CFG.chismeProb) {
+      var cnt = contar(g), presentes = [];
+      for (var q = 0; q <= YELMO_MAX; q++) if (cnt[q]) presentes.push(q);
+      if (presentes.length >= 2) {
+        if (rng() < CFG.chismeAguila) {
+          // el águila baja en picada: todos los de un tipo pasan a ser de otro tipo
+          var a = presentes[Math.floor(rng() * presentes.length)];
+          var otros = presentes.filter(function (x) { return x !== a; });
+          var de = otros[Math.floor(rng() * otros.length)], cambian = [];
+          g.forEach(function (f, rr) { f.forEach(function (c, cc) { if (c.s === de) { c.s = a; cambian.push([rr, cc]); } }); });
+          ev.push({ t: 'chisme', quien: 'aguila', de: de, a: a, celdas: cambian, grilla: copiar(g) });
+        } else {
+          // el dragón roe la raíz: se come todos los de un tipo bajo y caen nuevos
+          var bajos = presentes.filter(function (x) { return x <= 3; });
+          if (!bajos.length) bajos = presentes;
+          var come = bajos[Math.floor(rng() * bajos.length)], comidas = [];
+          g.forEach(function (f, rr) { f.forEach(function (c, cc) { if (c.s === come) { comidas.push([rr, cc]); g[rr][cc] = null; } }); });
+          ev.push({ t: 'chisme', quien: 'dragon', sim: come, celdas: comidas });
+          ev.push({ t: 'caer', desde: caer(g, pesosCaida, rng), grilla: copiar(g), maduran: [] });
+        }
+      }
     }
 
     while (pasos++ < CFG.maxPasos) {

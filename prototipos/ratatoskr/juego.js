@@ -73,16 +73,112 @@
   }
 
   // ---------- Tamaño: la grilla entra entera con 8 filas en cualquier pantalla ----------
+  // El marco es una sola imagen: el hueco mide 665x907 px en el original y los bordes
+  // (arriba, derecha, abajo, izquierda) 259, 203, 234 y 200 px. Se escala con la grilla.
+  var HUECO_ANCHO = 665, BORDE = [259, 203, 234, 200];
   function medir() {
     var escena = $('escena').getBoundingClientRect();
-    var ancho = Math.min(window.innerWidth, 900) - 20 - 38;
-    var alto = escena.height - 40 - 38 - 30;
+    var angosta = window.innerWidth <= 700;
+    var F = angosta ? 0.5 : 0.62;               // qué tan grueso se ve el marco respecto de la grilla
     gap = window.innerWidth <= 560 ? 3 : 4;
-    var porAncho = (ancho - 5 * gap) / 6, porAlto = (alto - 7 * gap) / M.FILAS_MAX;
-    celda = Math.max(34, Math.min(96, Math.floor(Math.min(porAncho, porAlto))));
-    document.documentElement.style.setProperty('--cell', celda + 'px');
-    document.documentElement.style.setProperty('--gap', gap + 'px');
+    var ancho = window.innerWidth * (angosta ? 1.04 : 0.96);
+    var alto = escena.height - 34;
+    // ancho total = 6c(1 + F·(200+203)/665) ; alto total = 8c + F·(259+234)/665·6c (+ huecos)
+    var kx = 1 + F * (BORDE[1] + BORDE[3]) / HUECO_ANCHO, ky = F * (BORDE[0] + BORDE[2]) / HUECO_ANCHO;
+    var porAncho = ancho / (6 * kx) - gap, porAlto = alto / (M.FILAS_MAX + 6 * ky) - gap;
+    celda = Math.max(30, Math.min(92, Math.floor(Math.min(porAncho, porAlto))));
+    var k = F * (6 * celda + 5 * gap) / HUECO_ANCHO;
+    var raiz = document.documentElement.style;
+    raiz.setProperty('--cell', celda + 'px');
+    raiz.setProperty('--gap', gap + 'px');
+    raiz.setProperty('--bt', Math.round(BORDE[0] * k) + 'px');
+    raiz.setProperty('--br', Math.round(BORDE[1] * k) + 'px');
+    raiz.setProperty('--bb', Math.round(BORDE[2] * k) + 'px');
+    raiz.setProperty('--bl', Math.round(BORDE[3] * k) + 'px');
+    bordes = BORDE.map(function (b) { return b * k; });
     fichas.forEach(function (f, r) { f.forEach(function (el, c) { if (el) mover(el, r, c); }); });
+  }
+  var bordes = [60, 50, 55, 50];
+
+  // ---------- Ratatoskr corre por la rama que rodea el marco ----------
+  var ardilla = (function () {
+    var el = $('corredora'), pose = $('pose'), marco = $('marco');
+    var pos = 0.08, destino = null, vel = 0, ultimo = 0, paso = 0, resolver = null, quieta = 0;
+    // pista: rectángulo sobre la rama (la ardilla corre en sentido horario)
+    function pista() {
+      var W = marco.clientWidth, H = marco.clientHeight;
+      var T = -bordes[0] * 0.2, B = H + bordes[2] * 0.42, L = -bordes[3] * 0.32, R = W + bordes[1] * 0.32;
+      return { T: T, B: B, L: L, R: R, w: R - L, h: B - T, p: 2 * (R - L) + 2 * (B - T) };
+    }
+    // posición 0..1 a punto y orientación
+    function punto(t) {
+      var k = pista(), d = ((t % 1) + 1) % 1 * k.p;
+      if (d < k.w) return { x: k.L + d, y: k.T, a: 0, lado: 'arriba' };
+      d -= k.w;
+      if (d < k.h) return { x: k.R, y: k.T + d, a: 90, lado: 'derecha' };
+      d -= k.h;
+      if (d < k.w) return { x: k.R - d, y: k.B, a: 0, espejo: true, lado: 'abajo' };
+      d -= k.w;
+      return { x: k.L, y: k.B - d, a: -90, lado: 'izquierda' };
+    }
+    function pintar() {
+      var q = punto(pos);
+      var tr = 'translate(' + q.x.toFixed(1) + 'px,' + q.y.toFixed(1) + 'px) translate(-50%,-100%) rotate(' + q.a + 'deg)' + (q.espejo ? ' scaleX(-1)' : '');
+      el.style.transform = tr;
+    }
+    function cuadroAnim(ts) {
+      var dt = Math.min(50, ts - (ultimo || ts)); ultimo = ts;
+      if (destino !== null) {
+        var falta = destino - pos;
+        var v = vel * (est.rapido ? 1.8 : 1) * dt / 1000;
+        if (falta <= v) {
+          pos = destino % 1; destino = null;
+          el.classList.remove('corriendo');
+          if (resolver) { var r = resolver; resolver = null; r(); }
+        } else {
+          pos += v;
+          paso += dt;
+          if (paso > 95) { paso = 0; el.classList.toggle('f1'); }
+        }
+        pintar();
+      } else if (!est.ocupado && !document.body.classList.contains('bono') && ts - quieta > 9000) {
+        // en reposo, de vez en cuando se va a otro lado del árbol
+        quieta = ts;
+        irA(Math.random() < 0.5 ? 0.1 + Math.random() * 0.25 : 0.55 + Math.random() * 0.3, 0.12);
+      }
+      requestAnimationFrame(cuadroAnim);
+    }
+    function ponerPose(nombre, clase) {
+      el.classList.remove('festeja', 'rie', 'chismea');
+      if (clase) el.classList.add(clase);
+      pose.src = 'img/ardilla-' + nombre + '.webp';
+    }
+    // corre hasta la posición t (0..1), dando 'vueltas' extra; devuelve una promesa
+    function irA(t, velocidad, vueltas) {
+      var objetivo = Math.floor(pos) + t + (vueltas || 0);
+      while (objetivo <= pos + 0.02) objetivo += 1;
+      destino = objetivo; vel = velocidad || 0.35;
+      el.classList.add('corriendo');
+      ponerPose('sentada');
+      quieta = performance.now();
+      return new Promise(function (ok) { resolver = ok; });
+    }
+    function lado() { return punto(pos).lado; }
+    // la pose solo se ve bien arriba o abajo: si está en un costado, se corre a la esquina
+    requestAnimationFrame(cuadroAnim);
+    window.addEventListener('resize', pintar);
+    return { irA: irA, pose: ponerPose, lado: lado, punto: function () { return punto(pos); }, pintar: pintar,
+      pos: function () { return pos % 1; } };
+  })();
+
+  // Posiciones fijas de la pista (fracción del recorrido) según el ancho y alto del marco
+  function lugar(que) {
+    var m = $('marco'), W = m.clientWidth + (bordes[1] + bordes[3]) * 0.32, H = m.clientHeight + (bordes[0] * 0.2 + bordes[2] * 0.42);
+    var p = 2 * W + 2 * H;
+    if (que === 'aguila') return (W * 0.32) / p;                 // arriba, cerca de la percha
+    if (que === 'dragon') return (W + H + W * 0.3) / p;          // abajo, cerca del hueco del dragón
+    if (que === 'arriba') return (W * (0.15 + Math.random() * 0.7)) / p;
+    return (W + H + W * (0.15 + Math.random() * 0.7)) / p;
   }
 
   // ---------- Vida del árbol: hojas que caen y luciérnagas ----------
@@ -253,8 +349,8 @@
       await esperar(450);
       setTimeout(function () { d.classList.remove('muerde'); }, 600);
     }
-    var raices = $('raices');
-    raices.classList.remove('abre'); void raices.offsetWidth; raices.classList.add('abre');
+    var mc = $('marco');
+    mc.classList.remove('abre'); void mc.offsetWidth; mc.classList.add('abre');
     var r = ev.filas - 1;
     ponerFilas(ev.filas);
     var fila = [];
@@ -305,7 +401,84 @@
     await esperar(900);
   }
 
+  // ---------- El chisme de Ratatoskr ----------
+  var CHISMES = {
+    // lo que la ardilla le cuenta al águila (el águila se ofende)
+    aguila: [
+      'El dragón dice que volás como gallina mojada.',
+      'Dice el dragón que tu nido huele a pescado de ayer.',
+      'El dragón jura que tus plumas son una peluca.',
+      'Dice el dragón que el halcón te usa de almohada.',
+      'El dragón anda diciendo que te mareás en las alturas.',
+      'Dice el dragón que chillás como bisagra oxidada.',
+      'El dragón dice que sos una paloma con ínfulas.',
+      'Dice el dragón que tus huevos son de supermercado.'
+    ],
+    // lo que la ardilla le cuenta al dragón (el dragón se ofende)
+    dragon: [
+      'El águila dice que tenés aliento de raíz podrida.',
+      'Dice el águila que roncás y no dejás dormir a los nueve reinos.',
+      'El águila dice que tus escamas son de lata.',
+      'Dice el águila que le tenés miedo a las ardillas.',
+      'El águila anda diciendo que sos una lombriz con dientes.',
+      'Dice el águila que mordés raíces porque no te alcanza para otra cosa.',
+      'El águila dice que tu cueva tiene humedad.',
+      'Dice el águila que el fuego te sale de cumpleaños.'
+    ]
+  };
+  function plumas(x, y, n) {
+    for (var i = 0; i < n; i++) {
+      var p = document.createElement('i');
+      p.className = 'pluma';
+      p.style.left = x + 'px'; p.style.top = y + 'px';
+      p.style.setProperty('--dx', (Math.random() * 240 - 120).toFixed(0) + 'px');
+      p.style.setProperty('--dy', (Math.random() * 160 + 20).toFixed(0) + 'px');
+      p.style.setProperty('--giro', (Math.random() * 540 - 270).toFixed(0) + 'deg');
+      $('marco').appendChild(p);
+      setTimeout(function (q) { return function () { q.remove(); }; }(p), 1200);
+    }
+  }
+  async function chisme(ev) {
+    var quien = ev.quien, m = $('marco');
+    await ardilla.irA(lugar(quien), 0.9);
+    ardilla.pose('chismea', 'chismea');
+    var g = $('chisme'), lista = CHISMES[quien];
+    $('chismeTxt').textContent = lista[Math.floor(Math.random() * lista.length)];
+    g.style.left = '50%'; g.style.transform = 'translateX(-50%)';
+    if (quien === 'aguila') { g.style.top = '6%'; g.style.bottom = ''; } else { g.style.top = ''; g.style.bottom = '8%'; }
+    g.hidden = false;
+    await esperar(1900);
+    g.hidden = true;
+    ardilla.pose('rie', 'rie');
+    var o = $('ofendido');
+    $('ofendidoImg').src = 'img/' + (quien === 'aguila' ? 'aguila-ofendida' : 'dragon-ofendido') + '.webp';
+    o.className = 'ofendido ' + quien; o.hidden = false;
+    await esperar(650);
+    if (quien === 'aguila') {
+      plumas(m.clientWidth / 2, 0, 14);
+      ev.celdas.forEach(function (p, i) {
+        setTimeout(function () {
+          var el = fichas[p[0]][p[1]]; if (!el) return;
+          pintarFicha(el, ev.grilla[p[0]][p[1]]);
+          el.classList.add('picada');
+        }, i * 60 * (est.rapido ? 0.4 : 1));
+      });
+      await esperar(ev.celdas.length * 60 + 550);
+    } else {
+      ev.celdas.forEach(function (p, i) {
+        setTimeout(function () { var el = fichas[p[0]][p[1]]; if (el) el.classList.add('mordida'); }, i * 50 * (est.rapido ? 0.4 : 1));
+      });
+      await esperar(ev.celdas.length * 50 + 420);
+      ev.celdas.forEach(function (p) { quitar(p[0], p[1]); });
+      await esperar(200);
+    }
+    o.hidden = true;
+    ardilla.pose('sentada');
+  }
+
   async function animar(tirada, acum, enBono) {
+    var conChisme = tirada.eventos.some(function (e) { return e.t === 'chisme'; });
+    if (!enBono && !conChisme) ardilla.irA(lugar(Math.random() < 0.5 ? 'arriba' : 'abajo'), 0.8);
     for (var i = 0; i < tirada.eventos.length; i++) {
       var ev = tirada.eventos[i];
       if (ev.t === 'llenar') { comboReset(); sacudir(); await llenar(ev.grilla); }
@@ -317,6 +490,7 @@
       else if (ev.t === 'manzanas') await multiplicar(ev, acum, false);
       else if (ev.t === 'ardilla') await multiplicar(ev, acum, true);
       else if (ev.t === 'runas') await runas(ev, acum);
+      else if (ev.t === 'chisme') await chisme(ev);
     }
   }
 
@@ -386,6 +560,10 @@
       est.saldo += resto * apuesta(); est.neto += resto * apuesta();
     }
     premioPantalla(j.premio);
+    if (j.premio > 1) {
+      ardilla.pose('festeja', 'festeja');
+      setTimeout(function () { if (!est.ocupado) ardilla.pose('sentada'); }, 1800);
+    }
     if (j.premio >= 20) {
       await cartel('<h2>' + (j.tope ? '¡Premio máximo!' : j.premio >= 100 ? '¡Épico!' : '¡Gran premio!') + '</h2><p>' + dinero(j.premio * apuesta()) + '</p>', 2200);
     }
@@ -463,9 +641,10 @@
   document.addEventListener('keydown', function (e) {
     if (e.code === 'Space' && !document.querySelector('dialog[open]')) { e.preventDefault(); girar(); }
   });
-  window.addEventListener('resize', medir);
+  window.addEventListener('resize', function () { medir(); ardilla.pintar(); });
   setInterval(reloj, 1000);
 
   armar();
+  requestAnimationFrame(function () { ardilla.pintar(); });
   window.__ratatoskr = { est: est, girar: girar, verBono: verBono };
 })();
