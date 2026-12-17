@@ -67,7 +67,7 @@
   // ---------- Tamaño ----------
   function medir() {
     var ancho = Math.min(window.innerWidth, 760) - 20 - 18 - 12;
-    var alto = window.innerHeight - (window.innerWidth <= 520 ? 300 : 360);
+    var alto = window.innerHeight - (window.innerWidth <= 520 ? 330 : 420);
     gap = window.innerWidth <= 520 ? 2 : 3;
     var porAncho = (ancho - 8 * gap) / 9, porAlto = (alto - 8 * gap) / 9;
     celda = Math.max(30, Math.min(64, Math.floor(Math.min(porAncho, porAlto))));
@@ -222,6 +222,10 @@
     medidor('medAguila', ev.medidor.aguila, umbral);
     medidor('medDragon', ev.medidor.dragon, umbral);
     var jefe = document.querySelector(ev.hacia === 'aguila' ? '.jefe-aguila' : '.jefe-dragon');
+    var sus = document.createElement('div');
+    sus.className = 'susurro'; sus.innerHTML = A.chisme();
+    jefe.querySelector('.jefe-arte').appendChild(sus);
+    setTimeout(function () { sus.remove(); }, 1100);
     if (ev.medidor[ev.hacia] >= umbral) jefe.classList.add('enojado');
     await esperar(260);
     if (ev.mult > 1) $('bonoMult').textContent = 'x' + ev.mult;
@@ -230,6 +234,9 @@
   async function ataque(ev, acum, umbral) {
     var jefe = document.querySelector(ev.quien === 'aguila' ? '.jefe-aguila' : '.jefe-dragon');
     jefe.classList.remove('enojado');
+    jefe.classList.remove('ataca'); void jefe.offsetWidth; jefe.classList.add('ataca');
+    setTimeout(function () { jefe.classList.remove('ataca'); }, 700);
+    await esperar(260);
     // destello sobre las casillas atacadas
     var filas = {}, cols = {};
     ev.celdas.forEach(function (p) { filas[p[0]] = 1; cols[p[1]] = 1; });
@@ -294,7 +301,7 @@
     marca.className = 'marca-reino'; marca.textContent = M.MUNDOS[mundos[0]].nombre;
     tablero.insertBefore(marca, tablero.firstChild);
     var reglas = mundos.map(function (i) { return '<p class="chico"><b>' + M.MUNDOS[i].nombre + ':</b> ' + M.MUNDOS[i].regla + '</p>'; }).join('');
-    await cartel('<p>La ardilla viaja a</p><h2>' + nombresReinos(mundos) + '</h2>' + reglas +
+    await cartel(A.chisme().replace('<img', '<img class="personaje"') + '<p>La ardilla viaja a</p><h2>' + nombresReinos(mundos) + '</h2>' + reglas +
       '<p>' + bono.inicial + ' tiradas</p>' + (vistaPrevia ? '<p class="chico">Vista previa: no suma al saldo.</p>' : ''), 3200);
 
     $('estadoBono').hidden = false;
@@ -377,7 +384,7 @@
     refrescar();
     if (j.bono) {
       fichas.forEach(function (fila) { fila.forEach(function (el) { if (el && +el.dataset.sim === SIM.RUNA) el.classList.add('gana'); }); });
-      await cartel('<h2>¡' + j.base.runas.length + ' runas!</h2><p>Ratatoskr se va de viaje por el árbol.</p>', 1800);
+      await cartel(A.ardilla().replace('<img', '<img class="personaje"') + '<h2>¡' + j.base.runas.length + ' runas!</h2><p>Ratatoskr se va de viaje por el árbol.</p>', 1800);
       await jugarBono(j.bono, base, false);
       var resto = j.premio - base;
       est.saldo += resto * apuesta(); est.neto += resto * apuesta();

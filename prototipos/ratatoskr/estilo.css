@@ -62,9 +62,30 @@ body.reino-helheim { --fondo1: #3e2257; --fondo2: #0c0613; --acento: #c08cff; }
 .btn-icono:hover { background: #ffffff24; }
 
 /* Jefes */
-.jefe { width: 100%; display: flex; align-items: center; justify-content: center; gap: 12px; height: 64px; }
-.jefe-arte { width: 128px; height: 64px; transition: transform .3s; }
-.jefe-arte svg { width: 100%; height: 100%; display: block; }
+.jefe { width: 100%; display: flex; align-items: center; justify-content: center; gap: 12px; height: 92px; position: relative; z-index: 6; }
+.jefe-arte { width: 104px; height: 100px; position: relative; }
+.jefe-arte img { width: 100%; height: 100%; object-fit: contain; display: block; filter: drop-shadow(0 6px 8px #000a); transform-origin: 50% 90%; }
+.jefe-aguila .jefe-arte img { animation: aleteo 2.6s ease-in-out infinite; }
+.jefe-dragon .jefe-arte img { animation: ondula 3.2s ease-in-out infinite; }
+@keyframes aleteo { 0%, 100% { transform: translateY(0) scale(1, 1); } 50% { transform: translateY(-5px) scale(1.04, .98); } }
+@keyframes ondula { 0%, 100% { transform: rotate(-2deg) scale(1); } 50% { transform: rotate(2deg) scale(1.03, .97); } }
+.jefe.enojado .jefe-arte img { animation: furia .18s linear infinite; filter: drop-shadow(0 0 10px #ff3b1f) drop-shadow(0 6px 8px #000a) saturate(1.4); }
+@keyframes furia { 25% { transform: translateX(-3px) rotate(-4deg); } 75% { transform: translateX(3px) rotate(4deg); } }
+.jefe-aguila.ataca .jefe-arte img { animation: picada calc(.6s * var(--vel)) ease-in forwards; }
+@keyframes picada { 30% { transform: translateY(-14px) scale(1.05); } 70% { transform: translateY(120px) scale(1.5) rotate(8deg); } 100% { transform: translateY(0) scale(1); } }
+.jefe-dragon.ataca .jefe-arte img { animation: mordida calc(.6s * var(--vel)) ease-out forwards; }
+@keyframes mordida { 25% { transform: translateY(8px) scale(1.1, .85); } 55% { transform: translateY(-110px) scale(1.5) rotate(-6deg); } 100% { transform: translateY(0) scale(1); } }
+.susurro { position: absolute; width: 70px; height: 70px; pointer-events: none; z-index: 7; animation: susurro calc(.9s * var(--vel)) ease-out forwards; }
+.susurro img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 4px 6px #000a); }
+.jefe-aguila .susurro { right: -58px; top: 10px; }
+.jefe-dragon .susurro { left: -58px; top: 10px; }
+@keyframes susurro { 0% { opacity: 0; transform: scale(.4) translateY(20px); } 25% { opacity: 1; transform: scale(1.05); } 75% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(.8) translateY(-10px); } }
+.ficha.ardilla img { width: 112%; height: 112%; object-fit: contain; filter: drop-shadow(0 3px 3px #000a); animation: salta 1s ease-in-out infinite; }
+@keyframes salta { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-12%) rotate(-4deg); } 60% { transform: translateY(-6%) rotate(3deg); } }
+.ficha.ardilla.corre img { animation: corre .22s linear infinite; }
+@keyframes corre { 50% { transform: translateY(-14%) rotate(-8deg); } }
+.ficha.ardilla.chau img { transform: scale(1.5); transition: transform calc(.25s * var(--vel)); }
+.cartel .personaje { width: 120px; height: 120px; object-fit: contain; animation: salta 1s ease-in-out infinite; }
 .jefe-info { display: flex; flex-direction: column; gap: 4px; align-items: center; }
 .jefe-info b { font-size: 13px; letter-spacing: .4px; text-transform: uppercase; opacity: .85; }
 .medidor { display: flex; gap: 5px; }
@@ -197,8 +218,9 @@ body.reino-helheim { --fondo1: #3e2257; --fondo2: #0c0613; --acento: #c08cff; }
   .titulo h1 { font-size: 24px; }
   .titulo span { font-size: 13px; }
   .demo { display: none; }
-  .jefe { height: 50px; }
-  .jefe-arte { width: 96px; height: 48px; }
+  .jefe { height: 62px; }
+  .jefe-arte { width: 70px; height: 68px; }
+  .susurro { width: 50px; height: 50px; }
   .controles { gap: 6px; }
   .dato { min-width: 70px; padding: 4px 6px; }
   .dato b { font-size: 15px; }

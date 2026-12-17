@@ -1,6 +1,6 @@
 /*
- * Arte provisorio dibujado en SVG (se reemplaza por las ilustraciones finales).
- * Cuando lleguen las ilustraciones finales, cada función devuelve un <img> en vez del SVG.
+ * Arte del juego. Los personajes son ilustraciones (img/*.webp); los símbolos
+ * todavía son dibujos provisorios en SVG hasta que lleguen sus ilustraciones.
  */
 (function (root) {
   'use strict';
@@ -103,11 +103,14 @@
     return '<svg viewBox="' + (vb || '0 0 100 100') + '" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' + cuerpo + '</svg>';
   }
 
+  function img(nombre) { return '<img src="img/' + nombre + '.webp" alt="" draggable="false">'; }
+
   root.Arte = {
-    simbolo: function (i) { return svg(ORDEN[i]); },
+    simbolo: function (i) { return i === 8 ? img('ardilla') : svg(ORDEN[i]); },
     nombre: function (i) { return ORDEN[i]; },
-    aguila: function () { return svg('aguila', '0 0 200 100'); },
-    dragon: function () { return svg('dragon', '0 0 200 100'); },
-    ardilla: function () { return svg('ardilla'); }
+    aguila: function () { return img('aguila'); },
+    dragon: function () { return img('dragon'); },
+    ardilla: function () { return img('ardilla'); },
+    chisme: function () { return img('ardilla-chisme'); }
   };
 })(this);
