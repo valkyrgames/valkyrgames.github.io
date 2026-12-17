@@ -5,63 +5,54 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Ratatoskr y los 9 Reinos · Demo · Valkyr Games</title>
-<meta name="claude:search" content="Prototipo jugable de un slot de cascadas en grilla de 9x9 con temática nórdica. Una ardilla corre por el árbol del mundo llevando chismes a un águila y a un dragón que atacan la grilla, y un bono viaja a uno de los nueve reinos, cada uno con su regla. Se juega con créditos ficticios, sin dinero real.">
+<meta name="claude:search" content="Prototipo jugable de un slot nórdico con pagos por cantidad en una grilla de 6 columnas que crece de 5 a 8 filas, sobre un Yggdrasil animado. Gemas rúnicas, objetos vikingos y manzanas doradas que maduran y multiplican. En las tiradas gratis aparecen la ardilla Ratatoskr, el águila y el dragón. Se juega con créditos ficticios, sin dinero real.">
 <meta name="description" content="Prototipo de slot de Valkyr Games. Demo con créditos de juego, sin dinero real.">
-<meta name="theme-color" content="#120d1c">
-<link rel="icon" type="image/png" sizes="32x32" href="../../assets/favicon-32.png">
+<meta name="theme-color" content="#0b1a22">
+<link rel="preload" as="image" href="img/yggdrasil.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="estilo.css">
 </head>
-<body class="reino-base">
-<div class="cielo" aria-hidden="true"></div>
+<body>
+<div class="mundo" aria-hidden="true">
+  <div class="arbol"></div>
+  <div class="aurora"></div>
+  <div class="savia"></div>
+  <div class="rayos"></div>
+  <div class="niebla"></div>
+  <div class="vida" id="vida"></div>
+</div>
 
-<main class="juego">
+<main class="juego" id="juego">
   <header class="cabeza">
-    <div class="titulo">
-      <h1>Ratatoskr</h1>
-      <span>y los 9 Reinos</span>
-    </div>
+    <h1>Ratatoskr <small>y los 9 Reinos</small></h1>
     <div class="acciones">
-      <span class="demo">DEMO · créditos de juego</span>
-      <button class="btn-icono" id="btnLibro" type="button" title="Libro de los 9 Reinos" aria-label="Libro de los 9 Reinos">📖</button>
-      <button class="btn-icono" id="btnInfo" type="button" title="Reglas y pagos" aria-label="Reglas y pagos">i</button>
+      <span class="demo">DEMO</span>
+      <button class="btn-icono" id="btnInfo" type="button" aria-label="Reglas y pagos">?</button>
     </div>
   </header>
 
-  <section class="jefe jefe-aguila" aria-label="Águila">
-    <div class="jefe-arte" id="arteAguila"></div>
-    <div class="jefe-info">
-      <b>El águila</b>
-      <div class="medidor" id="medAguila"><i></i><i></i><i></i></div>
+  <section class="escena" id="escena">
+    <div class="marco" id="marco">
+      <div class="guardian aguila" id="aguila"><img src="img/aguila.webp" alt="El águila"></div>
+      <div class="guardian ardilla" id="ardilla"><img src="img/ardilla.webp" alt="Ratatoskr"><b id="multArdilla">x0</b></div>
+      <div class="guardian dragon" id="dragon"><img src="img/dragon.webp" alt="El dragón"></div>
+      <div class="tablero" id="tablero" role="img" aria-label="Grilla del juego"></div>
+      <div class="raices" id="raices" aria-hidden="true"></div>
+      <div class="cartel" id="cartel" hidden></div>
     </div>
-  </section>
-
-  <section class="tablero-caja">
-    <div class="reinos" id="reinos" aria-hidden="true"></div>
-    <div class="tablero" id="tablero" role="img" aria-label="Grilla de 9 por 9"></div>
-    <div class="cartel" id="cartel" hidden></div>
-  </section>
-
-  <section class="jefe jefe-dragon" aria-label="Dragón">
-    <div class="jefe-info">
-      <b>El dragón</b>
-      <div class="medidor" id="medDragon"><i></i><i></i><i></i></div>
-    </div>
-    <div class="jefe-arte" id="arteDragon"></div>
+    <div class="regla" id="regla">8 iguales en cualquier lugar</div>
   </section>
 
   <section class="estado-bono" id="estadoBono" hidden>
-    <span id="bonoReino">—</span>
-    <span>Tiradas: <b id="bonoTiradas">0</b></span>
-    <span>Multiplicador: <b id="bonoMult">x1</b></span>
-    <span>Bono: <b id="bonoTotal">0</b></span>
+    <span>Tiradas gratis <b id="bonoTiradas">0</b></span>
+    <span>Ganado <b id="bonoTotal">0,00</b></span>
   </section>
 
   <section class="controles">
     <div class="dato"><small>Saldo</small><b id="saldo">1.000,00</b></div>
-    <div class="dato apuesta">
+    <div class="dato">
       <small>Apuesta</small>
       <div class="apuesta-ctl">
         <button type="button" id="menos" aria-label="Bajar apuesta">−</button>
@@ -73,12 +64,12 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a8 8 0 1 1-7.4 5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M2 4l3 5.5L10 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button>
     <div class="dato"><small>Premio</small><b id="premio">0,00</b></div>
-    <button class="rapido" id="rapido" type="button" aria-pressed="false" title="Animaciones rápidas">⚡</button>
+    <button class="rapido" id="rapido" type="button" aria-pressed="false" aria-label="Animaciones rápidas">⚡</button>
   </section>
 
   <footer class="pie">
-    <span>Juego de demostración: no se usa dinero real ni se pueden ganar premios.</span>
-    <span>Sesión: <b id="tiempo">0:00</b> · resultado <b id="neto">0,00</b></span>
+    <span>Demo con créditos de juego: sin dinero real ni premios.</span>
+    <span>Sesión <b id="tiempo">0:00</b> · resultado <b id="neto">+0,00</b></span>
     <a href="#" id="lnkResp">Juego responsable</a>
   </footer>
 </main>
@@ -87,24 +78,22 @@
   <form method="dialog"><button class="cerrar" aria-label="Cerrar">✕</button></form>
   <h2>Cómo se juega</h2>
   <ol>
-    <li><b>Grupos:</b> 5 o más símbolos iguales tocándose (en horizontal o vertical) pagan y desaparecen. Caen símbolos nuevos y se sigue.</li>
-    <li><b>Ratatoskr:</b> cuando la ardilla está en la grilla y no hay más grupos, corre por su columna hasta la punta más lejana. Cobra cada símbolo que pisa y le lleva el chisme al águila (arriba) o al dragón (abajo). Cada <b>chisme</b> 📜 que levanta en el camino suma uno más.</li>
-    <li><b>Jefes:</b> con 3 chismes el jefe se enoja y ataca. El águila se lleva la columna que más vale; el dragón muerde la fila de abajo. Todo lo que destruyen paga.</li>
-    <li><b>Los 9 Reinos:</b> cada fila de la grilla es un reino. Con 3 o más <b>runas del árbol</b> la ardilla viaja a un reino donde cayó una runa: 10 tiradas con las reglas de ese reino. Con 4 runas se combinan 2 reinos y con 5 o más, 3.</li>
-    <li><b>En el bono:</b> la ardilla está siempre, los medidores no se vacían, cada ataque suma +1 al multiplicador y si el águila y el dragón atacan juntos se pelean y el multiplicador se <b>duplica</b>. 3 runas dan 5 tiradas más.</li>
+    <li><b>Pagos por cantidad:</b> 8 o más símbolos iguales en cualquier lugar de la grilla pagan. Desaparecen, cae lo de arriba y se sigue (cascadas).</li>
+    <li><b>El árbol crece:</b> cada 2 cascadas seguidas las raíces se abren y la grilla suma una fila, hasta 8. Con cada fila nueva hace falta 1 igual más para ganar (6 filas: 9, 7 filas: 10, 8 filas: 11).</li>
+    <li><b>Manzanas de Iðunn:</b> caen con un multiplicador y maduran +1 en cada cascada que sobreviven. Al final del giro, si hubo premio, se suman y lo multiplican.</li>
+    <li><b>Runas del árbol:</b> 4 runas dan 14 tiradas gratis, 5 dan 17 y 6 dan 22. En las tiradas gratis, 3 runas dan 5 más.</li>
+    <li><b>En las tiradas gratis despiertan los guardianes:</b>
+      <ul>
+        <li><b>Ratatoskr</b> se lleva las manzanas de cada tirada con premio a un multiplicador que no se pierde hasta el final.</li>
+        <li><b>El dragón</b> muerde las raíces con 2 cascadas en una tirada y abre una fila para todo el bono.</li>
+        <li><b>El águila</b> a veces chilla al empezar la tirada y duplica las manzanas.</li>
+      </ul>
+    </li>
   </ol>
-  <h3>Los 9 Reinos</h3>
-  <ul class="lista-reinos" id="listaReinos"></ul>
-  <h3>Pagos (× apuesta)</h3>
+  <h3>Pagos con 5 filas (× apuesta)</h3>
   <div class="tabla-pagos" id="tablaPagos"></div>
   <p class="nota" id="notaMat"></p>
-</dialog>
-
-<dialog class="modal" id="modalLibro">
-  <form method="dialog"><button class="cerrar" aria-label="Cerrar">✕</button></form>
-  <h2>Libro de los 9 Reinos</h2>
-  <p>Los reinos que ya visitaste en esta compu. Es solo un recuerdo: no cambia las chances ni los premios.</p>
-  <div class="libro" id="libro"></div>
+  <p><button class="btn-ok" id="btnDemoBono" type="button">Ver tiradas gratis (vista previa, no usa saldo)</button></p>
 </dialog>
 
 <dialog class="modal" id="modalResp">
@@ -112,8 +101,8 @@
   <h2>Juego responsable</h2>
   <p>Esta es una demo de Valkyr Games para mostrar el juego a casinos y proveedores. Se juega con créditos ficticios: no se puede depositar, apostar dinero real ni cobrar premios.</p>
   <p>En un casino real, los slots son juegos de azar: el resultado de cada giro es aleatorio y, a la larga, la casa siempre gana. Jugá solo por diversión, con un límite de tiempo y de plata que te puedas permitir perder, y nunca para recuperar pérdidas.</p>
-  <p>Si sentís que el juego dejó de ser un entretenimiento, pedí ayuda. En <a href="https://findahelpline.com/es-419/topics/gambling" target="_blank" rel="noopener">findahelpline.com</a> están las líneas gratuitas de cada país y provincia.</p>
-  <p>Cada 20 minutos de juego el demo te muestra cuánto tiempo llevás y tu resultado.</p>
+  <p>Si sentís que el juego dejó de ser un entretenimiento, pedí ayuda. En <a href="https://findahelpline.com/es-419/topics/gambling" target="_blank" rel="noopener">findahelpline.com</a> están las líneas gratuitas de cada país.</p>
+  <p>Cada 20 minutos de juego la demo te muestra cuánto tiempo llevás y tu resultado.</p>
 </dialog>
 
 <dialog class="modal" id="modalPausa">
@@ -123,7 +112,6 @@
 </dialog>
 
 <script src="motor.js"></script>
-<script src="arte.js"></script>
 <script src="juego.js"></script>
 </body>
 </html>
