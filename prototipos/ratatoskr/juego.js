@@ -187,10 +187,10 @@
         viaje.t += dt * (est.rapido ? 1.6 : 1);
         var u = Math.min(1, viaje.t / viaje.dur), antes = pos;
         pos = viaje.desde + (viaje.hasta - viaje.desde) * suave(u);
-        // el paso de las patas sigue a la velocidad
-        var v = Math.abs(pos - antes) * 1000 / Math.max(dt, 1);
-        paso += dt * Math.min(2.2, 0.6 + v * 3);
-        if (paso > 62) { paso = 0; cuadroCorre = (cuadroCorre + 1) % 8; correImg.style.transform = 'translateX(' + (-cuadroCorre * 12.5) + '%)'; }
+        // las patas avanzan con la distancia recorrida: un cuadro cada tanto de camino, nunca corre en el lugar
+        paso += Math.abs(pos - antes) * pista().p;
+        var zancada = celda * 0.16;
+        while (paso > zancada) { paso -= zancada; cuadroCorre = (cuadroCorre + 1) % 8; correImg.style.transform = 'translateX(' + (-cuadroCorre * 12.5) + '%)'; }
         if (u >= 1) {
           var fin = viaje; viaje = null; pos = ((pos % 1) + 1) % 1; atras = false;
           el.classList.remove('corriendo');
@@ -262,15 +262,17 @@
     function irA(t, rapidez, vueltas) {
       // solo corre por la rama de arriba: va directo de un punto a otro, sin dar la vuelta
       pos = ((pos % 1) + 1) % 1;
-      var hasta = t;
-      if (Math.abs(hasta - pos) < 0.004) return Promise.resolve();
+      var hasta = t, px = Math.abs(hasta - pos) * pista().p;
+      if (viaje) { var previo = viaje; viaje = null; previo.ok(); }   // si la mandan a otro lado, el viaje anterior termina
+      if (px < celda * 0.5) return Promise.resolve();                 // tan cerca que no vale correr
       atras = hasta < pos;
-      var dist = Math.abs(hasta - pos);
       quieta = performance.now();
       ponerPose('sentada');
       el.classList.add('corriendo');
       return new Promise(function (ok) {
-        viaje = { desde: pos, hasta: hasta, t: 0, dur: Math.max(1500, dist / ((rapidez || 0.4) * LENTO) * 1000), ok: ok };
+        // velocidad pareja en px por segundo (más rápida si piden rapidez), con arranque y frenada suaves
+        var vel = celda * (3 + 4 * Math.min(1, (rapidez || 0.4)));
+        viaje = { desde: pos, hasta: hasta, t: 0, dur: Math.max(450, px / vel * 1000), ok: ok };
       });
     }
     // el túnel: corre hasta el hueco del dragón, se mete y sale disparada arriba
