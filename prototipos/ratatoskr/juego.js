@@ -129,18 +129,8 @@
   var ardilla = (function () {
     var el = $('corredora'), pose = $('pose'), marco = $('marco');
     var pos = 0.08, viaje = null, ultimo = 0, paso = 0, quieta = 0, cuadroCorre = 0, correImg = $('correImg'), quietaImg = $('quietaImg');
-    // quieta: 0 sentada, 1-2 enrosca la cola, 3 come una bellota, 4 guiña, 5 alerta
-    function cuadroQuieta(n) { quietaImg.style.transform = 'translateX(' + (-n * 100 / 6) + '%)'; }
-    var GESTOS = [[[1, 160], [2, 700], [1, 160], [0, 0]], [[3, 1400], [0, 0]], [[4, 650], [0, 0]], [[5, 900], [0, 0]], [[1, 200], [0, 0]]];
-    (function gesto() {
-      setTimeout(function () {
-        if (el.classList.contains('quieta') && !viaje) {
-          var g = GESTOS[Math.floor(Math.random() * GESTOS.length)], i = 0;
-          (function paso2() { if (!el.classList.contains('quieta') || viaje) { cuadroQuieta(0); return; } cuadroQuieta(g[i][0]); var t = g[i][1]; i++; if (i < g.length) setTimeout(paso2, t); })();
-        }
-        gesto();
-      }, 2200 + Math.random() * 2800);
-    })();
+    // quieta/frena: 4 cuadros (0 frena, 1 derrapa, 2 se agacha, 3 sentada)
+    function cuadroQuieta(n) { quietaImg.style.transform = 'translateX(' + (-n * 25) + '%)'; }
     function pista() {
       var W = marco.clientWidth, H = marco.clientHeight;
       var T = -bordes[0] * PT, B = H + bordes[2] * PB, L = -bordes[3] * PS, R = W + bordes[1] * PS;
@@ -227,6 +217,8 @@
     // al frenar se inclina y levanta hojitas
     function derrape() {
       el.classList.remove('derrapa'); void el.offsetWidth; el.classList.add('derrapa');
+      // frena en 4 cuadros y queda sentada
+      [0, 1, 2, 3].forEach(function (n, i) { setTimeout(function () { if (!viaje) cuadroQuieta(n); }, i * 110); });
       if (el.classList.contains('rigon')) {
         ponerPose('derrapa');
         setTimeout(function () { if (!viaje && el.querySelector('.pose').src.indexOf('derrapa') >= 0) ponerPose('sentada'); }, 420);
@@ -248,13 +240,14 @@
     // Un solo muñeco articulado para todo: así nunca cambia de tamaño ni de dibujo.
     // Cada pose es una clase (p-nombre) que mueve los huesos (cola, cabeza, brazos, pierna).
     var POSES = ['p-sentada', 'p-rie', 'p-festeja', 'p-chismea', 'p-roe', 'p-manzana', 'p-derrapa', 'p-colgada', 'p-asoma', 'p-salta'];
+    // Todas las poses usan los mismos dibujos alineados (corre y frena), así nunca cambia de tamaño.
     function ponerPose(nombre, clase) {
-      el.classList.remove('festeja', 'rie', 'chismea', 'roe', 'colgada', 'asoma', 'quieta');
+      el.classList.remove('festeja', 'rie', 'chismea', 'roe', 'colgada', 'asoma', 'rigon');
       POSES.forEach(function (p) { el.classList.remove(p); });
-      el.classList.add('rigon', 'p-' + nombre);
+      el.classList.add('quieta', 'p-' + nombre);
       if (clase) el.classList.add(clase);
       riendo = nombre === 'rie' || nombre === 'festeja';
-      cabeza.src = 'img/ardilla/' + (riendo ? 'carcajada' : 'cabeza') + '.webp';
+      if (nombre !== 'derrapa') cuadroQuieta(3);
     }
     // parpadea cada tanto
     (function parpadeo() {

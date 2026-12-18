@@ -711,3 +711,22 @@ body.bono .corredora { opacity: 0; transition: opacity .4s; }
 .corredora.p-manzana .rig .brazo { animation: rig-lanza .5s cubic-bezier(.5,0,.2,1.4) 1 forwards; }
 @keyframes rig-lanza { 0% { transform: rotate(0); } 45% { transform: rotate(60deg); } 100% { transform: rotate(-110deg); } }
 .corredora.p-manzana .rig .cabezaw { animation: none; transform: rotate(-6deg); }
+
+/* ---------- Ratatoskr con cuadros alineados (corre 8, frena 4), mismo tamaño siempre ---------- */
+.corredora .rigw { display: none !important; }
+.corredora .corre, .corredora .quieta { display: block !important; position: absolute; left: 50%; bottom: -8%; top: auto; height: 175%; width: auto; aspect-ratio: 454 / 345; overflow: hidden; translate: -50% 0; transition: opacity .12s; inset: auto auto -8% 50%; }
+.corredora .corre img { width: 800%; height: 100%; position: absolute; left: 0 !important; top: 0; filter: drop-shadow(0 4px 4px #000a); }
+.corredora .quieta img { width: 400%; height: 100%; position: absolute; left: 0; top: 0; filter: drop-shadow(0 4px 4px #000a); }
+.corredora .corre { opacity: 0; }
+.corredora .quieta { opacity: 1; }
+.corredora.corriendo .corre { opacity: 1 !important; }
+.corredora.corriendo .quieta { opacity: 0 !important; }
+.corredora .cuerpo, .corredora.corriendo .cuerpo, .corredora.quieta .cuerpo { animation: none; }
+.corredora .rig { animation: none !important; }
+.corredora.p-festeja .cuerpo { animation: brinca-q .45s cubic-bezier(.3,1.6,.5,1) infinite alternate; }
+@keyframes brinca-q { to { transform: translateY(-22%); } }
+.corredora.p-roe .cuerpo, .corredora.p-chismea .cuerpo { animation: roe-q .12s linear infinite alternate; }
+@keyframes roe-q { to { transform: rotate(4deg) translateY(2%); } }
+.corredora.p-rie .cuerpo { animation: rie-q .2s ease-in-out infinite alternate; }
+.corredora.p-manzana .cuerpo { animation: lanza-q .45s ease-out; }
+@keyframes lanza-q { 40% { transform: rotate(-8deg) translateY(-6%); } }
