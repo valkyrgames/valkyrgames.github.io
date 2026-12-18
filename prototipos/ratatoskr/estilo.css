@@ -675,7 +675,7 @@ body.bono .corredora { opacity: 0; transition: opacity .4s; }
 .corredora.corriendo .cuerpo, .corredora.aire .cuerpo, .corredora.derrapa .cuerpo { animation: none; }
 /* corriendo: el cuerpo se inclina y rebota, patas y brazos van y vienen, la cola flamea */
 .corredora.corriendo .rig { animation: rig-galope .34s ease-in-out infinite; }
-@keyframes rig-galope { 0%, 100% { translate: 0 0; rotate: 6deg; } 50% { translate: 0 -60px; rotate: 2deg; } }
+@keyframes rig-galope { 0%, 100% { translate: 0 0; rotate: 4deg; } 50% { translate: 0 -18px; rotate: 3deg; } }
 .corredora.corriendo .rig .pierna { animation: rig-pata .34s ease-in-out infinite; }
 @keyframes rig-pata { 0%, 100% { transform: rotate(-38deg); } 50% { transform: rotate(28deg); } }
 .corredora.corriendo .rig .brazo { animation: rig-brazo-corre .34s ease-in-out infinite; }

@@ -210,7 +210,7 @@
       } else if (!est.ocupado && !document.body.classList.contains('bono') && ts - quieta > 9000) {
         quieta = ts;
         var arriba = Math.random() < 0.5;
-        irA(arriba ? 0.06 + Math.random() * 0.3 : 0.52 + Math.random() * 0.34, 0.3).then(function () {
+        irA(lugar('arriba'), 0.15).then(function () {
           // a veces, en vez de sentarse, se cuelga de la rama (arriba) o se asoma (abajo)
           if (Math.random() < 0.45 && !est.ocupado) {
             setTimeout(function () {
@@ -267,10 +267,10 @@
     })();
     // corre hasta t (0..1). rapidez: vueltas por segundo aprox. Devuelve una promesa.
     function irA(t, rapidez, vueltas) {
-      var hasta = Math.floor(pos) + t + (vueltas || 0);
-      while (hasta <= pos + 0.03) hasta += 1;
-      // sin vuelta pedida, toma el camino más corto (puede ir para atrás)
-      if (!vueltas && hasta - pos > 0.5) hasta -= 1;
+      // solo corre por la rama de arriba: va directo de un punto a otro, sin dar la vuelta
+      pos = ((pos % 1) + 1) % 1;
+      var hasta = t;
+      if (Math.abs(hasta - pos) < 0.004) return Promise.resolve();
       atras = hasta < pos;
       var dist = Math.abs(hasta - pos);
       quieta = performance.now();
@@ -282,14 +282,6 @@
     }
     // el túnel: corre hasta el hueco del dragón, se mete y sale disparada arriba
     async function tunel(t, rapidez) {
-      await irA(lugar('hueco'), rapidez || 1);
-      el.classList.add('entra');
-      await esperar(380);
-      pos = lugar('aguila') - 0.04;
-      pintar();
-      el.classList.remove('entra'); el.classList.add('sale');
-      await esperar(420);
-      el.classList.remove('sale');
       if (t !== undefined) await irA(t, rapidez || 1);
     }
     requestAnimationFrame(cuadroAnim);
@@ -297,23 +289,21 @@
   })();
 
   // Posiciones fijas de la pista (fracción del recorrido)
+  // todos los lugares están sobre la rama de arriba (fracción de la pista)
   function lugar(que) {
     var m = $('marco'), W = m.clientWidth + (bordes[1] + bordes[3]) * PS, H = m.clientHeight + (bordes[0] * PT + bordes[2] * PB);
-    var p = 2 * W + 2 * H;
-    if (que === 'aguila') return (W * 0.32) / p;                 // arriba, cerca de la percha
-    if (que === 'dragon') return (W + H + W * 0.3) / p;          // abajo, cerca del hueco del dragón
-    if (que === 'hueco') return (W + H + W * 0.08) / p;          // la entrada del túnel
-    if (que === 'der') return (W + H * 0.5) / p;                 // mitad del costado derecho
-    if (que === 'izq') return (2 * W + H + H * 0.5) / p;         // mitad del costado izquierdo
-    if (que === 'arriba') return (W * (0.15 + Math.random() * 0.7)) / p;
-    return (W + H + W * (0.25 + Math.random() * 0.6)) / p;
+    var p = 2 * W + 2 * H, x;
+    if (que === 'aguila') x = 0.5;
+    else if (que === 'dragon') x = 0.85;
+    else if (que === 'izq' || que === 'hueco') x = 0.1;
+    else if (que === 'der') x = 0.9;
+    else x = 0.12 + Math.random() * 0.76;
+    return (W * x) / p;
   }
   // un viaje distinto en cada tirada
   function viajeDeTirada() {
     var r = Math.random(), destino = lugar(Math.random() < 0.5 ? 'arriba' : 'abajo');
-    if (r < 0.25) return ardilla.tunel(destino, 0.6);
-    if (r < 0.45) return ardilla.irA(destino, 0.75, 1);            // vuelta entera a toda velocidad
-    return ardilla.irA(destino, 0.45);
+    return ardilla.irA(destino, r < 0.3 ? 0.3 : 0.2);
   }
 
   // ---------- Vida del árbol: hojas que caen y luciérnagas ----------
