@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Ratatoskr y los 9 Reinos · Demo · Valkyr Games</title>
+<meta name="claude:search" content="Prototipo jugable de un slot nórdico con pagos por cantidad en una grilla de 6 columnas que crece de 5 a 8 filas, sobre un Yggdrasil animado. Gemas rúnicas, objetos vikingos y manzanas doradas que maduran y multiplican. En las tiradas gratis aparecen la ardilla Ratatoskr, el águila y el dragón. Se juega con créditos ficticios, sin dinero real.">
+<meta name="description" content="Prototipo de slot de Valkyr Games. Demo con créditos de juego, sin dinero real.">
+<meta name="theme-color" content="#0b1a22">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+<link rel="preload" as="image" href="img/ardilla/cabeza.webp">
+<link rel="preload" as="image" href="img/ardilla/parpadea.webp">
+<link rel="preload" as="image" href="img/ardilla/carcajada.webp">
+</head>
+<body>
+<div class="mundo" aria-hidden="true">
+  <div class="arbol"></div>
+  <div class="aurora"></div>
+  <div class="savia"></div>
+  <div class="rayos"></div>
+  <div class="niebla"></div>
+  <div class="vida" id="vida"></div>
+  <img class="farol izq" src="img/faroles.webp" alt="">
+  <img class="farol der" src="img/faroles.webp" alt="">
+</div>
+
+<main class="juego" id="juego">
+  <header class="cabeza">
+    <h1><img src="img/logo.webp" alt="Ratatoskr y los 9 Reinos"></h1>
+    <div class="acciones">
+      <span class="demo">DEMO</span>
+      <button class="btn-icono" id="btnInfo" type="button" aria-label="Reglas y pagos">?</button>
+    </div>
+  </header>
+
+  <section class="escena" id="escena">
+    <div class="marco" id="marco">
+      <div class="tronco" id="tronco" aria-hidden="true"></div>
+      <div class="corredora quieta p-sentada" id="corredora" aria-hidden="true"><div class="cuerpo">
+        <div class="corre"><img id="correImg" src="img/ardilla/corre8.webp" alt=""></div>
+        <div class="quieta"><img id="quietaImg" src="img/ardilla/frena4.webp" alt="" style="transform: translateX(-75%)"></div>
+        <img class="salto" src="img/ardilla/salta.webp" alt="">
+        <img class="pose" id="pose" src="img/ardilla-sentada.webp" alt="">
+        <div class="rigw"><div class="rig" id="rig">
+          <img class="p cola" src="img/ardilla/cola.webp" alt="">
+          <img class="p brazo2" src="img/ardilla/brazo2.webp" alt="">
+          <img class="p torso" src="img/ardilla/torso.webp" alt="">
+          <img class="p pierna" src="img/ardilla/pierna.webp" alt="">
+          <div class="p cabezaw"><img class="p oreja1" src="img/ardilla/oreja1.webp" alt=""><img class="p oreja2" src="img/ardilla/oreja2.webp" alt=""><img class="p cabeza" id="rigCabeza" src="img/ardilla/cabeza.webp" alt=""></div>
+          <img class="p brazo" src="img/ardilla/brazo.webp" alt="">
+        </div></div>
+      </div></div>
+      <div class="premio-centro" id="premioCentro" hidden><small>Ganaste</small><b id="premioCentroN">0,00</b></div>
+      <div class="ofendido" id="ofendido" hidden><img id="ofendidoImg" src="img/aguila-ofendida.webp" alt=""></div>
+      <div class="guardian aguila" id="aguila"><img src="img/aguila.webp" alt="El águila"></div>
+      <div class="guardian ardilla" id="ardilla"><img src="img/ardilla.webp" alt="Ratatoskr"><b id="multArdilla">x0</b></div>
+      <div class="guardian dragon" id="dragon"><img src="img/dragon.webp" alt="El dragón"></div>
+      <div class="tablero" id="tablero" role="img" aria-label="Grilla del juego"></div>
+      <div class="cartel" id="cartel" hidden></div>
+      <div class="mochila" id="mochila" aria-live="polite"><small>Mochila</small><div class="mochila-fila"><img src="img/bellota.webp" alt=""><b>Nv <span id="mochilaNivel">1</span></b></div><span class="mochila-barra"><i id="mochilaBarra"></i></span><em id="mochilaTxt">0 / 8</em><em class="tira" id="mochilaTira">1 bellota</em></div>
+      <div class="combo" id="combo" aria-live="polite"><small>Cadena</small><b id="comboN">x2</b><span class="combo-barra"><i></i><i></i><i></i><i></i><i></i></span></div>
+    </div>
+    <div class="regla" id="regla">8 iguales en cualquier lugar · tocá el árbol para sacudirlo</div>
+  </section>
+
+  <section class="estado-bono" id="estadoBono" hidden>
+    <span>Tiradas gratis <b id="bonoTiradas">0</b></span>
+    <span>Ganado <b id="bonoTotal">0,00</b></span>
+  </section>
+
+  <section class="controles">
+    <div class="dato"><small>Saldo</small><b id="saldo">1.000,00</b></div>
+    <div class="dato">
+      <small>Apuesta</small>
+      <div class="apuesta-ctl">
+        <button type="button" id="menos" aria-label="Bajar apuesta">−</button>
+        <b id="apuesta">1,00</b>
+        <button type="button" id="mas" aria-label="Subir apuesta">+</button>
+      </div>
+    </div>
+    <button class="girar" id="girar" type="button" aria-label="Girar">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a8 8 0 1 1-7.4 5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M2 4l3 5.5L10 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="dato"><small>Premio</small><b id="premio">0,00</b></div>
+    <button class="rapido" id="rapido" type="button" aria-pressed="false" aria-label="Animaciones rápidas">⚡</button>
+  </section>
+
+  <footer class="pie">
+    <span>Demo con créditos de juego: sin dinero real ni premios.</span>
+    <span>Sesión <b id="tiempo">0:00</b> · resultado <b id="neto">+0,00</b></span>
+    <a href="#" id="lnkResp">Juego responsable</a>
+  </footer>
+</main>
+
+<dialog class="modal" id="modalInfo">
+  <form method="dialog"><button class="cerrar" aria-label="Cerrar">✕</button></form>
+  <h2>Cómo se juega</h2>
+  <ol>
+    <li><b>Pagos por cantidad:</b> 8 o más símbolos iguales en cualquier lugar de la grilla pagan. Desaparecen, cae lo de arriba y se sigue (cascadas).</li>
+    <li><b>El árbol crece:</b> cada 2 cascadas seguidas crece el árbol. A veces Ratatoskr roe una rama y se abre una columna al costado (hasta 7), y si no, las raíces abren una fila abajo (hasta 8). Con cada fila o columna nueva hace falta 1 igual más para ganar.</li>
+    <li><b>Manzanas de Iðunn:</b> caen con un multiplicador y maduran +1 en cada cascada que sobreviven. Al final del giro, si hubo premio, se suman y lo multiplican.</li>
+    <li><b>La mochila de Ratatoskr:</b> en cada giro la ardilla tira bellotas comodín a la grilla. Una bellota reemplaza a un símbolo (al que más paga entre los que tienen 7 o más) y puede traer multiplicador x2, x3 o x5 que se suman. Cada cascada en la que se usan bellotas llena la mochila: al subir de nivel tira más y mejores bellotas. En el nivel 5 dura 10 giros y vuelve al 1. Si entrás al bono, la mochila se vacía y le da a Ratatoskr un multiplicador inicial (hasta x5). Cada apuesta tiene su propia mochila.</li>
+    <li><b>Ratatoskr despierta a los guardianes:</b> a veces la ardilla corre a provocar al águila o al dragón. El águila baja en <b>picada dorada</b> y convierte todos los símbolos de un tipo en otro. El dragón suelta su <b>aliento de fuego</b> y quema todas las gemas de un color, y caen nuevas.</li>
+    <li><b>Runas del árbol:</b> 4 runas dan 14 tiradas gratis, 5 dan 17 y 6 dan 22. En las tiradas gratis, 3 runas dan 5 más.</li>
+    <li><b>En las tiradas gratis despiertan los guardianes:</b>
+      <ul>
+        <li><b>Ratatoskr</b> se lleva las manzanas de cada tirada con premio a un multiplicador que no se pierde hasta el final.</li>
+        <li><b>El dragón</b> muerde las raíces con 2 cascadas en una tirada y abre una fila para todo el bono.</li>
+        <li><b>El águila</b> a veces chilla al empezar la tirada y duplica las manzanas.</li>
+      </ul>
+    </li>
+  </ol>
+  <h3>Pagos con 5 filas (× apuesta)</h3>
+  <div class="tabla-pagos" id="tablaPagos"></div>
+  <p class="nota" id="notaMat"></p>
+  <p><button class="btn-ok" id="btnDemoBono" type="button">Ver tiradas gratis (vista previa, no usa saldo)</button></p>
+</dialog>
+
+<dialog class="modal" id="modalResp">
+  <form method="dialog"><button class="cerrar" aria-label="Cerrar">✕</button></form>
+  <h2>Juego responsable</h2>
+  <p>Esta es una demo de Valkyr Games para mostrar el juego a casinos y proveedores. Se juega con créditos ficticios: no se puede depositar, apostar dinero real ni cobrar premios.</p>
+  <p>En un casino real, los slots son juegos de azar: el resultado de cada giro es aleatorio y, a la larga, la casa siempre gana. Jugá solo por diversión, con un límite de tiempo y de plata que te puedas permitir perder, y nunca para recuperar pérdidas.</p>
+  <p>Si sentís que el juego dejó de ser un entretenimiento, pedí ayuda. En <a href="https://findahelpline.com/es-419/topics/gambling" target="_blank" rel="noopener">findahelpline.com</a> están las líneas gratuitas de cada país.</p>
+  <p>Cada 20 minutos de juego la demo te muestra cuánto tiempo llevás y tu resultado.</p>
+</dialog>
+
+<dialog class="modal" id="modalPausa">
+  <h2>¿Una pausa?</h2>
+  <p id="pausaTexto"></p>
+  <form method="dialog"><button class="btn-ok">Seguir jugando</button></form>
+</dialog>
+
+<script src="lib/pixi.min.js"></script>
+<script src="particulas.js"></script>
+<script src="motor.js"></script>
+<script src="juego.js"></script>
+<script src="ramas.js"></script>
+</body>
+</html>
