@@ -481,6 +481,7 @@
   }
 
   async function crecer(ev, conDragon) {
+    if (window.Ramas) Ramas.brotar();
     if (conDragon) {
       var d = $('dragon');
       d.classList.remove('muerde'); void d.offsetWidth; d.classList.add('muerde');
@@ -554,6 +555,7 @@
     }
   }
   async function rama(ev) {
+    if (window.Ramas) Ramas.brotar();
     var izq = ev.lado === 'izq', m = $('marco');
     await ardilla.irA(lugar(ev.lado), 0.65);
     ardilla.pose('roe', 'roe');
@@ -856,6 +858,7 @@
         if (u < 1) return requestAnimationFrame(cuenta);
         el.classList.add('listo');
         if (festeja) {
+          if (window.Ramas) Ramas.latir(Math.min(1, 0.3 + x / 20));
           lluviaHojas(18, true);
           var rc = el.getBoundingClientRect();
           if (x >= 5) Particulas.fuente(rc.left + rc.width / 2, rc.top + rc.height * 0.3, x >= 20 ? 2200 : 1200);

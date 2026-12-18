@@ -730,3 +730,14 @@ body.bono .corredora { opacity: 0; transition: opacity .4s; }
 .corredora.p-rie .cuerpo { animation: rie-q .2s ease-in-out infinite alternate; }
 .corredora.p-manzana .cuerpo { animation: lanza-q .45s ease-out; }
 @keyframes lanza-q { 40% { transform: rotate(-8deg) translateY(-6%); } }
+
+/* ---------- Fondo dibujado: noche del Yggdrasil y ramas desde los bordes ---------- */
+.arbol, .rayos, .farol { display: none !important; }
+.mundo { background:
+  radial-gradient(ellipse 55% 50% at 50% 45%, #1d5a52 0%, #0f3338 35%, #081a20 70%, #040c10 100%); }
+.mundo::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse 35% 30% at 50% 45%, #ffd65a1c, transparent 70%); animation: halo 6s ease-in-out infinite alternate; }
+@keyframes halo { to { opacity: .5; } }
+.ramas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; }
+.aurora { z-index: 0; opacity: .6; }
+.vida, .niebla, .savia { z-index: 2; }
