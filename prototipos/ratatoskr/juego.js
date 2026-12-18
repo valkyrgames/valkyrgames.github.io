@@ -87,26 +87,33 @@
   // ---------- Tamaño: la grilla entra entera con 8 filas en cualquier pantalla ----------
   // El marco es una sola imagen: el hueco mide 665x907 px en el original y los bordes
   // (arriba, derecha, abajo, izquierda) 259, 203, 234 y 200 px. Se escala con la grilla.
-  // El marco es de piezas (esquinas, tramos que se repiten, cresta, huecos y ramas). b = grosor de la corteza.
-  var KB = 0.75, PT = 0.47, PB = 0.65, PS = 0.35;
+  // El marco es una sola imagen (img/marco-arbol.webp, 1491x981) usada como border-image de 9 partes:
+  // las esquinas (con los huecos, raíces y ramas) no se estiran; solo se estiran los tramos lisos del medio.
+  // Hueco interior de la imagen: x 320..1172, y 135..837. Grosor de la corteza: ~121 px.
+  var MARCO = { L: 320, R: 1491 - 1172, T: 135, B: 981 - 837, banda: 121, ladoHueco: 125 };
+  var PT = 0.35, PB = 0.6, PS = 0.19;
   function medir() {
     var escena = $('escena').getBoundingClientRect();
     var angosta = window.innerWidth <= 700;
     gap = window.innerWidth <= 560 ? 3 : 4;
     var ancho = window.innerWidth * (angosta ? 1.0 : 0.96);
     var alto = escena.height - 34 - (angosta ? 34 : 0); // en celu deja lugar arriba para la ardilla
-    // en compu, a los costados van los huecos (mochila y cadena) y las ramas: ~3,4 b de cada lado
-    var lados = angosta ? 2 * 1.15 * KB : 2 * 4.2 * KB;
+    var KB = angosta ? 0.5 : 1.0;                       // grosor de la corteza en celdas
+    var kc = KB / MARCO.banda;                          // px de pantalla por px de la imagen, por celda
+    // en compu la grilla se separa de los costados para no quedar debajo de los huecos; en celu, de arriba
+    var lados = (MARCO.L + MARCO.R + (angosta ? 0 : 2 * MARCO.ladoHueco)) * kc;
+    var arribaAbajo = (MARCO.T + MARCO.B + (angosta ? 1.3 * MARCO.ladoHueco : 0)) * kc;
     var porAncho = ancho / (M.COLS_MAX + lados) - gap;
-    var porAlto = alto / (M.FILAS_MAX + (1.35 + 1.3) * KB) - gap;
+    var porAlto = alto / (M.FILAS_MAX + arribaAbajo) - gap;
     celda = Math.max(30, Math.min(92, Math.floor(Math.min(porAncho, porAlto))));
-    var b = celda * KB;
+    var k = celda * kc;
     var raiz = document.documentElement.style;
     raiz.setProperty('--cell', celda + 'px');
     raiz.setProperty('--gap', gap + 'px');
-    raiz.setProperty('--b', b.toFixed(1) + 'px');
-    raiz.setProperty('--s', (b / 97).toFixed(4) + 'px');
-    bordes = [1.35 * b, 1.15 * b, 1.3 * b, 1.15 * b];
+    raiz.setProperty('--k', k.toFixed(5) + 'px');
+    raiz.setProperty('--px', (angosta ? 0 : MARCO.ladoHueco * k).toFixed(1) + 'px');
+    raiz.setProperty('--py', (angosta ? 1.3 * MARCO.ladoHueco * k : 0).toFixed(1) + 'px');
+    bordes = [MARCO.T * k, MARCO.R * k, MARCO.B * k, MARCO.L * k];
     raiz.setProperty('--bt', Math.round(bordes[0]) + 'px');
     raiz.setProperty('--br', Math.round(bordes[1]) + 'px');
     raiz.setProperty('--bb', Math.round(bordes[2]) + 'px');
@@ -121,7 +128,19 @@
   // a veces usa el túnel del dragón (entra abajo a la derecha y sale arriba, junto al águila).
   var ardilla = (function () {
     var el = $('corredora'), pose = $('pose'), marco = $('marco');
-    var pos = 0.08, viaje = null, ultimo = 0, paso = 0, quieta = 0;
+    var pos = 0.08, viaje = null, ultimo = 0, paso = 0, quieta = 0, cuadroCorre = 0, correImg = $('correImg'), quietaImg = $('quietaImg');
+    // quieta: 0 sentada, 1-2 enrosca la cola, 3 come una bellota, 4 guiña, 5 alerta
+    function cuadroQuieta(n) { quietaImg.style.transform = 'translateX(' + (-n * 100 / 6) + '%)'; }
+    var GESTOS = [[[1, 160], [2, 700], [1, 160], [0, 0]], [[3, 1400], [0, 0]], [[4, 650], [0, 0]], [[5, 900], [0, 0]], [[1, 200], [0, 0]]];
+    (function gesto() {
+      setTimeout(function () {
+        if (el.classList.contains('quieta') && !viaje) {
+          var g = GESTOS[Math.floor(Math.random() * GESTOS.length)], i = 0;
+          (function paso2() { if (!el.classList.contains('quieta') || viaje) { cuadroQuieta(0); return; } cuadroQuieta(g[i][0]); var t = g[i][1]; i++; if (i < g.length) setTimeout(paso2, t); })();
+        }
+        gesto();
+      }, 2200 + Math.random() * 2800);
+    })();
     function pista() {
       var W = marco.clientWidth, H = marco.clientHeight;
       var T = -bordes[0] * PT, B = H + bordes[2] * PB, L = -bordes[3] * PS, R = W + bordes[1] * PS;
@@ -180,8 +199,8 @@
         pos = viaje.desde + (viaje.hasta - viaje.desde) * suave(u);
         // el paso de las patas sigue a la velocidad
         var v = Math.abs(pos - antes) * 1000 / Math.max(dt, 1);
-        paso += dt * Math.min(2.2, 0.5 + v * 3);
-        if (paso > 120) { paso = 0; el.classList.toggle('f1'); }
+        paso += dt * Math.min(2.2, 0.6 + v * 3);
+        if (paso > 62) { paso = 0; cuadroCorre = (cuadroCorre + 1) % 8; correImg.style.transform = 'translateX(' + (-cuadroCorre * 12.5) + '%)'; }
         if (u >= 1) {
           var fin = viaje; viaje = null; pos = ((pos % 1) + 1) % 1; atras = false;
           el.classList.remove('corriendo');
@@ -227,10 +246,15 @@
     var NUEVAS = { salta: 1, derrapa: 1, colgada: 1, asoma: 1, manzana: 1, roe: 1 };
     var cabeza = $('rigCabeza'), riendo = false;
     function ponerPose(nombre, clase) {
-      el.classList.remove('festeja', 'rie', 'chismea', 'roe', 'rigon', 'colgada', 'asoma');
+      el.classList.remove('festeja', 'rie', 'chismea', 'roe', 'rigon', 'colgada', 'asoma', 'quieta');
       if (clase) el.classList.add(clase);
       riendo = nombre === 'rie';
       if (nombre === 'sentada' || nombre === 'rie') {
+        // quieta: los 6 cuadros dibujados (sentada o guiñando cuando se ríe)
+        el.classList.add('quieta'); cuadroQuieta(riendo ? 4 : 0);
+        return;
+      }
+      if (nombre === 'rig') {
         el.classList.add('rigon');
         cabeza.src = 'img/ardilla/' + (riendo ? 'carcajada' : 'cabeza') + '.webp';
         return;
@@ -559,8 +583,7 @@
       await esperar(230);
     }
     // la rama del costado brota con hojas
-    var rb = $(izq ? 'ramaIzq' : 'ramaDer'); rb.classList.remove('brota'); void rb.offsetWidth; rb.classList.add('brota');
-    var rr = rb.getBoundingClientRect(); Particulas.estallido(rr.left + rr.width * (izq ? 0.2 : 0.8), rr.top + rr.height * 0.4, 'hojas', 22);
+    var rr = $('marco').getBoundingClientRect(); Particulas.estallido(izq ? rr.left - bordes[3] * 0.6 : rr.right + bordes[1] * 0.6, rr.bottom - bordes[2], 'hojas', 26);
     m.classList.remove('abre'); void m.offsetWidth; m.classList.add('abre');
     ardilla.pose('festeja', 'festeja');
     ponerCols(ev.cols);
