@@ -667,3 +667,47 @@ body.bono .corredora { opacity: 0; transition: opacity .4s; }
 @keyframes respira-quieta { 50% { transform: scale(1.012, .988); } }
 .corredora.rie.quieta .cuerpo { animation: rie-q .22s ease-in-out infinite alternate; }
 @keyframes rie-q { to { transform: rotate(3deg) scale(1.03, .96); } }
+
+/* ---------- Ratatoskr: un solo muñeco articulado para todas las poses ---------- */
+.corredora .corre, .corredora .quieta, .corredora .pose, .corredora .salto { display: none !important; }
+.corredora .rigw { display: block !important; opacity: 1 !important; }
+.corredora .cuerpo { animation: none; }
+.corredora.corriendo .cuerpo, .corredora.aire .cuerpo, .corredora.derrapa .cuerpo { animation: none; }
+/* corriendo: el cuerpo se inclina y rebota, patas y brazos van y vienen, la cola flamea */
+.corredora.corriendo .rig { animation: rig-galope .34s ease-in-out infinite; }
+@keyframes rig-galope { 0%, 100% { translate: 0 0; rotate: 6deg; } 50% { translate: 0 -60px; rotate: 2deg; } }
+.corredora.corriendo .rig .pierna { animation: rig-pata .34s ease-in-out infinite; }
+@keyframes rig-pata { 0%, 100% { transform: rotate(-38deg); } 50% { transform: rotate(28deg); } }
+.corredora.corriendo .rig .brazo { animation: rig-brazo-corre .34s ease-in-out infinite; }
+.corredora.corriendo .rig .brazo2 { animation: rig-brazo-corre .34s ease-in-out infinite -.17s; }
+@keyframes rig-brazo-corre { 0%, 100% { transform: rotate(-40deg); } 50% { transform: rotate(30deg); } }
+.corredora.corriendo .rig .cola { animation: rig-cola-corre .34s ease-in-out infinite; }
+@keyframes rig-cola-corre { 0%, 100% { transform: rotate(-16deg) scale(1.04, .97); } 50% { transform: rotate(-4deg) scale(.98, 1.03); } }
+.corredora.corriendo .rig .cabezaw { animation: rig-cabeza-corre .34s ease-in-out infinite; }
+@keyframes rig-cabeza-corre { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(-1deg); } }
+.corredora.corriendo .rig .oreja1, .corredora.corriendo .rig .oreja2 { rotate: -18deg; }
+/* en el aire (saltando una esquina): estirada */
+.corredora.corriendo.aire .rig { animation: none; rotate: -8deg; }
+.corredora.corriendo.aire .rig .pierna { animation: none; transform: rotate(45deg); }
+.corredora.corriendo.aire .rig .brazo, .corredora.corriendo.aire .rig .brazo2 { animation: none; transform: rotate(-55deg); }
+.corredora.corriendo.aire .rig .cola { animation: none; transform: rotate(-22deg) scale(1.06, .95); }
+/* frena: se echa para atrás */
+.corredora.p-derrapa .rig { animation: rig-frena .4s ease-out; }
+@keyframes rig-frena { 40% { rotate: -12deg; translate: 20px 0; } }
+/* festeja: salta con los brazos arriba */
+.corredora.p-festeja .rig { animation: rig-salto .5s cubic-bezier(.3,1.6,.5,1) infinite alternate; }
+@keyframes rig-salto { from { translate: 0 0; } to { translate: 0 -120px; } }
+.corredora.p-festeja .rig .brazo, .corredora.p-festeja .rig .brazo2 { animation: none; transform: rotate(-120deg); }
+.corredora.p-festeja .rig .cola { animation: rig-cola .5s ease-in-out infinite; }
+/* chismea: se inclina para adelante, mano en la boca */
+.corredora.p-chismea .rig { rotate: 8deg; }
+.corredora.p-chismea .rig .brazo { animation: none; transform: rotate(-95deg); }
+.corredora.p-chismea .rig .cabezaw { animation: rig-cabeza 1.2s ease-in-out infinite; }
+/* roe: cabeza que pica rápido */
+.corredora.p-roe .rig .cabezaw { animation: rig-roe .12s linear infinite alternate; }
+@keyframes rig-roe { from { transform: rotate(4deg); } to { transform: rotate(14deg) translateY(10px); } }
+.corredora.p-roe .rig .brazo, .corredora.p-roe .rig .brazo2 { animation: none; transform: rotate(-70deg); }
+/* manzana / tira bellota: brazo atrás y lanza */
+.corredora.p-manzana .rig .brazo { animation: rig-lanza .5s cubic-bezier(.5,0,.2,1.4) 1 forwards; }
+@keyframes rig-lanza { 0% { transform: rotate(0); } 45% { transform: rotate(60deg); } 100% { transform: rotate(-110deg); } }
+.corredora.p-manzana .rig .cabezaw { animation: none; transform: rotate(-6deg); }

@@ -91,7 +91,7 @@
   // las esquinas (con los huecos, raíces y ramas) no se estiran; solo se estiran los tramos lisos del medio.
   // Hueco interior de la imagen: x 320..1172, y 135..837. Grosor de la corteza: ~121 px.
   var MARCO = { L: 320, R: 1491 - 1172, T: 135, B: 981 - 837, banda: 121, ladoHueco: 125 };
-  var PT = 0.35, PB = 0.6, PS = 0.19;
+  var PT = 0.08, PB = 0.45, PS = 0.12;
   function medir() {
     var escena = $('escena').getBoundingClientRect();
     var angosta = window.innerWidth <= 700;
@@ -215,7 +215,7 @@
           if (Math.random() < 0.45 && !est.ocupado) {
             setTimeout(function () {
               if (viaje || est.ocupado) return;
-              ponerPose(arriba ? 'colgada' : 'asoma');
+              ponerPose(arriba ? 'chismea' : 'manzana');
               setTimeout(function () { if (!viaje && !est.ocupado) ponerPose('sentada'); }, 3500);
             }, 600);
           }
@@ -245,22 +245,16 @@
     // Poses: 'sentada' y 'rie' usan el muñeco articulado; el resto son dibujos enteros
     var NUEVAS = { salta: 1, derrapa: 1, colgada: 1, asoma: 1, manzana: 1, roe: 1 };
     var cabeza = $('rigCabeza'), riendo = false;
+    // Un solo muñeco articulado para todo: así nunca cambia de tamaño ni de dibujo.
+    // Cada pose es una clase (p-nombre) que mueve los huesos (cola, cabeza, brazos, pierna).
+    var POSES = ['p-sentada', 'p-rie', 'p-festeja', 'p-chismea', 'p-roe', 'p-manzana', 'p-derrapa', 'p-colgada', 'p-asoma', 'p-salta'];
     function ponerPose(nombre, clase) {
-      el.classList.remove('festeja', 'rie', 'chismea', 'roe', 'rigon', 'colgada', 'asoma', 'quieta');
+      el.classList.remove('festeja', 'rie', 'chismea', 'roe', 'colgada', 'asoma', 'quieta');
+      POSES.forEach(function (p) { el.classList.remove(p); });
+      el.classList.add('rigon', 'p-' + nombre);
       if (clase) el.classList.add(clase);
-      riendo = nombre === 'rie';
-      if (nombre === 'sentada' || nombre === 'rie') {
-        // quieta: los 6 cuadros dibujados (sentada o guiñando cuando se ríe)
-        el.classList.add('quieta'); cuadroQuieta(riendo ? 4 : 0);
-        return;
-      }
-      if (nombre === 'rig') {
-        el.classList.add('rigon');
-        cabeza.src = 'img/ardilla/' + (riendo ? 'carcajada' : 'cabeza') + '.webp';
-        return;
-      }
-      if (nombre === 'colgada' || nombre === 'asoma') el.classList.add(nombre);
-      pose.src = NUEVAS[nombre] ? 'img/ardilla/' + nombre + '.webp' : 'img/ardilla-' + nombre + '.webp';
+      riendo = nombre === 'rie' || nombre === 'festeja';
+      cabeza.src = 'img/ardilla/' + (riendo ? 'carcajada' : 'cabeza') + '.webp';
     }
     // parpadea cada tanto
     (function parpadeo() {
