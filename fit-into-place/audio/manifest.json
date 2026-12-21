@@ -1,0 +1,126 @@
+{
+ "sampleRate": 48000,
+ "snaps": [
+  {
+   "id": "01",
+   "slug": "precision-ratchet",
+   "name": "Precision Ratchet",
+   "file": "snap/01-precision-ratchet.wav",
+   "duration": 0.2569,
+   "clackAt": 0.181
+  },
+  {
+   "id": "02",
+   "slug": "heavy-ratchet",
+   "name": "Heavy Ratchet",
+   "file": "snap/02-heavy-ratchet.wav",
+   "duration": 0.3713,
+   "clackAt": 0.292
+  },
+  {
+   "id": "03",
+   "slug": "premium-plastic",
+   "name": "Premium Plastic",
+   "file": "snap/03-premium-plastic.wav",
+   "duration": 0.2462,
+   "clackAt": 0.1755
+  },
+  {
+   "id": "04",
+   "slug": "mechanical-lock",
+   "name": "Mechanical Lock",
+   "file": "snap/04-mechanical-lock.wav",
+   "duration": 0.2972,
+   "clackAt": 0.222
+  },
+  {
+   "id": "05",
+   "slug": "gear-snap",
+   "name": "Gear Snap",
+   "file": "snap/05-gear-snap.wav",
+   "duration": 0.3484,
+   "clackAt": 0.277
+  },
+  {
+   "id": "06",
+   "slug": "magnetic-click",
+   "name": "Magnetic Click",
+   "file": "snap/06-magnetic-click.wav",
+   "duration": 0.316,
+   "clackAt": 0.24
+  },
+  {
+   "id": "07",
+   "slug": "double-lock",
+   "name": "Double Lock",
+   "file": "snap/07-double-lock.wav",
+   "duration": 0.1775,
+   "clackAt": 0.095
+  },
+  {
+   "id": "08",
+   "slug": "micro-ratchet",
+   "name": "Micro Ratchet",
+   "file": "snap/08-micro-ratchet.wav",
+   "duration": 0.2138,
+   "clackAt": 0.14
+  },
+  {
+   "id": "09",
+   "slug": "industrial-snap",
+   "name": "Industrial Snap",
+   "file": "snap/09-industrial-snap.wav",
+   "duration": 0.3404,
+   "clackAt": 0.255
+  },
+  {
+   "id": "10",
+   "slug": "ultimate-perfect-snap",
+   "name": "Ultimate Perfect Snap",
+   "file": "snap/10-ultimate-perfect-snap.wav",
+   "duration": 0.2921,
+   "clackAt": 0.2207
+  }
+ ],
+ "rotation": [
+  {
+   "name": "fino",
+   "ticks": [
+    "rotation/fino-tick1.wav",
+    "rotation/fino-tick2.wav",
+    "rotation/fino-tick3.wav",
+    "rotation/fino-tick4.wav",
+    "rotation/fino-tick5.wav",
+    "rotation/fino-tick6.wav"
+   ],
+   "rub": "rotation/fino-roce.wav",
+   "toothDeg": 11
+  },
+  {
+   "name": "carraca",
+   "ticks": [
+    "rotation/carraca-tick1.wav",
+    "rotation/carraca-tick2.wav",
+    "rotation/carraca-tick3.wav",
+    "rotation/carraca-tick4.wav",
+    "rotation/carraca-tick5.wav",
+    "rotation/carraca-tick6.wav"
+   ],
+   "rub": "rotation/carraca-roce.wav",
+   "toothDeg": 11
+  },
+  {
+   "name": "suave",
+   "ticks": [
+    "rotation/suave-tick1.wav",
+    "rotation/suave-tick2.wav",
+    "rotation/suave-tick3.wav",
+    "rotation/suave-tick4.wav",
+    "rotation/suave-tick5.wav",
+    "rotation/suave-tick6.wav"
+   ],
+   "rub": "rotation/suave-roce.wav",
+   "toothDeg": 11
+  }
+ ]
+}

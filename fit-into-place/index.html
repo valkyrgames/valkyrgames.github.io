@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#8250FF">
+<title>Fit Into Place</title>
+<meta name="application-name" content="Fit Into Place">
+<meta name="apple-mobile-web-app-title" content="Fit Into Place">
+<meta name="description" content="Fit Into Place — arcade de encastres mecánicos. Valkyr Games.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preload" as="image" href="img/logo.webp">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 4.5-9 4.5-9-4.5zM4.6 11.2L12 15l7.4-3.8L21 12l-9 4.5L3 12zm0 4.5L12 19.5l7.4-3.8L21 16.5 12 21l-9-4.5z"/></symbol>
+  <symbol id="i-inf" viewBox="0 0 30 24"><path fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" d="M15 12c-2.6-3.6-4.6-5.5-7.4-5.5a5.5 5.5 0 0 0 0 11c2.8 0 4.8-1.9 7.4-5.5s4.6-5.5 7.4-5.5a5.5 5.5 0 0 1 0 11c-2.8 0-4.8-1.9-7.4-5.5z"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4.2"/><path d="M3.8 20.5c.9-4.4 4.2-6.8 8.2-6.8s7.3 2.4 8.2 6.8z"/></symbol>
+  <symbol id="i-cart" viewBox="0 0 24 24"><path d="M2.5 3h3.2l.7 3H22l-2.7 9H8.3L5.6 4.8H2.5z"/><circle cx="9.5" cy="19.2" r="1.9"/><circle cx="17.2" cy="19.2" r="1.9"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="M12 2.5l8.5 4.3v10.4L12 21.5l-8.5-4.3V6.8zM12 11.3L5.6 8.1V16l6.4 3.2zm0-2.2l6.3-3.1L12 2.9 5.7 6z"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 0 0-1.7-1L14.9 3h-4l-.4 2.9a7.6 7.6 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1c.5.4 1.1.7 1.7 1l.4 2.9h4l.4-2.9c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.5zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9z"/></symbol>
+  <symbol id="i-cup" viewBox="0 0 24 24"><path d="M7 3h10v1.5h3.5V7a4 4 0 0 1-3.7 4A5 5 0 0 1 13 13.9V16h3v3H8v-3h3v-2.1A5 5 0 0 1 7.2 11 4 4 0 0 1 3.5 7V4.5H7zm0 3H5.4V7c0 1 .7 1.8 1.6 2zm10 0v3c.9-.2 1.6-1 1.6-2V6zM6 20.5h12V22H6z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4.5" width="4.2" height="15" rx="1.6"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1.6"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M14.8 4.6l2.1 2.1L11.6 12l5.3 5.3-2.1 2.1L7.4 12z"/></symbol>
+  <symbol id="i-redo" viewBox="0 0 24 24"><path d="M12 4.5a7.5 7.5 0 0 1 7 4.8l1.8-.9.4 5.6-5-2.6 1.4-.8A5 5 0 1 0 17 14.3l2.4.8A7.5 7.5 0 1 1 12 4.5z"/></symbol>
+  <symbol id="i-exit" viewBox="0 0 24 24"><path d="M4 4h9v3h-2V6H6v12h5v-1h2v3H4zm11.5 3.5L20 12l-4.5 4.5-1.4-1.4 2.1-2.1H9v-2h7.2l-2.1-2.1z"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6.3 4.2L12 9.9l5.7-5.7 2.1 2.1-5.7 5.7 5.7 5.7-2.1 2.1-5.7-5.7-5.7 5.7-2.1-2.1 5.7-5.7-5.7-5.7z"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M3.5 9h4L13 4.5v15L7.5 15h-4z"/><path d="M15.6 8.3a5 5 0 0 1 0 7.4l-1.4-1.4a3 3 0 0 0 0-4.6zm2.8-2.8a9 9 0 0 1 0 13l-1.4-1.4a7 7 0 0 0 0-10.2z"/></symbol>
+  <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 4.5l11-2.5v13.2a3 3 0 1 1-2-2.83V6.1l-7 1.6v9.5a3 3 0 1 1-2-2.83z"/></symbol>
+  <symbol id="i-music-off" viewBox="0 0 24 24"><path d="M9 4.5l11-2.5v13.2a3 3 0 1 1-2-2.83V6.1l-7 1.6v9.5a3 3 0 1 1-2-2.83z" opacity=".45"/><path d="M3.3 4.7l1.4-1.4 16 16-1.4 1.4z"/></symbol>
+  <symbol id="i-vib" viewBox="0 0 24 24"><rect x="7.5" y="3" width="9" height="18" rx="2.2"/><path d="M3 8h2v8H3zm16 0h2v8h-2z"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M11 2.5l2 5.6 5.6 2-5.6 2-2 5.6-2-5.6-5.6-2 5.6-2zM18.5 14.5l1 2.8 2.8 1-2.8 1-1 2.8-1-2.8-2.8-1 2.8-1z"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v16H6.5a.5.5 0 0 0 0 1H20v3H6.5A2.5 2.5 0 0 1 4 19.5zm5 2v2h7v-2z"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><path d="M7 10V8a5 5 0 0 1 10 0v2h1.5v11h-13V10zm2.5 0h5V8a2.5 2.5 0 0 0-5 0z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M9.5 16.2L5 11.7l-2 2 6.5 6.5L21 8.7l-2-2z"/></symbol>
+  <symbol id="i-film" viewBox="0 0 24 24"><path d="M3 5h18v14H3zm2 2v2h2V7zm0 4v2h2v-2zm0 4v2h2v-2zM17 7v2h2V7zm0 4v2h2v-2zm0 4v2h2v-2zM10 9v6l5-3z"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><path d="M12 2.5a9.5 9.5 0 1 1 0 19 9.5 9.5 0 0 1 0-19zm-1.4 8v7h2.8v-7zM12 6a1.7 1.7 0 1 0 0 3.4A1.7 1.7 0 0 0 12 6z"/></symbol>
+  <symbol id="i-hand" viewBox="0 0 24 24"><path d="M9 3.5a1.5 1.5 0 0 1 3 0V10l5.2 1.1c1.2.3 2 1.4 1.8 2.6l-.9 5.1A2.6 2.6 0 0 1 15.5 21h-4.3c-.8 0-1.6-.4-2.1-1l-4.4-5.6a1.6 1.6 0 0 1 2.4-2.1L9 14.1z"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><path d="M12 2.5a9.5 9.5 0 1 1 0 19 9.5 9.5 0 0 1 0-19zm-2.3 2.6a7.5 7.5 0 0 0-5 5.9h3.4c.2-2.2.7-4.3 1.6-5.9zm4.6 0c.9 1.6 1.4 3.7 1.6 5.9h3.4a7.5 7.5 0 0 0-5-5.9zM12 4.7c-1 1.3-1.7 3.6-1.9 6.3h3.8c-.2-2.7-.9-5-1.9-6.3zM4.7 13a7.5 7.5 0 0 0 5 5.9c-.9-1.6-1.4-3.7-1.6-5.9zm5.4 0c.2 2.7.9 5 1.9 6.3 1-1.3 1.7-3.6 1.9-6.3zm5.8 0c-.2 2.2-.7 4.3-1.6 5.9a7.5 7.5 0 0 0 5-5.9z"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M9.2 4.6L7.1 6.7 12.4 12l-5.3 5.3 2.1 2.1L16.6 12z"/></symbol>
+</svg>
+<div id="bg"></div>
+<div id="ms-studio" aria-hidden="true"><i></i><i></i></div>
+<div id="ms-shadow" aria-hidden="true"></div>
+<canvas id="c"></canvas>
+<div id="flash"></div>
+
+<div id="hud">
+  <div id="score">0</div>
+  <div id="hud-info"><div id="lives"></div><i class="sep"></i><div id="pieces-row"><span class="nut"></span><span id="pieces">0</span></div></div>
+  <div id="combo"><span id="combo-n">×2</span><small>COMBO</small></div>
+  <div id="chase" aria-hidden="true"><div class="track"><i></i></div><span></span></div>
+  <div id="gain" aria-hidden="true"></div>
+  <div id="od" aria-hidden="true"><i></i></div>
+  <div id="racha-name" aria-hidden="true"></div>
+</div>
+<div id="pop"></div>
+<div id="hint"><div class="finger"><i></i></div><span id="hint-text"></span></div>
+
+<section id="start" class="screen show">
+  <div class="m-top">
+    <span class="chip" title="Máquinas armadas"><svg class="ic"><use href="#i-box"/></svg><span id="m-stars">0 / 0</span></span>
+    <div class="right">
+      <span class="chip" title="Récord del modo infinito"><svg class="ic cup"><use href="#i-cup"/></svg><b id="best">—</b></span>
+      <button id="howto" class="iconbtn" aria-label="Cómo jugar" title="Cómo jugar"><svg class="ic"><use href="#i-info"/></svg></button>
+    </div>
+  </div>
+  <button id="music-toggle" class="iconbtn" role="switch" aria-checked="true" aria-label="Música" title="Música"><svg class="ic"><use href="#i-music"/></svg></button>
+  <img class="m-logo" id="ms-top-guard" src="img/logo.webp" alt="Fit Into Place" width="560" height="444" draggable="false">
+  <div class="m-dock" id="ms-bottom-guard">
+    <button id="continue" class="btn m-hero" hidden>
+      <span class="go"><svg class="ic"><use href="#i-play"/></svg></span>
+      <span class="txt"><span class="bt">CONTINUAR</span><span class="bs" id="continue-sub"></span><span class="bar"><i id="continue-bar"></i></span></span>
+    </button>
+    <button id="levels-hero" class="btn m-hero">
+      <span class="go"><svg class="ic"><use href="#i-play"/></svg></span>
+      <span class="txt"><span class="bt">NIVELES</span><span class="bs">Armá máquinas paso a paso</span></span>
+    </button>
+    <div class="m-duo" id="m-duo">
+      <button id="levels-open" class="btn violet"><svg class="ic"><use href="#i-layers"/></svg><span><span class="bt">NIVELES</span><span class="bs" id="levels-sub">Máquinas</span></span></button>
+      <button id="play" class="btn blue"><svg class="ic" viewBox="0 0 30 24"><use href="#i-inf"/></svg><span><span class="bt">INFINITO</span><span class="bs" id="play-sub">Construí sin límites</span></span></button>
+    </div>
+    <div class="m-tiles">
+      <button class="tile soon" aria-disabled="true" tabindex="-1" data-future="profile"><svg class="ic"><use href="#i-user"/></svg>Perfil</button>
+      <button id="challenges-open" class="tile hot ch"><svg class="ic"><use href="#i-star"/></svg>Desafíos<span class="tl-pill" id="ch-pill" hidden></span></button>
+      <button id="ranking-open" class="tile hot lb"><svg class="ic"><use href="#i-cup"/></svg>Ranking<span class="tl-pill" id="lb-pill" hidden></span></button>
+      <button id="settings-open" class="tile"><svg class="ic"><use href="#i-gear"/></svg>Ajustes</button>
+    </div>
+    <div class="dev-links"><button id="audiolab-open" class="link">Audio Lab</button><button id="lab-open" class="link">Taller de encastre</button></div>
+  </div>
+</section>
+
+<div id="lvhud">
+  <button id="lv-pause" class="iconbtn" aria-label="Pausa"><svg class="ic"><use href="#i-pause"/></svg></button>
+  <div class="lv-mid"><div class="lv-pill"><div id="lv-tag">A · BASE</div><div class="lv-barrow"><div class="lv-bar"><i id="lv-fill"></i></div><span id="lv-count">0/43</span></div></div></div>
+  <span class="lv-side"></span>
+</div>
+<div id="banner"><b id="banner-t"></b><span id="banner-s"></span></div>
+
+<section id="welcome" class="screen dim">
+  <div class="panel">
+    <div class="panel-t">¡Bienvenido!</div>
+    <p class="c-text">Armá máquinas encastrando piezas. Te muestro cómo se juega en menos de un minuto.</p>
+    <div class="w-steps">
+      <div><svg class="ic"><use href="#i-hand"/></svg>Deslizá para girar</div>
+      <div><svg class="ic"><use href="#i-check"/></svg>Alineá los dientes</div>
+      <div><svg class="ic"><use href="#i-play"/></svg>Tocá para clavar</div>
+    </div>
+    <button id="w-start" class="btn"><svg class="ic"><use href="#i-play"/></svg>EMPEZAR</button>
+    <button id="w-skip" class="link">Ya sé jugar</button>
+  </div>
+</section>
+
+<section id="levels" class="screen">
+  <div class="l-head">
+    <button id="levels-back" class="iconbtn" aria-label="Volver"><svg class="ic"><use href="#i-back"/></svg></button>
+    <div class="panel-t">NIVELES</div>
+    <span class="chip" title="Máquinas armadas"><svg class="ic"><use href="#i-box"/></svg><span id="l-stars">0 / 0</span></span>
+  </div>
+  <div id="lv-list"></div>
+</section>
+
+<section id="plan" class="screen">
+  <div class="panel plan-card">
+    <div class="plan-top"><button id="plan-back" class="iconbtn" aria-label="Volver"><svg class="ic"><use href="#i-back"/></svg></button><div class="plan-name" id="plan-name"></div><span class="plan-sp"></span></div>
+    <div class="plan-view"><div class="plan-track" id="plan-track"></div><button id="plan-prev" class="plan-nav prev" aria-label="Anterior"><svg class="ic"><use href="#i-back"/></svg></button><button id="plan-nextp" class="plan-nav next" aria-label="Siguiente"><svg class="ic"><use href="#i-next"/></svg></button></div>
+    <div class="plan-dots" id="plan-dots"></div>
+    <div class="plan-row"><button id="plan-info" class="plan-info">Piezas</button><button id="plan-go" class="btn green small">Empezar</button></div>
+  </div>
+</section>
+
+<section id="plan-pieces" class="screen">
+  <div class="panel pieces-card">
+    <div class="plan-top"><button id="pieces-back" class="iconbtn" aria-label="Volver"><svg class="ic"><use href="#i-back"/></svg></button><div class="plan-name" id="pieces-title">Piezas</div><span class="plan-sp"></span></div>
+    <div class="pieces-list" id="pieces-list"></div>
+  </div>
+</section>
+
+<section id="stagedone" class="screen">
+  <div class="panel sd-card">
+    <div class="sd-name"><svg class="ic"><use href="#i-check"/></svg><span id="sd-name"></span></div>
+    <button id="sd-go" class="btn small"><span id="sd-next">SIGUIENTE</span> ▸</button>
+  </div>
+</section>
+
+<section id="settings" class="screen dim">
+  <div class="panel set-panel">
+    <div class="set-head"><div class="panel-t">AJUSTES</div><button id="settings-x" class="iconbtn" aria-label="Cerrar"><svg class="ic"><use href="#i-x"/></svg></button></div>
+    <button class="set-row" id="set-sound" role="switch" aria-checked="true"><span class="si"><svg class="ic"><use href="#i-sound"/></svg></span><span class="sl">Sonido</span><span class="tog"></span></button>
+    <button class="set-row" id="set-music" role="switch" aria-checked="true"><span class="si"><svg class="ic"><use href="#i-music"/></svg></span><span class="sl">Música</span><span class="tog"></span></button>
+    <button class="set-row" id="set-vibrate" role="switch" aria-checked="true"><span class="si"><svg class="ic"><use href="#i-vib"/></svg></span><span class="sl">Vibración</span><span class="tog"></span></button>
+    <button class="set-row" id="set-motion" role="switch" aria-checked="true"><span class="si"><svg class="ic"><use href="#i-spark"/></svg></span><span class="sl">Fondo animado</span><span class="tog"></span></button>
+    <div class="set-row set-lang" id="set-lang"><span class="si"><svg class="ic"><use href="#i-globe"/></svg></span><span class="sl">Idioma</span><span class="seg" role="radiogroup" translate="no"><button data-lang="en" role="radio">English</button><button data-lang="es" role="radio">Español</button></span></div>
+    <div class="row2"><button id="tut-replay" class="btn small violet"><svg class="ic"><use href="#i-info"/></svg>CÓMO JUGAR</button><button id="settings-close" class="btn small">LISTO</button></div>
+  </div>
+</section>
+
+<div id="countdown" aria-live="assertive"><b>3</b></div>
+<section id="pause" class="screen dim">
+  <div class="panel">
+    <div class="p-head"><svg class="ic"><use href="#i-pause"/></svg>PAUSA</div>
+    <div class="lv-done-n" id="p-name"></div>
+    <div class="stack">
+      <button id="p-resume" class="btn small"><svg class="ic"><use href="#i-play"/></svg>Continuar</button>
+      <button id="p-restart" class="btn small violet"><svg class="ic"><use href="#i-redo"/></svg>Reiniciar</button>
+      <button id="p-music" class="btn small violet" role="switch" aria-checked="true"><svg class="ic"><use href="#i-music"/></svg><span id="p-music-t">Música: sí</span></button>
+      <button id="p-settings" class="btn small violet"><svg class="ic"><use href="#i-gear"/></svg>Ajustes</button>
+      <button id="p-exit" class="btn small red"><svg class="ic"><use href="#i-exit"/></svg><span id="p-exit-t">Guardar y salir</span></button>
+    </div>
+  </div>
+</section>
+
+<section id="confirm" class="screen dim">
+  <div class="panel">
+    <div class="panel-t" id="c-title"></div>
+    <p class="c-text" id="c-text"></p>
+    <div class="row2"><button id="c-no" class="btn small ghost">Cancelar</button><button id="c-yes" class="btn small red"></button></div>
+  </div>
+</section>
+
+<section id="lvdone" class="screen">
+  <div class="panel">
+    <button id="d-min" class="d-min" aria-label="Achicar el panel para ver la máquina"><svg class="ic"><use href="#i-next"/></svg></button>
+    <div class="res-badge" id="d-title">¡NIVEL COMPLETADO!</div>
+    <div class="lv-done-t" id="d-name">Turbina de Aire</div>
+    <div class="stats">
+      <div><b id="d-acc">0%</b><span>precisión</span></div>
+      <div><b id="d-parts">0</b><span>piezas</span></div>
+    </div>
+    <div class="lv-best" id="d-best"></div>
+    <button id="d-next" class="btn green d-next">Siguiente nivel<svg class="ic"><use href="#i-next"/></svg></button>
+    <div class="row2"><button id="ld-explore" class="btn small blue"><svg class="ic"><use href="#i-box"/></svg>Explorar</button><button id="d-replay" class="btn small ghost"><svg class="ic"><use href="#i-film"/></svg>Cinemática</button></div>
+    <div class="row2"><button id="d-again" class="btn small violet"><svg class="ic"><use href="#i-redo"/></svg>Repetir</button><button id="d-menu" class="btn small">Menú</button></div>
+  </div>
+</section>
+
+<section id="explore" class="screen">
+  <div class="ex-top">
+    <button id="ex-exit" class="iconbtn" aria-label="Volver al menú"><svg class="ic"><use href="#i-back"/></svg></button>
+    <div class="ex-title"><b id="ex-name">Máquina</b><span class="ex-hint">Arrastrá para girar · pellizcá para zoom · dos dedos para mover</span></div>
+    <span class="lv-side"></span>
+  </div>
+  <div class="ex-bar">
+    <button id="ex-xray" class="ex-btn"><svg class="ic"><use href="#i-layers"/></svg><span id="ex-xray-t">Ver interior</span></button>
+    <i class="ex-sep"></i>
+    <button id="ex-replay" class="ex-btn"><svg class="ic"><use href="#i-film"/></svg>Cinemática</button>
+  </div>
+</section>
+
+<section id="over" class="screen">
+  <div class="panel">
+    <div id="o-record" class="record">¡NUEVO RÉCORD!</div>
+    <div class="big" id="o-score">0</div>
+    <div class="label">puntos</div>
+    <div id="o-note" class="o-note"></div>
+    <div class="stats">
+      <div><b id="o-pieces">0</b><span>piezas</span></div>
+      <div><b id="o-combo">0</b><span>mejor combo</span></div>
+      <div><b id="o-best">0</b><span>récord</span></div>
+    </div>
+    <button id="o-revive" class="btn green o-revive" hidden><svg class="ic"><use href="#i-play"/></svg><span><span class="bt">REVIVIR</span><span class="bs" id="o-revive-s">+1 vida · mirando un anuncio</span></span></button>
+    <div class="row2"><button id="o-menu" class="btn small violet">Menú</button><button id="retry" class="btn small"><svg class="ic"><use href="#i-redo"/></svg>Otra vez</button></div>
+  </div>
+</section>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
