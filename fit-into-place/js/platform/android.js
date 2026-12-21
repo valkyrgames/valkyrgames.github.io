@@ -3,7 +3,6 @@
 //   - Botón Atrás: cierra el panel que esté arriba, pausa la partida o, en el menú, pregunta si salir.
 //   - Segundo plano: pausa la partida (menú de pausa al volver), guarda la copia de seguridad y
 //     reanuda el audio al volver.
-//   - Ajustes: interruptor para elegir el Infinito clásico o el V2 (sin barra de direcciones).
 //   - Anuncios (AdMob): consentimiento UMP al arrancar, intersticial cada 3 niveles, REVIVIR del
 //     Infinito con video recompensado y "Opciones de privacidad" en Ajustes cuando Google lo exige.
 //
@@ -11,7 +10,6 @@
 // dificultad ni mecánicas.
 
 import { plugin } from './native.js';
-import { FLAGS, INF2_PREF_KEY } from '../flags.js';
 import { backAction, shown } from '../back.js';
 import { createAdMob } from './admob.js';
 import { setMonetization } from './monetization.js';
@@ -19,42 +17,6 @@ import { setMonetization } from './monetization.js';
 export { backAction }; // vive en js/back.js: el Esc de la PC usa la misma lógica
 
 const $ = (id) => document.getElementById(id);
-
-/** Fila de Ajustes para elegir el Infinito (V2 en beta). Cambia la elección y recarga el juego. */
-function addInf2Setting(game) {
-  const panel = document.querySelector('#settings .set-panel');
-  const motion = $('set-motion');
-  if (!panel || !motion || $('set-inf2')) return;
-  const row = document.createElement('button');
-  row.className = 'set-row';
-  row.id = 'set-inf2';
-  row.setAttribute('role', 'switch');
-  row.innerHTML = '<span class="si"><svg class="ic" viewBox="0 0 30 24"><use href="#i-inf"/></svg></span><span class="sl">Infinito V2 (beta)</span><span class="tog"></span>';
-  motion.insertAdjacentElement('afterend', row);
-  const sync = () => {
-    row.setAttribute('aria-checked', FLAGS.inf2 ? 'true' : 'false');
-    // en medio de una partida no se cambia (la recarga la perdería)
-    row.disabled = !!game.paused;
-    row.style.opacity = game.paused ? '0.5' : '';
-  };
-  new MutationObserver(() => { if (shown($('settings'))) sync(); }).observe($('settings'), { attributes: true, attributeFilter: ['class'] });
-  sync();
-  row.addEventListener('click', (e) => {
-    e.stopPropagation();
-    if (game.paused) return;
-    const next = !FLAGS.inf2;
-    game.ui.confirm({
-      title: next ? '¿Usar Infinito V2?' : '¿Volver al Infinito clásico?',
-      text: 'El juego se vuelve a abrir. Cada Infinito guarda su propio récord; no se pierde nada.',
-      yes: 'Cambiar',
-      onYes: async () => {
-        try { localStorage.setItem(INF2_PREF_KEY, next ? '1' : '0'); } catch (_) { /* sin storage */ }
-        await window.__fipBackup?.flush().catch(() => {});
-        location.reload();
-      },
-    });
-  });
-}
 
 /** AdMob: enchufa intersticiales y el REVIVIR recompensado. Sin el plugin, el juego queda sin anuncios. */
 function initAds(game) {
@@ -126,7 +88,6 @@ export function initAndroid({ game, backup }) {
   document.addEventListener('visibilitychange', () => { if (document.hidden) toBackground(); });
   addEventListener('pagehide', flush);
 
-  addInf2Setting(game);
   initAds(game);
   document.documentElement.classList.add('native-android');
 }
