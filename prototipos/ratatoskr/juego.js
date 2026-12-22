@@ -70,14 +70,18 @@
   }
 
   function ponerCols(n) {
+    var cambia = cols !== n;
     cols = n;
     document.documentElement.style.setProperty('--cols', n);
     ponerFilas(filas);
+    if (cambia) medir();
   }
 
   function ponerFilas(n) {
+    var cambia = filas !== n;
     filas = n;
     document.documentElement.style.setProperty('--filas', n);
+    if (cambia || !ponerFilas.ya) { ponerFilas.ya = true; medir(); }
     var min = M.minimoPara(n, cols);
     var regla = $('regla');
     var texto = min + ' iguales en cualquier lugar';
@@ -101,17 +105,17 @@
     gap = window.innerWidth <= 560 ? 3 : 4;
     var ancho = window.innerWidth * (angosta ? 1.0 : 0.96);
     // en compu el juego entra en el hueco del medio del árbol, entre los dos troncos
-    var sArbol = Math.max(window.innerWidth / 1536, window.innerHeight / 1024);
-    if (!angosta) ancho = Math.min(ancho, 880 * sArbol);
+
     var alto = escena.height - 34 - (angosta ? 34 : 0); // en celu deja lugar arriba para la ardilla
     var KB = angosta ? 0.5 : 1.0;                       // grosor de la corteza en celdas
     var kc = KB / MARCO.banda;                          // px de pantalla por px de la imagen, por celda
     // en compu la grilla se separa de los costados para no quedar debajo de los huecos; en celu, de arriba
     var lados = (MARCO.L + MARCO.R + (angosta ? 0 : 2 * MARCO.ladoHueco)) * kc;
     var arribaAbajo = (MARCO.T + MARCO.B + (angosta ? 1.3 * MARCO.ladoHueco : 0)) * kc;
-    var porAncho = ancho / (M.COLS_MAX + lados) - gap;
-    var porAlto = alto / (M.FILAS_MAX + arribaAbajo) - gap;
-    celda = Math.max(30, Math.min(92, Math.floor(Math.min(porAncho, porAlto))));
+    // la grilla usa todo el lugar con las filas y columnas que tiene ahora; cuando el árbol crece, se achica con animación
+    var porAncho = ancho / (Math.max(cols, M.COLS) + lados) - gap;
+    var porAlto = alto / (Math.max(filas, M.FILAS_MIN) + arribaAbajo) - gap;
+    celda = Math.max(30, Math.min(118, Math.floor(Math.min(porAncho, porAlto))));
     var k = celda * kc;
     var raiz = document.documentElement.style;
     raiz.setProperty('--cell', celda + 'px');

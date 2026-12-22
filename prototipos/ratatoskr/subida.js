@@ -81,17 +81,19 @@
   });
   var ard = document.createElement('div');
   ard.className = 'trepadora sentada';
-  ard.innerHTML = '<div class="tr-cuerpo"><div class="tr-corre"><img src="img/ardilla/corre8.webp" alt=""></div><div class="tr-quieta"><img src="img/ardilla/frena4.webp" alt=""></div><div class="tr-trepa"><img src="img/ardilla/trepa12.webp" alt=""></div></div>';
+  ard.innerHTML = '<div class="tr-cuerpo"><div class="tr-corre"><img src="img/ardilla/corre16.webp" alt=""></div><div class="tr-quieta"><img src="img/ardilla/frena4.webp" alt=""></div><div class="tr-trepa"><img src="img/ardilla/trepa16.webp" alt=""></div></div>';
   capa.appendChild(ard);
   var imgCorre = ard.querySelector('.tr-corre img'), imgQuieta = ard.querySelector('.tr-quieta img'), cuerpo = ard.querySelector('.tr-cuerpo'), imgTrepa = ard.querySelector('.tr-trepa img');
-  // trepa12: 0-3 trepar (de espaldas), 4-7 salto (agacha, impulso, estirada, cae), 8 llega, 9 festeja, 10 chisme, 11 susto
-  function cuadroTrepa(n) { imgTrepa.style.transform = 'translateX(' + (-n * 100 / 12).toFixed(3) + '%)'; }
+  // trepa16: 0-3 trepar (de espaldas), 4-7 salto (agacha, impulso, estirada, cae), 8 llega, 9 festeja, 10 chisme, 11 susto, 12-15 intermedios de trepar
+  function cuadroTrepa(n) { imgTrepa.style.transform = 'translateX(' + (-n * 100 / 16).toFixed(3) + '%)'; }
+  var CICLO_TREPA = [0, 12, 1, 13, 2, 14, 3, 15];
 
   var caja = { x: 0, y: 0, s: 1 }, estado = { mundo: 0, savia: 0 }, pos = { x: INICIO.x, y: INICIO.y, a: 0, espejo: false }, largo = 1, saviaVista = 0;
   function aPantalla(x, y) { return [caja.x + x * caja.s, caja.y + y * caja.s]; }
   api.medir = function () {
-    var W = innerWidth, H = innerHeight, s = Math.max(W / IW, H / IH);
-    caja = { s: s, x: (W - IW * s) / 2, y: (H - IH * s) / 2 };
+    // en compu el árbol se ve de cerca: el slot ocupa el centro y del árbol quedan los troncos y los bordes
+    var W = innerWidth, H = innerHeight, Z = W > H && W > 700 ? 1.28 : 1, s = Math.max(W / IW, H / IH) * Z;
+    caja = { s: s, x: (W - IW * s) / 2, y: (H - IH * s) * 0.42 };
     [fondo, capa].forEach(function (el) {
       el.style.width = IW * s + 'px'; el.style.height = IH * s + 'px';
       el.style.left = caja.x + 'px'; el.style.top = caja.y + 'px';
@@ -103,7 +105,16 @@
 
   function cuadroQuieta(n) { imgQuieta.style.transform = 'translateX(' + (-n * 25) + '%)'; }
   var cuadroCorre = 0;
-  function cuadroSig() { cuadroCorre = (cuadroCorre + 1) % 8; imgCorre.style.transform = 'translateX(' + (-cuadroCorre * 12.5) + '%)'; }
+  // corre16: los 8 cuadros dibujados con un intermedio cada uno, hecho por flujo óptico (sin mezcla, no deja imagen doble)
+  function cuadroSig() { cuadroCorre = (cuadroCorre + 1) % 16; imgCorre.style.transform = 'translateX(' + (-cuadroCorre * 6.25) + '%)'; }
+  // movimiento del cuerpo atado a la fase de la zancada: sube en la estirada y baja al apoyar, se inclina un poco.
+  // Va continuo entre cuadro y cuadro, así el ojo no ve el salto de imagen.
+  function cuerpoFase(f, trepa) {
+    var ph = f * Math.PI * 2;
+    cuerpo.style.transform = trepa
+      ? 'translateX(' + (Math.sin(ph) * 2.5).toFixed(2) + '%) rotate(' + (Math.sin(ph) * 2.2).toFixed(2) + 'deg)'
+      : 'translateY(' + (-Math.cos(ph) * 4 - 1).toFixed(2) + '%) rotate(' + (Math.sin(ph) * 2.5).toFixed(2) + 'deg) scale(' + (1 + Math.cos(ph) * 0.025).toFixed(3) + ',' + (1 - Math.cos(ph) * 0.025).toFixed(3) + ')';
+  }
   // lo que se ve se acerca suave a lo que pide el recorrido: el giro del cuerpo se amortigua y al cambiar
   // de dirección se da vuelta en 140 ms (se achica de costado y se abre para el otro lado), sin saltos
   var vis = { a: 0, sx: 1, sqx: 1, sqy: 1, t: 0 };
@@ -200,7 +211,7 @@
       ard.className = 'trepadora ' + (salta ? 'aire' : trepa ? 'trepando' : 'corriendo') + (vieneDeSalto && !salta ? ' aterriza' : '');
       vieneDeSalto = salta;
       var nTrepa = 0;
-      if (salta) polvo(q);
+      if (salta) { polvo(q); cuerpo.style.transform = ''; }
       // velocidad pareja con rampa de arranque y de frenada (30% del tramo); se integra la velocidad
       var A = 0.3, tabla = [0];
       for (var k = 1; k <= 64; k++) {
@@ -229,11 +240,12 @@
         } else {
           var e = avance(u); x = q.x + dx * e; y = q.y + dy * e;
           recorrido += Math.hypot(x - prev.x, y - prev.y);
-          var zanc = trepa ? 24 : 21;
+          var zanc = trepa ? 12 : 10.5;
           while (recorrido > zanc) {
             recorrido -= zanc;
-            if (trepa) { nTrepa = (nTrepa + 1) % 4; cuadroTrepa(nTrepa); } else cuadroSig();
+            if (trepa) { nTrepa = (nTrepa + 1) % 8; cuadroTrepa(CICLO_TREPA[nTrepa]); } else cuadroSig();
           }
+          cuerpoFase(trepa ? (nTrepa + recorrido / zanc) / 8 : (cuadroCorre + recorrido / zanc) / 16, trepa);
           vis.sqx = vis.sqy = 1;
           // los cuadros de trepar ya están dibujados de espaldas, mirando para arriba
           a = Math.atan2(dy, Math.abs(dx)) * 180 / Math.PI;
@@ -264,11 +276,11 @@
     var i = estado.mundo, pts = camino(i);
     fondo.classList.add('viajando');
     // se agacha para arrancar
-    pos.espejo = (i === 0 ? INICIO : PARADAS[i - 1]).x > camino(i)[1].x; pintar(true);
+    pos.espejo = (i === 0 ? INICIO : PARADAS[i - 1]).x > camino(i)[1].x; await girarSuave();
     cuadroTrepa(4); ard.className = 'trepadora reacciona preparada'; await esperar(260);
     for (var k = 1; k < pts.length; k++) await tramo(pts[k - 1], pts[k], k === 1, k === pts.length - 1);
     // aterriza agachada, frena y queda mirando al mundo
-    vieneDeSalto = false;
+    vieneDeSalto = false; cuerpo.style.transform = '';
     // frena en 4 cuadros (se inclina para atrás, derrapa, se agacha y se sienta) y se da vuelta hacia el mundo
     ard.className = 'trepadora sentada';
     vis.sqx = vis.sqy = 1; pos.a = 0;

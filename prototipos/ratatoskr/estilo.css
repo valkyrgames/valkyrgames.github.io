@@ -809,17 +809,17 @@ body.bono .corredora { opacity: 0; transition: opacity .4s; }
   transition: opacity .5s; filter: drop-shadow(0 6px 6px #000c); }
 .tr-cuerpo { position: absolute; inset: 0; transform-origin: 50% 100%; }
 .tr-corre, .tr-quieta { position: absolute; inset: 0; overflow: hidden; display: none; }
-.tr-corre img { position: absolute; left: 0; top: 0; height: 100%; width: 800%; }
+.tr-corre img { position: absolute; left: 0; top: 0; height: 100%; width: 1600%; }
 .tr-quieta img { position: absolute; left: 0; top: 0; height: 100%; width: 400%; }
 .tr-trepa { position: absolute; inset: 0; overflow: hidden; display: none; }
-.tr-trepa img { position: absolute; left: 0; top: 0; height: 100%; width: 1200%; }
+.tr-trepa img { position: absolute; left: 0; top: 0; height: 100%; width: 1600%; }
 .trepadora.sentada .tr-quieta, .trepadora.corriendo .tr-corre { display: block; }
 .trepadora.trepando .tr-trepa, .trepadora.aire .tr-trepa, .trepadora.reacciona .tr-trepa { display: block; }
 .trepadora.reacciona .tr-quieta { display: none; }
 .trepadora.sentada .tr-cuerpo { animation: respira-tr 1.8s ease-in-out infinite; }
 @keyframes respira-tr { 50% { transform: scale(1.02, .975); } }
-.trepadora.corriendo .tr-cuerpo { animation: galope .24s ease-in-out infinite alternate; }
-.trepadora.trepando .tr-cuerpo { animation: trepa-tr .3s ease-in-out infinite alternate; }
+
+
 @keyframes trepa-tr { to { transform: translateX(3%) rotate(2deg); } }
 .trepadora.festeja .tr-cuerpo { animation: brinca-tr .42s cubic-bezier(.3,1.6,.5,1) 3 alternate; }
 @keyframes brinca-tr { to { transform: translateY(-22%) rotate(-4deg); } }
@@ -904,3 +904,15 @@ body.mundo-muspelheim .marco, body.mundo-svartalfheim .marco { animation: sacude
 @keyframes aterriza-tr { 0% { transform: scale(1.12, .82); } 60% { transform: scale(.97, 1.04); } 100% { transform: none; } }
 .trepadora.reacciona .tr-cuerpo { animation: reacciona-tr .3s cubic-bezier(.3,1.6,.5,1); }
 @keyframes reacciona-tr { from { transform: scale(.94, 1.06); } }
+
+/* compu: slot grande, el árbol de cerca en los bordes */
+@media (min-width: 701px) {
+  .juego { max-width: none; width: 100%; }
+  .cabeza { position: absolute; top: 0; left: 0; right: 0; padding: 10px 18px 0; pointer-events: none; }
+  .cabeza > * { pointer-events: auto; }
+  .cabeza h1 img { height: clamp(56px, 10vh, 104px); }
+  .escena { padding-top: 8px; }
+}
+.mundo::before { content: ''; position: absolute; inset: 0; z-index: 3; pointer-events: none;
+  background: radial-gradient(ellipse 75% 70% at 50% 46%, transparent 55%, #05100fcc 100%); }
+.escena { min-height: 0; }
