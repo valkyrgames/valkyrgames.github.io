@@ -1340,3 +1340,6 @@ body.mundo-muspelheim .marco, body.mundo-svartalfheim .marco { animation: sacude
 @media (min-width: 701px) { .barra-savia { margin-top: -14px; } }
 .barra-savia { flex: none; }
 @media (min-width: 701px) and (max-height: 520px) { .escena { padding-top: 56px; } }
+#menos, #mas { width: 40px; height: 40px; border: 0; border-radius: 50%; font-size: 0; color: transparent; background: center / 100% 100% no-repeat; box-shadow: 0 3px 6px #0009; }
+#menos { background-image: url(img/ui/b-menos.webp); } #mas { background-image: url(img/ui/b-mas.webp); }
+#menos:disabled, #mas:disabled { filter: grayscale(.7) brightness(.7); }
