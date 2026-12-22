@@ -23,7 +23,7 @@
   #escena.juego { background: url(img/fondo-compu.webp) center / cover; }
   .personaje { position: absolute; transform: translate(-50%, -91%); aspect-ratio: 441 / 362; }
   .hoja { position: absolute; inset: 0; overflow: hidden; }
-  .hoja img { position: absolute; left: 0; top: 0; height: 100%; }
+  .hoja img { position: absolute; left: 0; top: 0; height: 100%; max-width: none; }
   .fantasma { opacity: .35; filter: hue-rotate(160deg); }
   #ancla { position: absolute; width: 12px; height: 12px; margin: -6px 0 0 -6px; border: 2px solid #ff3b6b; border-radius: 50%; pointer-events: none; }
   #suelo { position: absolute; left: 0; right: 0; height: 0; border-top: 1px dashed #ffd45c88; pointer-events: none; }
@@ -74,8 +74,11 @@
 <script>
 (function () {
   // hojas de cuadros: todas de 441x362 por cuadro, en fila
-  var HOJAS = { corre16: { src: 'img/ardilla/corre16.webp', n: 16 }, frena4: { src: 'img/ardilla/frena4.webp', n: 4 }, trepa16: { src: 'img/ardilla/trepa16.webp', n: 16 } };
+  var HOJAS = { corre16: { src: 'img/ardilla/corre16.webp', n: 16 }, frena4: { src: 'img/ardilla/frena4.webp', n: 4 }, trepa16: { src: 'img/ardilla/trepa16.webp', n: 16 },
+    reposo40: { src: 'img/ardilla/reposo40.webp', n: 40, cols: 8, filas: 5, aspecto: '498 / 360', pies: 98 } };
+  function ida(n) { var r = []; for (var i = 0; i < n; i++) r.push(i); for (i = n - 2; i > 0; i--) r.push(i); return r; }
   var ANIMS = {
+    'Reposo nuevo (video, 40 cuadros ida y vuelta)': { hoja: 'reposo40', cuadros: ida(40), fps: 24 },
     'Correr (16 cuadros)': { hoja: 'corre16', cuadros: range(0, 16), fps: 18 },
     'Frenar y sentarse': { hoja: 'frena4', cuadros: [0, 1, 2, 3], fps: 10, unaVez: true },
     'Reposo (sentada)': { hoja: 'frena4', cuadros: [3], fps: 1 },
@@ -97,10 +100,13 @@
     st.anim = ANIMS[sel.value]; st.k = 0; st.fps = st.anim.fps; $('vel').value = st.fps; $('velTxt').textContent = st.fps;
     var h = HOJAS[st.anim.hoja];
     $('img').src = h.src; $('imgF').src = h.src;
-    $('img').style.width = $('imgF').style.width = (h.n * 100) + '%';
+    var cols = h.cols || h.n, filas = h.filas || 1;
+    [$('img'), $('imgF')].forEach(function (im) { im.style.width = (cols * 100) + '%'; im.style.height = (filas * 100) + '%'; });
+    $('pj').style.aspectRatio = h.aspecto || '441 / 362';
+    st.ancla = h.pies || 91; $('anclaY').value = st.ancla; $('anclaTxt').textContent = st.ancla;
     pintar();
   }
-  function cuadro(el, n) { var h = HOJAS[st.anim.hoja]; el.style.transform = 'translateX(' + (-n * 100 / h.n) + '%)'; }
+  function cuadro(el, n) { var h = HOJAS[st.anim.hoja], cols = h.cols || h.n, filas = h.filas || 1; el.style.transform = 'translate(' + (-(n % cols) * 100 / cols) + '%,' + (-Math.floor(n / cols) * 100 / filas) + '%)'; }
   function pintar() {
     var c = st.anim.cuadros, n = c[st.k % c.length], pn = c[(st.k - 1 + c.length) % c.length];
     cuadro($('img'), n); cuadro($('imgF'), pn);
