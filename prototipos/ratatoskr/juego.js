@@ -130,6 +130,7 @@
     raiz.setProperty('--bl', Math.round(bordes[3]) + 'px');
     raiz.setProperty('--rs', (celda * 1.4 * 1.5 / 815).toFixed(4));
     fichas.forEach(function (f, r) { f.forEach(function (el, c) { if (el) mover(el, r, c); }); });
+    if (window.Subida) requestAnimationFrame(function () { Subida.medir(); });
   }
   var bordes = [60, 50, 55, 50];
 

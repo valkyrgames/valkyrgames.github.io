@@ -15,42 +15,55 @@
 */
 (function () {
   'use strict';
-  var IW = 1536, IH = 1024;
-  // Centro y tamaño de cada mundo en la imagen (px de la imagen). Orden de la subida: de abajo hacia arriba.
+  // Todo se mide en px de la pantalla. Los 9 mundos son medallones colgados en los troncos:
+  // los pares en el tronco izquierdo, los impares en el derecho, de abajo hacia arriba, y Asgard arriba en el medio.
+  // En el celu van en una tira arriba del slot.
+  var IW = innerWidth, IH = innerHeight, ESC = 1;
   var MUNDOS = [
-    { id: 'helheim', x: 240, y: 800, rx: 190, ry: 100, color: '#b884ff', part: 'pluma' },
-    { id: 'niflheim', x: 1330, y: 795, rx: 215, ry: 106, color: '#bff4ff', part: 'agua' },
-    { id: 'muspelheim', x: 175, y: 580, rx: 175, ry: 95, color: '#ff7a1a', part: 'fuego' },
-    { id: 'svartalfheim', x: 1365, y: 590, rx: 180, ry: 95, color: '#ffb14a', part: 'fuego' },
-    { id: 'jotunheim', x: 190, y: 385, rx: 195, ry: 92, color: '#d8e6ff', part: 'agua' },
-    { id: 'midgard', x: 1340, y: 380, rx: 205, ry: 90, color: '#9be36a', part: 'hojas' },
-    { id: 'vanaheim', x: 195, y: 180, rx: 205, ry: 105, color: '#7dff9a', part: 'hojas' },
-    { id: 'alfheim', x: 1345, y: 180, rx: 200, ry: 100, color: '#c9a8ff', part: 'pluma' },
-    { id: 'asgard', x: 775, y: 90, rx: 240, ry: 95, color: '#ffe27a', part: 'oro' }
+    { id: 'helheim', color: '#b884ff', part: 'pluma' }, { id: 'niflheim', color: '#bff4ff', part: 'agua' },
+    { id: 'muspelheim', color: '#ff7a1a', part: 'fuego' }, { id: 'svartalfheim', color: '#ffb14a', part: 'fuego' },
+    { id: 'jotunheim', color: '#d8e6ff', part: 'agua' }, { id: 'midgard', color: '#9be36a', part: 'hojas' },
+    { id: 'vanaheim', color: '#7dff9a', part: 'hojas' }, { id: 'alfheim', color: '#c9a8ff', part: 'pluma' },
+    { id: 'asgard', color: '#ffe27a', part: 'oro' }
   ];
-  // Dónde se sienta Ratatoskr en cada mundo (sobre la rama de abajo del mundo) y el punto de partida en las raíces
-  var INICIO = { x: 425, y: 905 };
-  var PARADAS = [
-    { x: 300, y: 893, l: 'i' }, { x: 1290, y: 900, l: 'd' }, { x: 200, y: 676, l: 'i' }, { x: 1330, y: 688, l: 'd' },
-    { x: 210, y: 478, l: 'i' }, { x: 1320, y: 470, l: 'd' }, { x: 190, y: 284, l: 'i' }, { x: 1330, y: 280, l: 'd' },
-    { x: 775, y: 186, l: 'c' }
-  ];
-  function tronco(l, y) {
-    if (l === 'i') return y > 780 ? 470 : y > 600 ? 430 : y > 400 ? 390 : 410;
-    return y > 780 ? 1040 : y > 600 ? 1060 : y > 400 ? 1110 : 1070;
+  var INICIO = { x: 0, y: 0 }, PARADAS = [], TAM = 80, TIRA = false, TRONCO = { i: 100, d: 1200 };
+  function geometria() {
+    IW = innerWidth; IH = innerHeight;
+    TIRA = IH > IW || IW <= 700;
+    var tI = document.querySelector('.pz.tronco-i'), tD = document.querySelector('.pz.tronco-d');
+    if (TIRA) {
+      // celu: tira de medallones entre el logo y el slot
+      var marco = document.getElementById('marco'), r = marco ? marco.getBoundingClientRect() : { top: 220 };
+      TAM = Math.min(40, (IW - 24) / 9.6);
+      var y = Math.max(TAM * 0.9, r.top - TAM * 0.85), x0 = (IW - TAM * 9 * 1.06) / 2 + TAM * 0.53;
+      PARADAS = MUNDOS.map(function (m, i) { return { x: x0 + i * TAM * 1.06, y: y, mx: x0 + i * TAM * 1.06, my: y, l: 'c' }; });
+      INICIO = { x: x0 - TAM * 0.9, y: y };
+      ESC = 0.55;
+    } else {
+      var ri = tI ? tI.getBoundingClientRect() : { left: -40, width: 400 }, rd = tD ? tD.getBoundingClientRect() : { left: IW - 360, width: 400 };
+      TRONCO = { i: ri.left + ri.width * 0.43, d: rd.left + rd.width * 0.57 };
+      TAM = Math.max(58, Math.min(92, IH * 0.11));
+      PARADAS = MUNDOS.map(function (m, i) {
+        if (i === 8) return { x: IW / 2, y: TAM * 0.62 + 6, mx: IW / 2, my: TAM * 0.62 + 6, l: 'c' };
+        var izq = i % 2 === 0, k = Math.floor(i / 2), y = IH * ((izq ? 0.755 : 0.68) - k * 0.15);
+        var x = izq ? TRONCO.i : TRONCO.d;
+        return { x: x, y: y - TAM * 0.42, mx: x, my: y, l: izq ? 'i' : 'd' };
+      });
+      INICIO = { x: TRONCO.i, y: IH * 0.97 };
+      ESC = Math.max(0.75, Math.min(1.2, IH / 800));
+    }
   }
-  // Camino de una parada a la siguiente: corre hasta el tronco, trepa, salta al otro tronco y corre hasta la rama.
+  // Camino de una parada a la siguiente: trepa por su tronco hasta la altura del mundo nuevo y salta al otro tronco.
   // Cada tramo: {x, y, tipo} donde tipo dice cómo se llega a ese punto ('corre', 'trepa', 'salta').
   function camino(i) {
     var A = i === 0 ? INICIO : PARADAS[i - 1], B = PARADAS[i];
-    if (i === 0) return [{ x: A.x, y: A.y }, { x: B.x, y: B.y, tipo: 'corre' }];
-    if (i === 8) {
-      return [{ x: A.x, y: A.y }, { x: 1075, y: 280, tipo: 'corre' }, { x: 1060, y: 190, tipo: 'trepa' },
-        { x: 980, y: 190, tipo: 'corre' }, { x: B.x, y: B.y, tipo: 'salta' }];
-    }
-    var tA = tronco(A.l, A.y), yJ = A.y - 55, tB = tronco(B.l, B.y - 15);
-    return [{ x: A.x, y: A.y }, { x: tA, y: A.y, tipo: 'corre' }, { x: tA, y: yJ, tipo: 'trepa' },
-      { x: tB, y: B.y - 15, tipo: 'salta' }, { x: B.x, y: B.y, tipo: 'corre' }];
+    if (TIRA) return [{ x: A.x, y: A.y }, { x: B.x, y: B.y, tipo: i === 0 ? 'corre' : 'salta' }];
+    if (i === 0) return [{ x: A.x, y: A.y }, { x: B.x, y: B.y, tipo: 'trepa' }];
+    var yJ = Math.min(A.y, B.y - TAM * 0.3);
+    var pts = [{ x: A.x, y: A.y }];
+    if (A.y - yJ > 8) pts.push({ x: A.x, y: yJ, tipo: 'trepa' });
+    pts.push({ x: B.x, y: B.y, tipo: 'salta' });
+    return pts;
   }
 
   var api = { medir: nada, poner: nada, savia: nada, viajar: function () { return Promise.resolve(); }, encender: nada, reiniciar: function () { return Promise.resolve(); },
@@ -69,14 +82,12 @@
     '<path class="cs-fondo" d=""/><path class="cs-savia" d="" filter="url(#brilloSavia)"/><circle class="cs-punta" r="9" filter="url(#brilloSavia)"/>';
   fondo.appendChild(svg);
   var pFondo = svg.querySelector('.cs-fondo'), pSavia = svg.querySelector('.cs-savia'), punta = svg.querySelector('.cs-punta');
-  var velos = MUNDOS.map(function (m, i) {
+  var velos = MUNDOS.map(function (mu, i) {
     var v = document.createElement('div');
-    v.className = 'velo-mundo';
-    v.style.left = ((m.x - m.rx) / IW * 100) + '%'; v.style.top = ((m.y - m.ry) / IH * 100) + '%';
-    v.style.width = (2 * m.rx / IW * 100) + '%'; v.style.height = (2 * m.ry / IH * 100) + '%';
-    v.style.setProperty('--c', m.color);
-    v.innerHTML = '<span class="velo-nombre">' + (window.Motor ? Motor.CFG.mundos[i].nombre : m.id) + '</span>';
-    fondo.appendChild(v);
+    v.className = 'medallon';
+    v.style.setProperty('--c', mu.color);
+    v.innerHTML = '<img src="img/arbol2/m-' + mu.id + '.webp" alt=""><span class="velo-nombre">' + (window.Motor ? Motor.CFG.mundos[i].nombre : mu.id) + '</span>';
+    capa.appendChild(v);
     return v;
   });
   var ard = document.createElement('div');
@@ -88,20 +99,23 @@
   function cuadroTrepa(n) { imgTrepa.style.transform = 'translateX(' + (-n * 100 / 16).toFixed(3) + '%)'; }
   var CICLO_TREPA = [0, 12, 1, 13, 2, 14, 3, 15];
 
-  var caja = { x: 0, y: 0, s: 1 }, estado = { mundo: 0, savia: 0 }, pos = { x: INICIO.x, y: INICIO.y, a: 0, espejo: false }, largo = 1, saviaVista = 0;
-  function aPantalla(x, y) { return [caja.x + x * caja.s, caja.y + y * caja.s]; }
+  var estado = { mundo: 0, savia: 0 }, pos = { x: 0, y: 0, a: 0, espejo: false }, largo = 1, saviaVista = 0;
+  function aPantalla(x, y) { return [x, y]; }
   api.medir = function () {
-    // en compu el árbol se ve de cerca: el slot ocupa el centro y del árbol quedan los troncos y los bordes
-    var W = innerWidth, H = innerHeight, Z = W > H && W > 700 ? 1.28 : 1, s = Math.max(W / IW, H / IH) * Z;
-    caja = { s: s, x: (W - IW * s) / 2, y: (H - IH * s) * 0.42 };
-    [fondo, capa].forEach(function (el) {
-      el.style.width = IW * s + 'px'; el.style.height = IH * s + 'px';
-      el.style.left = caja.x + 'px'; el.style.top = caja.y + 'px';
+    geometria();
+    svg.setAttribute('viewBox', '0 0 ' + IW + ' ' + IH);
+    capa.classList.toggle('tira', TIRA); fondo.classList.toggle('tira', TIRA);
+    velos.forEach(function (v, i) {
+      var P = PARADAS[i], t = i === 8 && !TIRA ? TAM * 1.2 : TAM;
+      v.style.width = v.style.height = t + 'px';
+      v.style.left = (P.mx - t / 2) + 'px'; v.style.top = (P.my - t / 2) + 'px';
     });
-    pintar();
+    ard.style.width = (TIRA ? 54 : 118 * ESC) + 'px';
+    if (!viajando) { sentarEn(estado.mundo - 1); dibujarCamino(); }
   };
-  api.ardillaEnPantalla = function () { var p = aPantalla(pos.x, pos.y - 40); return p; };
-  api.mundoEnPantalla = function (i) { var m = MUNDOS[i]; return aPantalla(m.x, m.y); };
+  api.ardillaEnPantalla = function () { return [pos.x, pos.y - 30 * ESC]; };
+  api.mundoEnPantalla = function (i) { var P = PARADAS[i]; return [P.mx, P.my]; };
+  var viajando = false;
 
   function cuadroQuieta(n) { imgQuieta.style.transform = 'translateX(' + (-n * 25) + '%)'; }
   var cuadroCorre = 0;
@@ -128,7 +142,7 @@
       vis.sx = vis.sx < objS ? Math.min(objS, vis.sx + paso) : Math.max(objS, vis.sx - paso);
     }
     var sx = Math.abs(vis.sx) < 0.15 ? (vis.sx < 0 ? -0.15 : 0.15) : vis.sx;
-    ard.style.left = (pos.x / IW * 100) + '%'; ard.style.top = (pos.y / IH * 100) + '%';
+    ard.style.left = pos.x.toFixed(1) + 'px'; ard.style.top = pos.y.toFixed(1) + 'px';
     ard.style.transform = 'translate(-50%,-91%) rotate(' + vis.a.toFixed(2) + 'deg) scale(' + (sx * vis.sqx).toFixed(3) + ',' + vis.sqy.toFixed(3) + ')';
   }
   function pathDe(pts) {
@@ -136,7 +150,7 @@
     for (var k = 1; k < pts.length; k++) {
       var p = pts[k], q = pts[k - 1];
       if (p.tipo === 'salta') {
-        var cx = (p.x + q.x) / 2, cy = Math.min(p.y, q.y) - Math.max(90, Math.abs(p.x - q.x) * 0.22);
+        var cx = (p.x + q.x) / 2, cy = Math.min(p.y, q.y) - Math.max(40, Math.abs(p.x - q.x) * 0.18);
         d += ' Q' + cx + ' ' + cy + ' ' + p.x + ' ' + p.y;
       } else d += ' L' + p.x + ' ' + p.y;
     }
@@ -153,8 +167,9 @@
   // la savia turquesa sube por el trenzado de los troncos: hasta la rama del último mundo y un poco más según la savia
   function nivel(mundo, f) {
     if (mundo > 8) return 100;
-    var y0 = mundo === 0 ? IH : PARADAS[mundo - 1].y, y1 = PARADAS[mundo].y, y = y0 + (y1 - y0) * f;
-    return Math.max(0, Math.min(100, (IH - y) / IH * 100 + (mundo === 0 && f === 0 ? 0 : 3)));
+    if (TIRA) return Math.min(100, (mundo + f) / 9 * 100);
+    var y0 = mundo === 0 ? IH : PARADAS[mundo - 1].my, y1 = mundo === 8 ? 0 : PARADAS[mundo].my, y = y0 + (y1 - y0) * f;
+    return Math.max(0, Math.min(100, (IH - y) / IH * 100 + (mundo === 0 && f === 0 ? 0 : 2)));
   }
   function mostrarSavia(n) {
     var f = Math.max(0, Math.min(1, n / Motor.CFG.saviaPorMundo));
@@ -167,7 +182,8 @@
   }
   function sentarEn(i) {
     var P = i < 0 ? INICIO : PARADAS[i];
-    pos = { x: P.x, y: P.y, a: 0, espejo: P.l === 'd' || (P.l === 'c') };
+    // sentada arriba del medallion, mirando hacia el slot
+    pos = { x: P.x, y: P.y, a: 0, espejo: P.l === 'd' };
     ard.className = 'trepadora sentada'; cuadroQuieta(3); vis.sqx = vis.sqy = 1; pintar(true);
   }
   api.poner = function (e) {
@@ -203,7 +219,7 @@
   function tramo(q, p, primero, ultimo) {
     return new Promise(function (ok) {
       var dx = p.x - q.x, dy = p.y - q.y, dist = Math.hypot(dx, dy), salta = p.tipo === 'salta', trepa = p.tipo === 'trepa';
-      var vel = (salta ? 900 : trepa ? 240 : 400) * (api.rapido ? 1.8 : 1); // px de la imagen por segundo
+      var vel = (salta ? 950 : trepa ? 230 : 380) * ESC * (api.rapido ? 1.8 : 1); // px por segundo
       // arranca acelerando y llega frenando: el camino extra por la curva de velocidad se compensa con más tiempo
       var curva = (primero && !salta ? 1 : 0) + (ultimo && !salta ? 1 : 0);
       var dur = Math.max(salta ? 650 : 220, dist / vel * 1000 * (1 + 0.3 * curva)), t0 = performance.now(), recorrido = 0, prev = { x: q.x, y: q.y };
@@ -240,7 +256,7 @@
         } else {
           var e = avance(u); x = q.x + dx * e; y = q.y + dy * e;
           recorrido += Math.hypot(x - prev.x, y - prev.y);
-          var zanc = trepa ? 12 : 10.5;
+          var zanc = (trepa ? 12 : 10.5) * ESC;
           while (recorrido > zanc) {
             recorrido -= zanc;
             if (trepa) { nTrepa = (nTrepa + 1) % 8; cuadroTrepa(CICLO_TREPA[nTrepa]); } else cuadroSig();
@@ -274,7 +290,7 @@
   function esperar(ms) { return new Promise(function (ok) { setTimeout(ok, ms * (api.rapido ? 0.4 : 1)); }); }
   api.viajar = async function () {
     var i = estado.mundo, pts = camino(i);
-    fondo.classList.add('viajando');
+    fondo.classList.add('viajando'); viajando = true;
     // se agacha para arrancar
     pos.espejo = (i === 0 ? INICIO : PARADAS[i - 1]).x > camino(i)[1].x; await girarSuave();
     cuadroTrepa(4); ard.className = 'trepadora reacciona preparada'; await esperar(260);
@@ -285,9 +301,9 @@
     ard.className = 'trepadora sentada';
     vis.sqx = vis.sqy = 1; pos.a = 0;
     for (var n = 0; n < 4; n++) { cuadroQuieta(n); pintar(); await esperar(85); }
-    pos.espejo = PARADAS[i].l !== 'i';
+    pos.espejo = PARADAS[i].l === 'd';
     await girarSuave();
-    fondo.classList.remove('viajando');
+    fondo.classList.remove('viajando'); viajando = false;
     estado.mundo = i + 1; saviaVista = 0;
     return i;
   };
@@ -311,5 +327,6 @@
     ard.classList.add('aparece');
   };
   addEventListener('resize', api.medir);
+  addEventListener('load', api.medir);
   api.medir();
 })();

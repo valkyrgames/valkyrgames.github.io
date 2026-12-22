@@ -989,3 +989,74 @@ body.mundo-muspelheim .marco, body.mundo-svartalfheim .marco { animation: sacude
   .bt-auto-w .selector { left: auto; right: 0; }
   @keyframes sel-entra { from { opacity: 0; transform: translateY(8px); } }
 }
+
+/* ---------- Fondo armado con piezas: troncos, copa y raíces; atrás luz y niebla en código ---------- */
+.escenario { position: fixed !important; inset: 0; width: 100vw !important; height: 100vh !important; left: 0 !important; top: 0 !important; }
+.escenario.arriba { z-index: 40; }
+.mundo { background: radial-gradient(ellipse 70% 65% at 50% 42%, #1f5a52 0%, #123a3a 38%, #0a2026 68%, #050f13 100%); }
+.mundo::before { display: none; }
+.luz-fondo { position: absolute; inset: 0; pointer-events: none;
+  background: conic-gradient(from 200deg at 50% -10%, transparent 0deg, #ffe7a01a 12deg, transparent 22deg, #ffe7a014 34deg, transparent 46deg, #ffe7a01c 58deg, transparent 70deg);
+  animation: rayos-mueve 18s ease-in-out infinite alternate; transform-origin: 50% -10%; }
+@keyframes rayos-mueve { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+.niebla-capa { position: absolute; left: -20%; right: -20%; height: 45%; pointer-events: none; opacity: .5;
+  background: radial-gradient(ellipse 30% 50% at 20% 50%, #bff4ff22, transparent 70%), radial-gradient(ellipse 25% 45% at 60% 50%, #bff4ff1a, transparent 70%), radial-gradient(ellipse 30% 50% at 90% 50%, #bff4ff20, transparent 70%);
+  filter: blur(8px); }
+.niebla-capa.n1 { bottom: 8%; animation: niebla-va 38s linear infinite alternate; }
+.niebla-capa.n2 { top: 18%; opacity: .32; animation: niebla-va 52s linear infinite alternate-reverse; }
+@keyframes niebla-va { from { transform: translateX(-8%); } to { transform: translateX(8%); } }
+.piezas { position: absolute; inset: 0; pointer-events: none; }
+.pz { position: absolute; pointer-events: none; user-select: none; filter: drop-shadow(0 10px 18px #000b); }
+.pz.tronco-i, .pz.tronco-d { bottom: -3vh; height: 106vh; width: auto; }
+.pz.tronco-i { left: -6vh; transform-origin: 50% 100%; animation: mece-tronco 9s ease-in-out infinite alternate; }
+.pz.tronco-d { right: -6vh; transform-origin: 50% 100%; animation: mece-tronco 11s ease-in-out infinite alternate-reverse; }
+@keyframes mece-tronco { from { rotate: -.5deg; } to { rotate: .5deg; } }
+.pz.raices { left: -4vw; bottom: -14vh; width: 108vw; height: auto; }
+.pz.copa { left: -5vw; top: -9vh; width: 110vw; height: auto; transform-origin: 50% 0; animation: mece-copa 8s ease-in-out infinite alternate; }
+@keyframes mece-copa { from { rotate: -.4deg; } to { rotate: .4deg; } }
+.piezas.encendidas { --nivel: 0%;
+  -webkit-mask-image: linear-gradient(to top, #000 calc(var(--nivel) - 3%), transparent calc(var(--nivel) + 3%));
+  mask-image: linear-gradient(to top, #000 calc(var(--nivel) - 3%), transparent calc(var(--nivel) + 3%));
+  transition: --nivel 1.4s cubic-bezier(.3,.8,.4,1); }
+@property --nivel { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
+.piezas.encendidas .pz { filter: drop-shadow(0 10px 18px #000b) drop-shadow(0 0 10px #3ff5d466); }
+/* medallones de los mundos */
+.medallon { position: absolute; pointer-events: none; border-radius: 50%; transition: filter 1.2s, transform .4s; filter: grayscale(.9) brightness(.5) drop-shadow(0 6px 8px #000c); }
+.medallon img { width: 100%; height: 100%; display: block; }
+.medallon .velo-nombre { position: absolute; left: 50%; top: 100%; bottom: auto; transform: translateX(-50%); margin-top: 2px; opacity: .75; font-size: clamp(9px, 1vw, 13px); }
+.medallon.proximo { filter: grayscale(.4) brightness(.8) drop-shadow(0 0 10px #ffd45caa); animation: medallon-llama 1.4s ease-in-out infinite alternate; }
+@keyframes medallon-llama { to { filter: grayscale(.25) brightness(.95) drop-shadow(0 0 18px #ffd45c); } }
+.medallon.encendido { filter: drop-shadow(0 0 12px var(--c)) drop-shadow(0 6px 8px #000c); animation: none; }
+.medallon.enciende { animation: medallon-enciende 1.4s ease-out; }
+@keyframes medallon-enciende { 0% { transform: scale(.8); } 30% { transform: scale(1.35); filter: brightness(2) drop-shadow(0 0 30px var(--c)); } 100% { transform: scale(1); } }
+.medallon .velo-nombre { color: #f3e6c8; }
+.escenario.tira .medallon .velo-nombre, .escenario.arriba.tira .velo-nombre { display: none; }
+@media (orientation: portrait), (max-width: 700px) {
+  .pz.tronco-i, .pz.tronco-d { height: 80vh; bottom: 6vh; }
+  .pz.tronco-i { left: -24vh; } .pz.tronco-d { right: -24vh; }
+  .pz.copa { width: 190vw; left: -45vw; top: -4vh; }
+  .pz.raices { width: 200vw; left: -50vw; bottom: -6vh; }
+}
+
+/* ---------- Botones con las imágenes del juego ---------- */
+.bt { background: center / 100% 100% no-repeat; border: 0; box-shadow: 0 6px 12px #000a; border-radius: 50%; }
+.bt::before { display: none; }
+.bt svg { display: none; }
+.bt-info { background-image: url(img/arbol2/b-info.webp); }
+.bt-monedas { background-image: url(img/arbol2/b-apuesta.webp); }
+.bt-auto { background-image: url(img/arbol2/b-auto.webp); }
+.bt-auto.activo, .bt-auto[aria-pressed="true"] { background: url(img/arbol2/b-parar.webp) center / 100% 100% no-repeat; box-shadow: 0 0 0 2px #ffd45c, 0 0 18px #ffd45caa, 0 6px 12px #000a; }
+.bt-turbo { background-image: url(img/arbol2/b-turbo.webp); }
+.bt-turbo[aria-pressed="true"] { background: url(img/arbol2/b-turbo.webp) center / 100% 100% no-repeat; box-shadow: 0 0 0 2px #3ff5d4, 0 0 22px #3ff5d4cc, 0 6px 12px #000a; filter: brightness(1.15); }
+.bt:hover:not(:disabled) { filter: brightness(1.15) drop-shadow(0 0 8px #ffd45c99); box-shadow: 0 6px 12px #000a; }
+.barra .girar { background: url(img/arbol2/b-girar.webp) center / 100% 100% no-repeat; box-shadow: 0 10px 22px #000c, 0 0 26px #ffd45c55; }
+.barra .girar svg, .girar-aro { display: none; }
+.barra .girar:hover:not(:disabled) { filter: brightness(1.12) drop-shadow(0 0 14px #ffd45c); box-shadow: 0 10px 22px #000c, 0 0 26px #ffd45c55; }
+.barra .girar.gira { animation: rota 1s linear infinite; }
+.barra .girar:active:not(:disabled) { transform: translateY(-50%) scale(.94); }
+.textos { padding: 9px 22px 10px; border-radius: 10px; background: url(img/arbol2/b-placa.webp) center / 100% 100% no-repeat; min-width: 150px; }
+@media (max-width: 700px) {
+  .barra .girar.gira { animation: rota 1s linear infinite; }
+  .barra .girar:active:not(:disabled) { transform: scale(.94); }
+  .textos { background: none; padding: 0; min-width: 0; }
+}
