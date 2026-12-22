@@ -1141,3 +1141,17 @@ body.mundo-muspelheim .marco, body.mundo-svartalfheim .marco { animation: sacude
 .escenario.arriba.rama .medallon.actual.proximo { animation: medallon-llama 1.4s ease-in-out infinite alternate; }
 .escenario.arriba.rama .medallon.enciende { opacity: 1; animation: medallon-enciende 1.4s ease-out; }
 .escenario.arriba.rama .velo-nombre { display: none; }
+
+/* ---------- Fondo pintado (el de Andy): respira lento, con rayos de luz y luciérnagas encima ---------- */
+[data-fondo="arte"] .fn-cielo { background: #0d1f22 url(img/fondo-compu.webp) center / cover no-repeat; inset: -2%; animation: respira 24s ease-in-out infinite alternate; }
+@keyframes respira { from { transform: scale(1); } to { transform: scale(1.035) translateY(-0.6%); } }
+[data-fondo="arte"] .fn-montes { display: none; }
+[data-fondo="arte"] .fn-bokeh { opacity: .55; }
+[data-fondo="arte"] .fn-rayos { opacity: .35; mix-blend-mode: screen; filter: blur(10px);
+  background: repeating-conic-gradient(from 200deg at 72% -5%, #ffd27a33 0 3deg, transparent 3deg 10deg);
+  -webkit-mask: radial-gradient(ellipse 50% 70% at 70% 0%, #000, transparent 80%); mask: radial-gradient(ellipse 50% 70% at 70% 0%, #000, transparent 80%);
+  animation: rayosArte 9s ease-in-out infinite alternate; }
+@keyframes rayosArte { from { opacity: .2; } to { opacity: .5; transform: rotate(-1.2deg); } }
+[data-fondo="arte"] .fn-vineta { background: radial-gradient(ellipse 80% 75% at 50% 45%, transparent 60%, #0006 100%); }
+@media (max-aspect-ratio: 1/1) { [data-fondo="arte"] .fn-cielo { background-image: url(img/fondo-celu.webp); } }
+[data-fondo="arte"] .fn-vineta { background: linear-gradient(transparent 78%, #0009 100%), radial-gradient(ellipse 80% 75% at 50% 45%, transparent 60%, #0006 100%); }
