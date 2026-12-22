@@ -89,5 +89,10 @@ export function initAndroid({ game, backup }) {
   addEventListener('pagehide', flush);
 
   initAds(game);
+  // Más juegos: en la app, Atado con Alambre va directo a Google Play (se abre fuera de la app)
+  const atado = $('more-atado');
+  if (atado) atado.href = 'https://play.google.com/store/apps/details?id=com.atadoconalambre.torre';
+  const go = $('more-atado-go');
+  if (go) go.textContent = 'VER EN GOOGLE PLAY';
   document.documentElement.classList.add('native-android');
 }
