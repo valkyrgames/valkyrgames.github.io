@@ -145,7 +145,7 @@
     if (!viajando) { sentarEn(estado.mundo - 1); dibujarCamino(); }
   };
   function cel() { return IW <= 700 || IH > IW; }
-  function xDe(f) { return INICIO.x + (PARADAS[0].x - INICIO.x) * Math.max(0, Math.min(1, f)); }
+  function xDe() { return INICIO.x + (PARADAS[0].x - INICIO.x) * 0.3; } // descansa en la rama y solo corre cuando el frasco se llena
   var corriendoSavia = Promise.resolve();
   // corre por la rama hasta donde llegó la savia
   async function correA(x) {
@@ -244,7 +244,8 @@
   api.savia = function (n) {
     var desde = saviaVista, hasta = Math.min(n, Motor.CFG.saviaPorMundo), t0 = performance.now(), dur = (api.rapido ? 250 : 600);
     saviaVista = hasta;
-    var corre = RAMA && !viajando ? correA(xDe(hasta / Motor.CFG.saviaPorMundo)) : null;
+    var corre = null;
+    if (RAMA && !viajando && hasta > desde) { ard.classList.remove('salta-gota'); void ard.offsetWidth; ard.classList.add('salta-gota'); }
     return new Promise(function (ok) {
       (function paso(ts) {
         var u = Math.min(1, (ts - t0) / dur), e = 1 - Math.pow(1 - u, 3);

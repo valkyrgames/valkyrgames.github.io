@@ -1155,3 +1155,29 @@ body.mundo-muspelheim .marco, body.mundo-svartalfheim .marco { animation: sacude
 [data-fondo="arte"] .fn-vineta { background: radial-gradient(ellipse 80% 75% at 50% 45%, transparent 60%, #0006 100%); }
 @media (max-aspect-ratio: 1/1) { [data-fondo="arte"] .fn-cielo { background-image: url(img/fondo-celu.webp); } }
 [data-fondo="arte"] .fn-vineta { background: linear-gradient(transparent 78%, #0009 100%), radial-gradient(ellipse 80% 75% at 50% 45%, transparent 60%, #0006 100%); }
+
+/* ---------- Frasco de savia en el hueco izquierdo ---------- */
+.mochila.subida-hud { flex-direction: row; align-items: center; justify-content: center; gap: 8px; }
+.frasco { width: calc(var(--cell, 80px) * .5); height: calc(var(--cell, 80px) * .75); max-height: 70%; flex: none; overflow: visible; filter: drop-shadow(0 0 6px #3ff5d466) drop-shadow(0 3px 3px #000a); }
+.frasco.recibe { animation: frasco-recibe .35s ease-out; }
+@keyframes frasco-recibe { 40% { transform: scale(1.12) rotate(-4deg); filter: drop-shadow(0 0 14px #3ff5d4) drop-shadow(0 3px 3px #000a); } }
+.mochila.llena .frasco { animation: frasco-late 1s ease-in-out infinite alternate; }
+@keyframes frasco-late { to { filter: drop-shadow(0 0 16px #3ff5d4) drop-shadow(0 3px 3px #000a); } }
+.frasco-txt { display: flex; flex-direction: column; align-items: flex-start; line-height: 1; }
+.frasco-txt small { font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: #9ffff0; }
+.frasco-txt b { font-size: clamp(18px, calc(var(--cell, 80px) * .3), 30px); color: #fff; text-shadow: 0 0 10px #3ff5d4, 0 2px 0 #00302a; }
+.frasco-txt b i { font-style: normal; font-size: .55em; color: #c9fff6; opacity: .85; }
+.gota-vuela { position: fixed; left: 0; top: 0; z-index: 80; width: 12px; height: 16px; pointer-events: none;
+  border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; background: radial-gradient(circle at 35% 35%, #fff, #7dfde6 40%, #14b8a0); box-shadow: 0 0 10px #3ff5d4; }
+@media (max-width: 700px) { .frasco { width: 22px; height: 33px; } .frasco-txt b { font-size: 16px; } }
+
+/* el próximo mundo con su nombre en la punta de la rama */
+.escenario.arriba.rama .medallon.actual .velo-nombre { display: block; top: 100%; left: 50%; transform: translateX(-50%); margin-top: 3px; white-space: nowrap;
+  font-size: 11px; font-weight: 800; letter-spacing: .06em; color: #fff; opacity: 1; padding: 2px 8px; border-radius: 8px; background: #000a; border: 1px solid var(--c); text-shadow: 0 0 8px var(--c); }
+.escenario.arriba.rama .medallon.actual .velo-nombre::before { content: 'Próximo mundo'; display: block; font-size: 8px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: #ffe3a0; opacity: .85; text-align: center; }
+.escenario.arriba.rama .camino-savia { display: none; }
+/* saltito de la ardilla cada vez que entra savia */
+.trepadora.salta-gota .tr-cuerpo { animation: salta-gota .45s ease-out; }
+@keyframes salta-gota { 35% { transform: translateY(-14%) scaleY(1.05); } 70% { transform: translateY(0) scale(1.06, .94); } }
+.frasco { width: calc(var(--cell, 80px) * .62); height: calc(var(--cell, 80px) * .9); max-height: 88%; }
+@media (max-width: 700px) { .frasco { width: 22px; height: 33px; } }

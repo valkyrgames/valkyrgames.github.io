@@ -327,12 +327,43 @@
   }
 
   // ---------- Panel ----------
+  // el frasco de savia: el líquido sube con animación
+  var frascoVisto = -1;
+  function nivelFrasco(f) {
+    var r = $('frascoNivel'); if (!r) return;
+    var y = 56 - 52 * Math.max(0, Math.min(1, f)), desde = frascoVisto < 0 ? y : frascoVisto;
+    frascoVisto = y;
+    var ola = document.querySelector('.frasco-ola');
+    var t0 = performance.now();
+    (function paso(ts) {
+      var u = Math.min(1, (ts - t0) / 600), e = 1 - Math.pow(1 - u, 3), yy = desde + (y - desde) * e;
+      r.setAttribute('y', yy.toFixed(2)); if (ola) ola.setAttribute('transform', 'translate(' + (-((ts / 40) % 20)).toFixed(1) + ',' + (yy - 3).toFixed(2) + ')');
+      if (u < 1) requestAnimationFrame(paso);
+    })(t0);
+  }
+  // las gotas de los símbolos ganadores vuelan al frasco
+  function gotasAlFrasco(celdas) {
+    var fr = $('frasco'); if (!fr) return;
+    var b = fr.getBoundingClientRect(), hx = b.left + b.width / 2, hy = b.top + b.height * 0.25, k = 0;
+    celdas.forEach(function (p) {
+      var el = fichas[p[0]] && fichas[p[0]][p[1]]; if (!el || !el.querySelector('.gota')) return;
+      var a = el.querySelector('.gota').getBoundingClientRect(), g = document.createElement('i');
+      g.className = 'gota-vuela'; document.body.appendChild(g);
+      var dx = hx - a.left, dy = hy - a.top, pasos = [];
+      for (var s = 0; s <= 12; s++) { var u = s / 12; pasos.push({ transform: 'translate(' + (a.left + dx * u).toFixed(1) + 'px,' + (a.top + dy * u - Math.abs(dx) * 0.25 * 4 * u * (1 - u)).toFixed(1) + 'px) scale(' + (1.3 - 0.6 * u).toFixed(2) + ')' }); }
+      var an = g.animate(pasos, { duration: (620 + k * 25) * (est.rapido ? 0.5 : 1), delay: k * 45, easing: 'cubic-bezier(.45,.05,.55,1)', fill: 'both' });
+      an.onfinish = function () { g.remove(); fr.classList.remove('recibe'); void fr.getBBox(); fr.classList.add('recibe'); };
+      k++;
+    });
+  }
+
   function pintarMochila() {
     var s = vista || subida(), i = s.mundo, mu = CFG.mundos[i], max = CFG.saviaPorMundo, n = Math.min(s.savia, max);
     $('subidaMundo').textContent = mu.nombre;
     $('mochilaBarra').style.width = (100 * n / max) + '%';
     $('slBarra').style.width = (100 * n / max) + '%';
     $('mochilaTxt').textContent = n;
+    nivelFrasco(n / max);
     $('slN').textContent = n + '/' + max;
     $('mochilaTira').textContent = mu.efecto;
     $('subidaPaso').textContent = (i + 1) + '/9';
@@ -492,6 +523,7 @@
       var cw = centroDe(ev.comodines.map(function (p) { return [p[0], p[1]]; }));
       monto('Bellota x' + ev.multComodin, cw[0], cw[1] - celda * 0.6, true);
     }
+    gotasAlFrasco(ev.celdas);
     acum.v += ev.premio; premioPantalla(acum.v);
     comboSube();
     await esperar(700);
