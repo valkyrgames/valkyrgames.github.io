@@ -1248,3 +1248,29 @@ body.mundo-muspelheim .marco, body.mundo-svartalfheim .marco { animation: sacude
 .trepadora.sentada:not(.salta-gota):not(.reacciona) .tr-cuerpo { transform-origin: 50% 92%; animation: respira-ardilla 3.6s ease-in-out infinite; }
 @keyframes respira-ardilla { 0%, 100% { transform: scale(1, 1); } 45% { transform: scale(1.008, 1.022); } }
 @media (prefers-reduced-motion: reduce) { .trepadora .tr-cuerpo, .fn-cielo, .fn-bokeh, .fn-rayos, .bs-brillo { animation: none !important; } }
+
+/* ---------- Árbol vivo: faroles y niebla baja ---------- */
+.farol-luz { position: absolute; border-radius: 50%; pointer-events: none; mix-blend-mode: screen;
+  background: radial-gradient(circle, #ffd27aaa 0%, #ffb44a44 35%, transparent 70%); animation: farol 3.8s ease-in-out infinite; }
+@keyframes farol { 0%, 100% { opacity: .75; transform: scale(1); } 30% { opacity: .95; transform: scale(1.06); } 55% { opacity: .7; } 70% { opacity: .9; transform: scale(1.03); } }
+.niebla-baja { position: absolute; left: -20%; right: -20%; bottom: 0; height: 30%; pointer-events: none; opacity: .5;
+  background: radial-gradient(ellipse 30% 60% at 20% 80%, #cfe9e488, transparent 70%), radial-gradient(ellipse 35% 55% at 70% 85%, #cfe9e466, transparent 70%), radial-gradient(ellipse 25% 50% at 45% 90%, #cfe9e455, transparent 70%);
+  filter: blur(18px); animation: niebla-baja 26s ease-in-out infinite alternate; }
+@keyframes niebla-baja { to { transform: translateX(8%); opacity: .35; } }
+
+/* ---------- Efecto breve al llegar a un mundo, solo en los bordes ---------- */
+.ambiente-mundo { position: fixed; inset: 0; z-index: 25; pointer-events: none; animation: am-entra .5s ease-out;
+  background: radial-gradient(ellipse 60% 65% at 50% 48%, transparent 55%, color-mix(in srgb, var(--t) 38%, transparent) 100%); }
+.ambiente-mundo.sale { opacity: 0; transition: opacity .7s; }
+@keyframes am-entra { from { opacity: 0; } }
+.am-p { position: absolute; width: calc(10px * var(--s)); height: calc(10px * var(--s)); border-radius: 50%; opacity: 0; animation: am-p 2.4s ease-out forwards; }
+@keyframes am-p { 15% { opacity: 1; } 75% { opacity: .9; } to { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(200deg); } }
+.am-niebla .am-p { width: calc(180px * var(--s)); height: calc(120px * var(--s)); background: radial-gradient(#a070ff66, transparent 70%); filter: blur(10px); }
+.am-hielo .am-p { border-radius: 2px; background: #e8fbff; box-shadow: 0 0 8px #9fe8ff; transform: rotate(45deg); }
+.am-brasa .am-p { background: radial-gradient(#fff2b0, #ff7a1a 60%, transparent 70%); box-shadow: 0 0 10px #ff5a1a; }
+.am-chispa .am-p { width: calc(4px * var(--s)); height: calc(4px * var(--s)); background: #ffd27a; box-shadow: 0 0 8px #ffa13a; }
+.am-nieve .am-p { background: #fff; opacity: .9; filter: blur(.5px); }
+.am-hoja .am-p { width: calc(14px * var(--s)); height: calc(8px * var(--s)); border-radius: 0 100% 0 100%; background: linear-gradient(#9be36a, #3e8f2e); }
+.am-luz .am-p { background: radial-gradient(#fff, #c9a8ff 50%, transparent 70%); box-shadow: 0 0 12px #c9a8ff; }
+.am-oro .am-p { background: radial-gradient(#fff6c8, #ffd45c 55%, transparent 70%); box-shadow: 0 0 12px #ffd45c; }
+@media (prefers-reduced-motion: reduce) { .farol-luz, .niebla-baja { animation: none !important; } }

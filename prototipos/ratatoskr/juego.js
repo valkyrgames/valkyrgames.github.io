@@ -764,6 +764,7 @@
     d.innerHTML = '<small>Ratatoskr llegó a</small><b>' + ev.nombre + '</b><em>' + ev.efecto + '</em>';
     $('marco').appendChild(d);
     document.body.classList.add('mundo-' + ev.id);
+    if (window.Ambiente) Ambiente.mundo(ev.id);
     await esperar(1300);
     var desde = Subida.mundoEnPantalla(i);
     if (ev.celdas.length) {
