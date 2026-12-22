@@ -211,6 +211,9 @@ export class Game {
     on('o-revive', () => this.tryRevive());
     // AJUSTES: sonido, vibración, fondo animado y fondo (vista previa en vivo detrás del panel)
     on('settings-open', () => this.ui.showSettings(this.stage.env));
+    // Más juegos de Valkyr Games (modal): los links abren fuera del juego
+    on('more-open', () => { this.audio.ui?.(); document.getElementById('more')?.classList.add('show'); });
+    on('more-x', () => document.getElementById('more')?.classList.remove('show'));
     const closeSettings = () => { this.ui.hideSettings(); if (!this.paused) this.ui.showStart(this.best); };
     on('settings-close', closeSettings);
     on('settings-x', closeSettings);

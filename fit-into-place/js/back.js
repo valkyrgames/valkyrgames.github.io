@@ -16,6 +16,7 @@ export function backAction(game, doc = document, { desktop = false } = {}) {
   if (shown(pick)) return click(pick.querySelector('[data-close]')) && 'cerrar-fotos';
   if (shown(g('confirm'))) return click(g('c-no')) && 'cancelar';
   if (shown(g('settings'))) return click(g('settings-close')) && 'cerrar-ajustes';
+  if (shown(g('more'))) return click(g('more-x')) && 'cerrar-mas-juegos';
   if (shown(g('pause'))) return click(g('p-resume')) && 'reanudar';
   const tutEnd = g('tut-end');
   if (shown(tutEnd)) return click(tutEnd.querySelector('.tut-menu')) && 'tutorial-menu';
