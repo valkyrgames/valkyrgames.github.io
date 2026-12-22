@@ -26,7 +26,7 @@
     { id: 'vanaheim', color: '#7dff9a', part: 'hojas' }, { id: 'alfheim', color: '#c9a8ff', part: 'pluma' },
     { id: 'asgard', color: '#ffe27a', part: 'oro' }
   ];
-  var INICIO = { x: 0, y: 0 }, PARADAS = [], TAM = 80, TIRA = false, COL = null, RAMA = false, TRONCO = { i: 100, d: 1200 };
+  var INICIO = { x: 0, y: 0 }, PARADAS = [], TAM = 80, TIRA = false, COL = null, RAMA = false, HUECO = false, TRONCO = { i: 100, d: 1200 };
   function geometria() {
     IW = innerWidth; IH = innerHeight;
     // la ardilla corre por la rama de arriba del marco: la savia se llena bajo sus pies y en la punta espera el próximo mundo
@@ -36,9 +36,16 @@
     var xL = rt.left + rt.width * (cel ? 0.16 : 0.27), xR = rt.left + rt.width * (cel ? 0.8 : 0.66);
     var pie = rt.top + rt.height * (cel ? 0.075 : 0.085);
     TAM = cel ? 38 : Math.max(48, Math.min(74, IH * 0.085));
-    ESC = cel ? 0.5 : Math.max(0.9, Math.min(1.5, IH / 620));
+    ESC = cel ? 0.5 : Math.max(0.55, Math.min(1.5, IH / 620));
     INICIO = { x: xL, y: pie };
-    PARADAS = MUNDOS.map(function () { return { x: xR - TAM * 0.62, y: pie, mx: xR, my: pie - TAM * 0.42, l: 'i' }; });
+    var mx = xR, my = pie - TAM * 0.42;
+    // en compu el próximo mundo vive en el hueco derecho del marco (el espejo del hueco izquierdo)
+    var hz = document.getElementById('mochila'), mr = document.getElementById('marco');
+    var rh = hz && hz.getBoundingClientRect(), rm = mr && mr.getBoundingClientRect();
+    HUECO = !cel && rh && rh.width > 20;
+    if (HUECO) { mx = rm.left + rm.right - (rh.left + rh.width / 2); my = rh.top + rh.height * 0.52; TAM = rh.height * 1.18; xR = rt.left + rt.width * 0.7; }
+    PARADAS = MUNDOS.map(function () { return { x: HUECO ? xR : xR - TAM * 0.62, y: pie, mx: mx, my: my, l: 'i' }; });
+    velos.forEach(function (v, i) { v.querySelector('img').src = 'img/ui/' + (HUECO ? 'mn-' : 'm-') + MUNDOS[i].id + '.webp'; });
     return;
     TIRA = IH > IW || IW <= 700; COL = null;
     var tI = document.querySelector('.pz.tronco-i'), tD = document.querySelector('.pz.tronco-d');
@@ -141,9 +148,10 @@
       v.style.width = v.style.height = t + 'px';
       v.style.left = (P.mx - t / 2) + 'px'; v.style.top = (P.my - t / 2) + 'px';
     });
-    if (RAMA) { var pw = TAM * 3.3; placa.style.width = pw + 'px'; placa.style.left = (PARADAS[0].mx - pw / 2) + 'px'; placa.style.top = (PARADAS[0].my - pw * 0.42 * 188 / 585) + 'px'; placa.style.display = ''; } else placa.style.display = 'none';
+    placa.style.display = 'none';
+    if (false) { var pw = TAM * 3.3; placa.style.width = pw + 'px'; placa.style.left = (PARADAS[0].mx - pw / 2) + 'px'; placa.style.top = (PARADAS[0].my - pw * 0.42 * 188 / 585) + 'px'; placa.style.display = ''; } else placa.style.display = 'none';
     ard.style.width = (TIRA ? 54 : 118 * ESC) + 'px';
-    if (RAMA) ard.style.width = (cel() ? 72 : 118 * ESC) + 'px';
+    if (RAMA) ard.style.width = (cel() ? 84 : 118 * ESC) + 'px';
     if (!viajando) { sentarEn(estado.mundo - 1); dibujarCamino(); }
   };
   function cel() { return IW <= 700 || IH > IW; }
@@ -398,6 +406,10 @@
     ard.classList.add('aparece');
   };
   addEventListener('resize', api.medir);
+  // el marco se agranda con transición: al terminar, se vuelve a medir para que la ardilla y el medallón queden en su lugar
+  var mrc = document.getElementById('marco');
+  if (mrc) mrc.addEventListener('transitionend', function (e) { if (e.target === mrc) api.medir(true); });
+  [300, 1200, 2500].forEach(function (ms) { setTimeout(function () { api.medir(true); }, ms); });
   addEventListener('load', api.medir);
   api.medir();
 })();

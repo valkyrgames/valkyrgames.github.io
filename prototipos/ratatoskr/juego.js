@@ -106,8 +106,8 @@
     var ancho = window.innerWidth * (angosta ? 1.0 : 0.96);
     // en compu el juego entra en el hueco del medio del árbol, entre los dos troncos
 
-    var alto = escena.height - 34 - (angosta ? 34 : Math.max(40, window.innerHeight * 0.075)) - (angosta ? 40 : 44); // abajo, la barra de savia // arriba queda lugar para la ardilla en la rama // en celu deja lugar arriba para la ardilla
-    var KB = angosta ? 0.5 : 1.0;                       // grosor de la corteza en celdas
+    var alto = escena.height - (angosta ? 68 : 8 + (window.innerHeight <= 520 ? 56 : Math.max(40, window.innerHeight * 0.075))) - (angosta ? 40 : 36); // arriba la ardilla, abajo la barra de savia (se mete un poco bajo las raíces) // arriba queda lugar para la ardilla en la rama // en celu deja lugar arriba para la ardilla
+    var KB = angosta ? 0.5 : 0.78;                       // grosor de la corteza en celdas
     var kc = KB / MARCO.banda;                          // px de pantalla por px de la imagen, por celda
     // en compu la grilla se separa de los costados para no quedar debajo de los huecos; en celu, de arriba
     var lados = (MARCO.L + MARCO.R + (angosta ? 0 : 2 * MARCO.ladoHueco)) * kc;
@@ -115,7 +115,7 @@
     // la grilla usa todo el lugar con las filas y columnas que tiene ahora; cuando el árbol crece, se achica con animación
     var porAncho = ancho / (Math.max(cols, M.COLS) + lados) - gap;
     var porAlto = alto / (Math.max(filas, M.FILAS_MIN) + arribaAbajo) - gap;
-    celda = Math.max(30, Math.min(118, Math.floor(Math.min(porAncho, porAlto))));
+    celda = Math.max(30, Math.min(132, Math.floor(Math.min(porAncho, porAlto))));
     var k = celda * kc;
     var raiz = document.documentElement.style;
     raiz.setProperty('--cell', celda + 'px');
@@ -424,6 +424,7 @@
 
   // ---------- Combo de savia: cada cascada encadenada enciende más el árbol ----------
   var cadena = 0;
+  function pulso(el) { var p = el.parentNode; p.classList.remove('pulso'); void p.offsetWidth; p.classList.add('pulso'); }
   function comboReset() {
     cadena = 0;
     document.body.classList.remove('savia1', 'savia2', 'savia3', 'savia4', 'savia5');
@@ -615,9 +616,11 @@
       var ar = $('ardilla');
       ar.classList.remove('junta'); void ar.offsetWidth; ar.classList.add('junta');
       $('multArdilla').textContent = 'x' + ev.mult;
+      $('multN').textContent = 'x' + ev.mult;
       setTimeout(function () { ar.classList.remove('junta'); }, 900);
     }
     var mult = enBono ? ev.mult : ev.suma;
+    $('multN').textContent = 'x' + mult; pulso($('multN'));
     monto(dinero(ev.antes * apuesta()) + ' × ' + mult + ' = ' + dinero(ev.premio * apuesta()),
       (celda + gap) * cols / 2, (celda + gap) * filas / 2, true);
     acum.v += ev.premio - ev.antes; premioPantalla(acum.v);
@@ -940,7 +943,7 @@
   async function animar(tirada, acum, enBono) {
     for (var i = 0; i < tirada.eventos.length; i++) {
       var ev = tirada.eventos[i];
-      if (ev.t === 'llenar') { comboReset(); sacudir(); await llenar(ev.grilla); }
+      if (ev.t === 'llenar') { comboReset(); if (!enBono) $('multN').textContent = '–'; sacudir(); await llenar(ev.grilla); }
       else if (ev.t === 'gana') await gana(ev, acum);
       else if (ev.t === 'caer') await caer(ev);
       else if (ev.t === 'raices') await crecer(ev, false);
@@ -966,6 +969,7 @@
       (vistaPrevia ? '<p class="chico">Vista previa: no suma al saldo.</p>' : ''), 2800);
     document.body.classList.add('bono');
     $('multArdilla').textContent = 'x' + (bono.multInicial || 0);
+    $('multN').textContent = bono.multInicial ? 'x' + bono.multInicial : '–';
     $('estadoBono').hidden = false;
     $('bonoTotal').textContent = dinero(0);
     var total = 0, quedan = bono.inicial;
@@ -991,6 +995,7 @@
       bono.premio.toFixed(1).replace('.', ',') + ' veces la apuesta</p>', 2800);
     document.body.classList.remove('bono');
     $('estadoBono').hidden = true;
+    $('multN').textContent = '–';
   }
 
   // ---------- Sacudir el árbol: tocar el tablero también gira ----------

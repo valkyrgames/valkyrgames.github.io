@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#0b1a22">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Cinzel+Decorative:wght@700;900&family=Montserrat:wght@600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="estilo.css">
 <link rel="preload" as="image" href="img/ardilla/cabeza.webp">
 <link rel="preload" as="image" href="img/ardilla/parpadea.webp">
@@ -72,7 +72,7 @@
       <div class="tablero" id="tablero" role="img" aria-label="Grilla del juego"></div>
       <div class="cartel" id="cartel" hidden></div>
       <div class="mochila subida-hud" id="mochila"><small>Mundo</small><b class="mundo-n"><span id="mochilaTxt">1</span><i>/9</i></b><span class="mundos-puntos" id="mundosPuntos"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="mochila-barra" hidden><i id="mochilaBarra"></i></span></div>
-      <div class="combo" id="combo" aria-live="polite"><small>Cadena</small><b id="comboN">x2</b><span class="combo-barra"><i></i><i></i><i></i><i></i><i></i></span></div>
+      <div class="combo" id="combo" aria-hidden="true" hidden><small>Cadena</small><b id="comboN">x2</b><span class="combo-barra"><i></i><i></i><i></i><i></i><i></i></span></div>
     </div>
     <div class="regla" id="regla">8 iguales en cualquier lugar · tocá el árbol para sacudirlo</div>
     <div class="barra-savia" id="barraSavia" aria-live="polite"><img class="bs-frasco" id="frasco" src="img/ui/frasco.webp" alt=""><div class="bs-pista"><i id="bsLleno"></i><em class="bs-brillo"></i></em></div><b class="bs-n"><span id="bsN">0</span><i>/25</i></b><small class="bs-rotulo">Savia</small></div>
@@ -95,13 +95,14 @@
           <div class="selector-lista" id="listaApuestas"></div>
         </div>
       </div>
-      <div class="textos">
-        <span><small>Apuesta</small> <b id="apuesta">1,00</b></span>
-        <span><small>Saldo</small> <b id="saldo">1.000,00</b></span>
-      </div>
+    </div>
+    <div class="placas">
+      <div class="placa p-saldo"><span class="sr">Saldo</span><b id="saldo">1.000,00</b></div>
+      <div class="placa p-apuesta"><span class="sr">Apuesta</span><b id="apuesta">1,00</b></div>
+      <div class="placa p-premio"><span class="sr">Premio</span><b id="premio">0,00</b></div>
+      <div class="placa p-mult"><span class="sr">Multiplicador</span><b id="multN">–</b></div>
     </div>
     <div class="barra-der">
-      <div class="textos"><span><small>Premio</small> <b id="premio">0,00</b></span></div>
       <div class="bt-auto-w">
         <button class="bt bt-auto" id="btnAuto" type="button" aria-label="Giro automático" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 1-8 5.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M2.6 4.6 4 9.4l4.7-1.3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 8.3v7.4l6-3.7z" fill="currentColor"/></svg><span class="auto-n" id="autoN" hidden>0</span></button>
         <div class="selector" id="selectorAuto" hidden>

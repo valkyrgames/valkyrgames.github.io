@@ -1274,3 +1274,69 @@ body.mundo-muspelheim .marco, body.mundo-svartalfheim .marco { animation: sacude
 .am-luz .am-p { background: radial-gradient(#fff, #c9a8ff 50%, transparent 70%); box-shadow: 0 0 12px #c9a8ff; }
 .am-oro .am-p { background: radial-gradient(#fff6c8, #ffd45c 55%, transparent 70%); box-shadow: 0 0 12px #ffd45c; }
 @media (prefers-reduced-motion: reduce) { .farol-luz, .niebla-baja { animation: none !important; } }
+
+/* ===================== Segunda revisión estética ===================== */
+:root { --f-titulo: 'Cinzel', 'Cinzel Decorative', serif; --f-num: 'Montserrat', system-ui, sans-serif; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* barra de savia: 40% más baja, sin deformar (las puntas no se estiran) */
+.barra-savia { width: min(520px, 62vw); height: 48px; aspect-ratio: auto; margin-top: 2px; background: none;
+  border-style: solid; border-width: 0 46px; border-image: url(img/ui/barra-savia-vacia.webp) 0 128 fill / 0 46px stretch; box-sizing: border-box; }
+.bs-pista { left: -18px; right: -18px; top: 32%; bottom: 34%; }
+.bs-frasco { height: 116%; left: -50px; transform: translateY(-54%); }
+@keyframes frasco-recibe2 { 40% { transform: translateY(-54%) scale(1.12) rotate(-5deg); filter: drop-shadow(0 0 14px #3ff5d4) drop-shadow(0 3px 4px #000a); } }
+.bs-rotulo { left: 0; font: 700 10px var(--f-titulo); letter-spacing: .12em; }
+.bs-n { right: 2px; font: 600 14px var(--f-num); font-variant-numeric: tabular-nums; }
+.bs-n i { font-size: .8em; }
+/* botonera: tres zonas alineadas, las placas centradas */
+.barra { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px; padding: 6px 18px; min-height: 0; }
+.barra-izq, .barra-der { display: flex; align-items: center; gap: 12px; }
+.barra .girar { position: relative; right: auto; top: auto; transform: none; grid-column: 3; }
+.barra .girar:active:not(:disabled) { transform: scale(.95); }
+.barra-der { grid-column: 3; grid-row: 1; margin-right: 140px; }
+.barra .girar { grid-row: 1; justify-self: end; width: 112px; height: 112px; }
+.placas { grid-column: 2; display: flex; justify-content: center; align-items: center; gap: 10px; min-width: 0; }
+.placa { position: relative; flex: 0 1 158px; aspect-ratio: 250 / 112; background: center / 100% 100% no-repeat; display: grid; place-items: center; min-width: 0; }
+.p-saldo { background-image: url(img/ui/placa-saldo.webp); }
+.p-apuesta { background-image: url(img/ui/placa-apuesta.webp); }
+.p-premio { background-image: url(img/ui/placa-premio.webp); }
+.p-mult { background-image: url(img/ui/placa-mult.webp); aspect-ratio: 266 / 111; }
+.placa b { position: absolute; left: 12%; right: 12%; top: 40%; bottom: 17%; display: flex; align-items: center; justify-content: center;
+  font: 600 clamp(12px, 1.25vw, 18px) var(--f-num); font-variant-numeric: tabular-nums; color: #fff; text-shadow: 0 1px 2px #000, 0 0 8px #ffd45c55; white-space: nowrap; overflow: hidden; letter-spacing: .01em; }
+.p-mult b { color: #ffe39a; }
+.placa.pulso b { animation: placa-pulso .5s ease-out; }
+@keyframes placa-pulso { 40% { transform: scale(1.18); color: #ffd45c; } }
+.textos { display: none; }
+/* tipografías: títulos en Cinzel, números en Montserrat tabular */
+.mochila small { font: 700 10px var(--f-titulo); letter-spacing: .14em; }
+.mochila .mundo-n { font: 600 clamp(17px, calc(var(--cell, 80px) * .26), 26px) var(--f-num); font-variant-numeric: tabular-nums; }
+.llega-mundo b { font-family: var(--f-titulo); font-weight: 800; }
+.monto, .vuela { font-family: var(--f-num); font-variant-numeric: tabular-nums; }
+.selector b, #apuestaSel { font-family: var(--f-num); font-variant-numeric: tabular-nums; }
+/* próximo mundo dentro del hueco derecho: sin cartel flotante */
+.escenario.arriba.rama .medallon .velo-nombre, .escenario.arriba.rama .medallon.actual .velo-nombre { display: none !important; }
+.placa-proximo { display: none !important; }
+.combo { display: none !important; }
+/* logo un poco más grande */
+.cabeza h1 img { height: clamp(64px, 12.5vh, 118px) !important; width: auto !important; max-width: none !important; }
+@media (max-width: 700px) {
+  .barra { grid-template-columns: 1fr auto 1fr; grid-template-rows: auto auto; gap: 6px 8px; padding: 4px 8px; }
+  .placas { grid-column: 1 / -1; grid-row: 1; gap: 4px; }
+  .placa { flex: 1 1 0; }
+  .placa b { font-size: 12px; left: 9%; right: 9%; }
+  .barra-izq { grid-column: 1; grid-row: 2; justify-self: start; }
+  .barra .girar { grid-column: 2; grid-row: 2; justify-self: center; width: 84px; height: 84px; }
+  .barra-der { grid-column: 3; grid-row: 2; justify-self: end; margin-right: 0; }
+  .barra-savia { width: 80vw; height: 38px; border-width: 0 36px; border-image-width: 0 36px; }
+  .bs-pista { left: -14px; right: -14px; }
+  .bs-frasco { left: -40px; }
+}
+@media (min-width: 701px) {
+  .barra { padding: 2px 18px 0; }
+  .barra .girar { width: 100px; height: 100px; }
+  .barra-der { margin-right: 124px; }
+  .bt { width: 56px; height: 56px; }
+  .placa { flex-basis: 150px; }
+}
+@media (min-width: 701px) { .barra-savia { margin-top: -14px; } }
+.barra-savia { flex: none; }
+@media (min-width: 701px) and (max-height: 520px) { .escena { padding-top: 56px; } }
