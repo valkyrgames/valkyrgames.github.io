@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ratatoskr Animation Lab</title>
+<meta name="robots" content="noindex">
+<style>
+  :root { color-scheme: dark; font-family: system-ui, sans-serif; }
+  body { margin: 0; background: #0d1a1c; color: #e8f2ef; display: grid; grid-template-columns: 300px 1fr; height: 100vh; }
+  aside { padding: 14px; background: #111f22; border-right: 1px solid #ffffff14; overflow: auto; }
+  h1 { font-size: 16px; margin: 0 0 10px; color: #ffd45c; }
+  label { display: block; font-size: 12px; margin: 12px 0 4px; color: #9fb9b4; }
+  select, input[type=range] { width: 100%; }
+  .fila { display: flex; gap: 6px; flex-wrap: wrap; }
+  button { background: #1d3438; color: #fff; border: 1px solid #ffffff22; border-radius: 6px; padding: 6px 10px; cursor: pointer; font-size: 13px; }
+  button:hover { background: #26454a; }
+  button.on { background: #3ff5d4; color: #062a24; }
+  .dato { font: 12px ui-monospace, monospace; color: #c9fff6; margin-top: 4px; }
+  main { position: relative; overflow: hidden; }
+  #escena { position: absolute; inset: 0; background: #183034; }
+  #escena.cuadros { background-image: linear-gradient(45deg, #1f3a3f 25%, transparent 25%), linear-gradient(-45deg, #1f3a3f 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #1f3a3f 75%), linear-gradient(-45deg, transparent 75%, #1f3a3f 75%); background-size: 24px 24px; background-position: 0 0, 0 12px, 12px -12px, -12px 0; }
+  #escena.juego { background: url(img/fondo-compu.webp) center / cover; }
+  .personaje { position: absolute; transform: translate(-50%, -91%); aspect-ratio: 441 / 362; }
+  .hoja { position: absolute; inset: 0; overflow: hidden; }
+  .hoja img { position: absolute; left: 0; top: 0; height: 100%; max-width: none; }
+  .fantasma { opacity: .35; filter: hue-rotate(160deg); }
+  #ancla { position: absolute; width: 12px; height: 12px; margin: -6px 0 0 -6px; border: 2px solid #ff3b6b; border-radius: 50%; pointer-events: none; }
+  #suelo { position: absolute; left: 0; right: 0; height: 0; border-top: 1px dashed #ffd45c88; pointer-events: none; }
+  #camino { position: absolute; inset: 0; pointer-events: none; }
+  #fps { position: absolute; right: 10px; top: 8px; font: 12px ui-monospace, monospace; background: #0008; padding: 3px 8px; border-radius: 6px; }
+  .nota { font-size: 11px; color: #7f9894; line-height: 1.4; margin-top: 14px; }
+</style>
+</head>
+<body>
+<aside>
+  <h1>Ratatoskr Animation Lab</h1>
+  <label>Animación</label>
+  <select id="anim"></select>
+  <label>Reproducción</label>
+  <div class="fila">
+    <button id="play" class="on">▶ Play</button><button id="prev">◀ Cuadro</button><button id="next">Cuadro ▶</button>
+  </div>
+  <div class="dato" id="cuadroTxt">cuadro 0</div>
+  <label>Velocidad: <span id="velTxt">12</span> fps</label>
+  <input type="range" id="vel" min="1" max="30" value="12">
+  <label>Tamaño: <span id="tamTxt">260</span> px</label>
+  <input type="range" id="tam" min="60" max="600" value="260">
+  <label>Ancla vertical (pies): <span id="anclaTxt">91</span>%</label>
+  <input type="range" id="anclaY" min="70" max="100" value="91">
+  <label>Ayudas</label>
+  <div class="fila">
+    <button id="bAncla" class="on">Ancla</button><button id="bSuelo" class="on">Suelo</button><button id="bFantasma">Cuadro anterior</button><button id="bCamino">Recorrido</button>
+  </div>
+  <label>Desplazamiento (para ver si las patas resbalan)</label>
+  <div class="fila"><button id="bMover">Correr por la pantalla</button></div>
+  <label>Avance por cuadro: <span id="zancTxt">10.5</span> px (a 118 px de ancho)</label>
+  <input type="range" id="zanc" min="2" max="30" step=".5" value="10.5">
+  <label>Fondo</label>
+  <div class="fila"><button data-f="liso" class="on">Liso</button><button data-f="cuadros">Transparencia</button><button data-f="juego">Juego</button></div>
+  <label>Tamaño de pantalla</label>
+  <div class="fila"><button data-p="libre" class="on">Libre</button><button data-p="390x844">Celu</button><button data-p="1366x768">Notebook</button></div>
+  <p class="nota">Página de desarrollo, no está enlazada desde el juego. Los cuadros salen de img/ardilla/. Al correr por la pantalla, el avance es por distancia: si las patas resbalan, ajustá "Avance por cuadro".</p>
+</aside>
+<main>
+  <div id="escena">
+    <svg id="camino"></svg>
+    <div id="suelo"></div>
+    <div class="personaje" id="pj"><div class="hoja fantasma" id="hojaF" hidden><img id="imgF" alt=""></div><div class="hoja"><img id="img" alt=""></div></div>
+    <div id="ancla"></div>
+    <div id="fps">— fps</div>
+  </div>
+</main>
+<script>
+(function () {
+  // hojas de cuadros: todas de 441x362 por cuadro, en fila
+  var HOJAS = { corre16: { src: 'img/ardilla/corre16.webp', n: 16 }, frena4: { src: 'img/ardilla/frena4.webp', n: 4 }, trepa16: { src: 'img/ardilla/trepa16.webp', n: 16 },
+    reposo40: { src: 'img/ardilla/reposo40.webp', n: 40, cols: 8, filas: 5, aspecto: '498 / 360', pies: 98 },
+    n_reposo: { src: 'img/ardilla2/reposo.webp', n: 40, cols: 8, filas: 5, aspecto: '384 / 279', pies: 97 },
+    n_corre: { src: 'img/ardilla2/corre.webp', n: 19, cols: 8, filas: 3, aspecto: '384 / 279', pies: 97 },
+    n_lanza: { src: 'img/ardilla2/lanza.webp', n: 65, cols: 8, filas: 9, aspecto: '384 / 279', pies: 97 },
+    n_salta: { src: 'img/ardilla2/salta.webp', n: 40, cols: 8, filas: 5, aspecto: '384 / 279', pies: 97 } };
+  function ida(n) { var r = []; for (var i = 0; i < n; i++) r.push(i); for (i = n - 2; i > 0; i--) r.push(i); return r; }
+  var ANIMS = {
+    'JUEGO · Reposo (40, ida y vuelta)': { hoja: 'n_reposo', cuadros: ida(40), fps: 24 },
+    'JUEGO · Carrera (19)': { hoja: 'n_corre', cuadros: range(0, 19), fps: 26 },
+    'JUEGO · Lanzar bellota (65)': { hoja: 'n_lanza', cuadros: range(0, 65), fps: 44 },
+    'JUEGO · Agacharse y aterrizar (40)': { hoja: 'n_salta', cuadros: range(0, 40), fps: 30 },
+    'Reposo nuevo (video, 40 cuadros ida y vuelta)': { hoja: 'reposo40', cuadros: ida(40), fps: 24 },
+    'Correr (16 cuadros)': { hoja: 'corre16', cuadros: range(0, 16), fps: 18 },
+    'Frenar y sentarse': { hoja: 'frena4', cuadros: [0, 1, 2, 3], fps: 10, unaVez: true },
+    'Reposo (sentada)': { hoja: 'frena4', cuadros: [3], fps: 1 },
+    'Trepar (8 cuadros)': { hoja: 'trepa16', cuadros: [0, 12, 1, 13, 2, 14, 3, 15], fps: 14 },
+    'Salto (4 cuadros)': { hoja: 'trepa16', cuadros: [4, 5, 6, 7], fps: 10 },
+    'Llega': { hoja: 'trepa16', cuadros: [8], fps: 1 },
+    'Festeja': { hoja: 'trepa16', cuadros: [9], fps: 1 },
+    'Chisme': { hoja: 'trepa16', cuadros: [10], fps: 1 },
+    'Susto': { hoja: 'trepa16', cuadros: [11], fps: 1 }
+  };
+  function range(a, b) { var r = []; for (var i = a; i < b; i++) r.push(i); return r; }
+  var $ = function (id) { return document.getElementById(id); };
+  // precarga
+  Object.keys(HOJAS).forEach(function (k) { var i = new Image(); i.src = HOJAS[k].src; });
+  var sel = $('anim');
+  Object.keys(ANIMS).forEach(function (k) { var o = document.createElement('option'); o.textContent = k; sel.appendChild(o); });
+  var st = { anim: ANIMS[sel.value], k: 0, play: true, fps: 12, acc: 0, mover: false, x: 0, recorrido: 0, ancla: 91, tam: 260 };
+  function ponerAnim() {
+    st.anim = ANIMS[sel.value]; st.k = 0; st.fps = st.anim.fps; $('vel').value = st.fps; $('velTxt').textContent = st.fps;
+    var h = HOJAS[st.anim.hoja];
+    $('img').src = h.src; $('imgF').src = h.src;
+    var cols = h.cols || h.n, filas = h.filas || 1;
+    [$('img'), $('imgF')].forEach(function (im) { im.style.width = (cols * 100) + '%'; im.style.height = (filas * 100) + '%'; });
+    $('pj').style.aspectRatio = h.aspecto || '441 / 362';
+    st.ancla = h.pies || 91; $('anclaY').value = st.ancla; $('anclaTxt').textContent = st.ancla;
+    pintar();
+  }
+  function cuadro(el, n) { var h = HOJAS[st.anim.hoja], cols = h.cols || h.n, filas = h.filas || 1; el.style.transform = 'translate(' + (-(n % cols) * 100 / cols) + '%,' + (-Math.floor(n / cols) * 100 / filas) + '%)'; }
+  function pintar() {
+    var c = st.anim.cuadros, n = c[st.k % c.length], pn = c[(st.k - 1 + c.length) % c.length];
+    cuadro($('img'), n); cuadro($('imgF'), pn);
+    $('cuadroTxt').textContent = 'cuadro ' + (st.k % c.length) + ' de ' + c.length + ' (hoja #' + n + ')';
+    var esc = $('escena').getBoundingClientRect(), pj = $('pj');
+    var cx = st.mover ? st.x : esc.width / 2, cy = esc.height * 0.62;
+    pj.style.width = st.tam + 'px'; pj.style.left = cx + 'px'; pj.style.top = cy + 'px';
+    pj.style.transform = 'translate(-50%,-' + st.ancla + '%)';
+    $('ancla').style.left = cx + 'px'; $('ancla').style.top = cy + 'px';
+    $('suelo').style.top = cy + 'px';
+  }
+  sel.onchange = ponerAnim;
+  $('play').onclick = function () { st.play = !st.play; this.classList.toggle('on', st.play); this.textContent = st.play ? '▶ Play' : '❚❚ Pausa'; };
+  $('prev').onclick = function () { st.play = false; $('play').classList.remove('on'); st.k = (st.k - 1 + st.anim.cuadros.length) % st.anim.cuadros.length; pintar(); };
+  $('next').onclick = function () { st.play = false; $('play').classList.remove('on'); st.k++; pintar(); };
+  $('vel').oninput = function () { st.fps = +this.value; $('velTxt').textContent = st.fps; };
+  $('tam').oninput = function () { st.tam = +this.value; $('tamTxt').textContent = st.tam; pintar(); };
+  $('anclaY').oninput = function () { st.ancla = +this.value; $('anclaTxt').textContent = st.ancla; pintar(); };
+  $('zanc').oninput = function () { $('zancTxt').textContent = this.value; };
+  function toggle(id, fn) { $(id).onclick = function () { var on = !this.classList.contains('on'); this.classList.toggle('on', on); fn(on); }; }
+  toggle('bAncla', function (on) { $('ancla').hidden = !on; });
+  toggle('bSuelo', function (on) { $('suelo').hidden = !on; });
+  toggle('bFantasma', function (on) { $('hojaF').hidden = !on; });
+  toggle('bCamino', function (on) { $('camino').innerHTML = on ? '<path d="M40 ' + ($('escena').clientHeight * 0.62) + ' H' + ($('escena').clientWidth - 40) + '" stroke="#3ff5d4" stroke-dasharray="6 6" fill="none"/>' : ''; });
+  toggle('bMover', function (on) { st.mover = on; st.x = 60; st.recorrido = 0; if (on && st.anim.hoja !== 'n_corre') { sel.value = 'JUEGO · Carrera (19)'; ponerAnim(); } if (on) $('zanc').value = 11.5, $('zancTxt').textContent = '11.5'; pintar(); });
+  document.querySelectorAll('[data-f]').forEach(function (b) { b.onclick = function () { document.querySelectorAll('[data-f]').forEach(function (o) { o.classList.toggle('on', o === b); }); $('escena').className = b.dataset.f === 'liso' ? '' : b.dataset.f; }; });
+  document.querySelectorAll('[data-p]').forEach(function (b) { b.onclick = function () {
+    document.querySelectorAll('[data-p]').forEach(function (o) { o.classList.toggle('on', o === b); });
+    var e = $('escena'); if (b.dataset.p === 'libre') { e.style.cssText = ''; } else { var wh = b.dataset.p.split('x'); e.style.cssText = 'width:' + wh[0] + 'px;height:' + wh[1] + 'px;inset:auto;left:20px;top:20px;outline:2px solid #ffd45c'; }
+    pintar(); }; });
+  // bucle con deltaTime: el cuadro avanza por tiempo o, al correr, por distancia recorrida (las patas no resbalan)
+  var t0 = performance.now(), fpsN = 0, fpsT = t0;
+  function bucle(t) {
+    var dt = Math.min(50, t - t0); t0 = t;
+    if (st.play) {
+      if (st.mover) {
+        var esc = $('escena').clientWidth, vel = 380 * st.tam / 118 / 1000; // px por ms, escalado al tamaño
+        st.x += vel * dt; st.recorrido += vel * dt;
+        var zanc = +$('zanc').value * st.tam / 118;
+        while (st.recorrido > zanc) { st.recorrido -= zanc; st.k++; }
+        if (st.x > esc + st.tam) st.x = -st.tam / 2;
+      } else {
+        st.acc += dt;
+        var paso = 1000 / st.fps;
+        while (st.acc > paso) { st.acc -= paso; if (st.anim.unaVez && st.k >= st.anim.cuadros.length - 1) { st.k = 0; } else st.k++; }
+      }
+      pintar();
+    }
+    fpsN++; if (t - fpsT > 500) { $('fps').textContent = Math.round(fpsN * 1000 / (t - fpsT)) + ' fps'; fpsN = 0; fpsT = t; }
+    requestAnimationFrame(bucle);
+  }
+  ponerAnim(); requestAnimationFrame(bucle);
+  addEventListener('resize', pintar);
+})();
+</script>
+</body>
+</html>
