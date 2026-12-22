@@ -9,7 +9,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var tablero = $('tablero');
 
-  var est = { saldo: 1000, iApuesta: 2, ocupado: false, rapido: false, neto: 0, inicio: Date.now(), ultimoAviso: Date.now() };
+  var est = { saldo: 1000, iApuesta: 2, auto: 0, ocupado: false, rapido: false, neto: 0, inicio: Date.now(), ultimoAviso: Date.now() };
   // La subida de Ratatoskr se guarda aparte para cada apuesta (así no se arrastra de una apuesta chica a una grande)
   var subidas = {};
   try { subidas = JSON.parse(localStorage.getItem('ratatoskr-subidas') || '{}'); } catch (e) { subidas = {}; }
@@ -346,6 +346,12 @@
     $('saldo').textContent = dinero(est.saldo);
     $('apuesta').textContent = dinero(apuesta());
     if (!est.ocupado && (!vista || vista.k !== est.iApuesta)) { var s0 = subida(); vista = { k: est.iApuesta, mundo: s0.mundo, savia: s0.savia }; Subida.poner(vista); pintarMochila(); }
+    $('apuestaSel').textContent = dinero(apuesta());
+    $('btnApuesta').disabled = est.ocupado || est.auto > 0;
+    document.querySelectorAll('#listaApuestas button').forEach(function (b, i) { b.classList.toggle('activa', i === est.iApuesta); b.disabled = est.ocupado; });
+    $('btnAuto').setAttribute('aria-pressed', est.auto > 0);
+    $('btnAuto').classList.toggle('activo', est.auto > 0);
+    $('autoN').hidden = !(est.auto > 0); $('autoN').textContent = est.auto;
     $('menos').disabled = est.ocupado || est.iApuesta === 0;
     $('mas').disabled = est.ocupado || est.iApuesta === APUESTAS.length - 1;
     $('girar').disabled = est.ocupado;
@@ -949,9 +955,11 @@
   }
 
   // ---------- Jugar ----------
-  async function girar() {
+  async function girar(desdeAuto) {
+    if (desdeAuto !== true && est.auto > 0) { est.auto = 0; refrescar(); return; }
     if (est.ocupado) return;
     if (est.saldo < apuesta() - 1e-9) {
+      est.auto = 0;
       $('cartel').hidden = false;
       $('cartel').innerHTML = '<h2>Sin créditos</h2><p>Es una demo: podés recargar créditos de juego gratis.</p><p><button class="btn-ok" id="recargar">Recargar 1.000</button></p>';
       $('recargar').onclick = function () { est.saldo = 1000; $('cartel').hidden = true; refrescar(); };
@@ -987,9 +995,14 @@
     if (j.premio >= 20) {
       await cartel('<h2>' + (j.tope ? '¡Premio máximo!' : j.premio >= 100 ? '¡Épico!' : '¡Gran premio!') + '</h2><p>' + dinero(j.premio * apuesta()) + '</p>', 2200);
     }
+    // giro automático: se corta con las tiradas gratis o con un premio grande
+    if (est.auto > 0 && (j.bono || j.premio >= 100)) est.auto = 0;
     est.ocupado = false; refrescar();
     setTimeout(function () { if (!est.ocupado) comboReset(); }, 1500);
     avisoTiempo();
+    if (est.auto > 0 && !document.querySelector('dialog[open]')) {
+      setTimeout(function () { if (est.auto > 0 && !est.ocupado) { est.auto--; refrescar(); girar(true); } }, est.rapido ? 250 : 500);
+    }
   }
 
   async function verBono() {
@@ -1057,6 +1070,31 @@
     document.documentElement.style.setProperty('--vel', est.rapido ? 0.45 : 1);
   });
   $('btnInfo').addEventListener('click', function () { $('modalInfo').showModal(); });
+  $('btnInfo2').addEventListener('click', function () { $('modalInfo').showModal(); });
+  // selectores de la barra (apuesta y giro automático): se abren arriba del botón y se cierran tocando afuera
+  function abrir(id, si) {
+    ['selectorApuesta', 'selectorAuto'].forEach(function (s) { $(s).hidden = s === id ? !si : true; });
+    $('btnApuesta').setAttribute('aria-expanded', !$('selectorApuesta').hidden);
+  }
+  $('listaApuestas').innerHTML = APUESTAS.map(function (a, i) { return '<button type="button" data-i="' + i + '">' + dinero(a) + '</button>'; }).join('');
+  $('listaApuestas').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b || est.ocupado) return;
+    est.iApuesta = +b.dataset.i; refrescar(); abrir(null);
+  });
+  $('btnApuesta').addEventListener('click', function (e) { e.stopPropagation(); abrir('selectorApuesta', $('selectorApuesta').hidden); });
+  $('btnAuto').addEventListener('click', function (e) {
+    e.stopPropagation();
+    if (est.auto > 0) { est.auto = 0; refrescar(); return; }
+    abrir('selectorAuto', $('selectorAuto').hidden);
+  });
+  $('selectorAuto').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-n]'); if (!b) return;
+    e.stopPropagation(); abrir(null);
+    est.auto = +b.dataset.n - 1; refrescar();
+    girar(true);
+  });
+  document.querySelectorAll('.selector').forEach(function (s) { s.addEventListener('click', function (e) { e.stopPropagation(); }); });
+  document.addEventListener('click', function () { abrir(null); });
   $('btnDemoBono').addEventListener('click', verBono);
   $('lnkResp').addEventListener('click', function (e) { e.preventDefault(); $('modalResp').showModal(); });
   document.addEventListener('keydown', function (e) {

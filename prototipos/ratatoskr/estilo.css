@@ -916,3 +916,76 @@ body.mundo-muspelheim .marco, body.mundo-svartalfheim .marco { animation: sacude
 .mundo::before { content: ''; position: absolute; inset: 0; z-index: 3; pointer-events: none;
   background: radial-gradient(ellipse 75% 70% at 50% 46%, transparent 55%, #05100fcc 100%); }
 .escena { min-height: 0; }
+
+/* ---------- Botonera: madera, oro y runas ---------- */
+.barra { position: relative; z-index: 30; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  width: min(100%, 1180px); margin: 0 auto; padding: 6px 150px 6px 18px; min-height: 84px; }
+.barra-izq, .barra-der { display: flex; align-items: center; gap: 12px; }
+.bt { position: relative; width: 58px; height: 58px; border-radius: 50%; flex: none; cursor: pointer; color: #ffe39a;
+  border: 3px solid #d9a441; padding: 0; display: grid; place-items: center;
+  background: radial-gradient(circle at 50% 35%, #7a4a22 0%, #4a2a12 55%, #2a170a 100%);
+  box-shadow: inset 0 2px 0 #ffffff26, inset 0 -4px 8px #0008, 0 0 0 2px #3a220d, 0 6px 12px #000a;
+  transition: transform .12s, filter .2s, box-shadow .2s; }
+.bt::before { content: ''; position: absolute; inset: 4px; border-radius: 50%; border: 1px dashed #ffd45c55; pointer-events: none; }
+.bt svg { width: 28px; height: 28px; filter: drop-shadow(0 2px 1px #000a); }
+.bt:hover:not(:disabled) { filter: brightness(1.15); box-shadow: inset 0 2px 0 #ffffff26, inset 0 -4px 8px #0008, 0 0 0 2px #3a220d, 0 0 16px #ffd45c88, 0 6px 12px #000a; }
+.bt:active:not(:disabled) { transform: translateY(2px) scale(.96); }
+.bt:disabled { filter: grayscale(.6) brightness(.6); cursor: default; }
+.bt[aria-pressed="true"], .bt.activo { color: #062a24; border-color: #3ff5d4;
+  background: radial-gradient(circle at 50% 35%, #b8fff4 0%, #3ff5d4 45%, #11806f 100%); box-shadow: 0 0 0 2px #0a3b33, 0 0 22px #3ff5d4aa, 0 6px 12px #000a; }
+.bt[aria-pressed="true"] svg { filter: none; }
+.bt.rapido { filter: none; }
+.bt:focus-visible, .girar:focus-visible { outline: 3px solid #3ff5d4; outline-offset: 3px; }
+.auto-n { position: absolute; right: -6px; top: -6px; min-width: 24px; height: 24px; padding: 0 5px; border-radius: 12px;
+  background: #ffd45c; color: #2a170a; font: 900 12px/24px 'Nunito', sans-serif; box-shadow: 0 2px 4px #000a; }
+.textos { display: flex; flex-direction: column; gap: 2px; font: 900 15px 'Nunito', sans-serif; color: #fff; text-shadow: 0 2px 3px #000, 0 0 8px #000; white-space: nowrap; }
+.textos small { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: #ffd45c; }
+.barra .girar { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 128px; height: 128px; border-radius: 50%; cursor: pointer;
+  border: 0; padding: 0; color: #fff3c4; display: grid; place-items: center;
+  background: radial-gradient(circle at 50% 38%, #8a5426 0%, #5a3412 50%, #2e1a08 100%);
+  box-shadow: 0 0 0 5px #d9a441, 0 0 0 9px #3a220d, 0 0 26px #ffd45c66, 0 10px 22px #000c, inset 0 4px 0 #ffffff22, inset 0 -10px 18px #0009;
+  transition: transform .15s, filter .2s, box-shadow .3s; }
+.barra .girar svg { width: 66%; height: 66%; filter: drop-shadow(0 3px 2px #000a); }
+.girar-aro { position: absolute; inset: 7px; border-radius: 50%; border: 2px solid #ffd45c66;
+  background: repeating-conic-gradient(from 0deg, #ffd45c33 0 6deg, transparent 6deg 30deg);
+  -webkit-mask: radial-gradient(closest-side, transparent 82%, #000 84%); mask: radial-gradient(closest-side, transparent 82%, #000 84%); }
+.barra .girar:hover:not(:disabled) { filter: brightness(1.12); box-shadow: 0 0 0 5px #ffd45c, 0 0 0 9px #3a220d, 0 0 40px #ffd45caa, 0 10px 22px #000c, inset 0 4px 0 #ffffff22, inset 0 -10px 18px #0009; }
+.barra .girar:active:not(:disabled) { transform: translateY(-50%) scale(.95); }
+.barra .girar:disabled { filter: grayscale(.5) brightness(.75); }
+.barra .girar.gira svg { animation: rota .9s linear infinite; }
+.barra .girar.gira .girar-aro { animation: rota 3s linear infinite reverse; }
+/* selectores */
+.bt-apuesta-w, .bt-auto-w { position: relative; }
+.selector { position: absolute; bottom: calc(100% + 12px); left: 50%; transform: translateX(-50%); z-index: 50; min-width: 220px;
+  display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px 14px; border-radius: 16px;
+  background: radial-gradient(circle at 50% 0%, #4a2a12f5, #1d1009f5); border: 2px solid #d9a441; box-shadow: 0 10px 24px #000c;
+  animation: sel-entra .18s ease-out; }
+@keyframes sel-entra { from { opacity: 0; transform: translateX(-50%) translateY(8px); } }
+.selector small { font: 900 12px 'Nunito', sans-serif; letter-spacing: .1em; text-transform: uppercase; color: #ffd45c; }
+.selector em { font: 700 11px/1.3 'Nunito', sans-serif; font-style: normal; color: #f3e6c8; opacity: .8; text-align: center; max-width: 210px; }
+.selector-fila { display: flex; align-items: center; gap: 12px; }
+.selector-fila b { font: 900 22px 'Nunito', sans-serif; color: #fff; min-width: 80px; text-align: center; }
+.selector-fila button { width: 34px; height: 34px; border-radius: 50%; border: 2px solid #d9a441; background: #2a170a; color: #ffe39a; font: 900 18px sans-serif; cursor: pointer; }
+.selector-fila button:disabled { opacity: .35; }
+.selector-lista { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.selector-lista button { padding: 7px 4px; border-radius: 10px; border: 1.5px solid #d9a44188; background: #2a170acc; color: #fff; font: 800 13px 'Nunito', sans-serif; cursor: pointer; }
+.selector-lista button:hover { border-color: #ffd45c; }
+.selector-lista button.activa { background: #ffd45c; color: #2a170a; border-color: #ffd45c; }
+.selector-lista button:disabled { opacity: .4; }
+@media (max-width: 700px) {
+  .barra { flex-wrap: nowrap; padding: 4px 6px 4px 6px; gap: 4px; min-height: 92px; justify-content: space-between; }
+  .barra-izq, .barra-der { gap: 6px; }
+  .barra-izq { order: 1; } .barra .girar { order: 2; } .barra-der { order: 3; }
+  .barra .girar { position: relative; right: auto; top: auto; transform: none; width: 84px; height: 84px; margin: 0 2px; }
+  .barra .girar:active:not(:disabled) { transform: scale(.95); }
+  .bt { width: 42px; height: 42px; border-width: 2px; }
+  .bt svg { width: 21px; height: 21px; }
+  .textos { font-size: 12px; } .textos small { font-size: 9px; }
+  .barra-izq .textos, .barra-der .textos { position: absolute; bottom: -2px; }
+  .barra-izq .textos { left: 8px; flex-direction: row; gap: 10px; }
+  .barra-der .textos { right: 8px; }
+  .barra { padding-bottom: 22px; }
+  .selector { left: 0; transform: none; }
+  .bt-auto-w .selector { left: auto; right: 0; }
+  @keyframes sel-entra { from { opacity: 0; transform: translateY(8px); } }
+}

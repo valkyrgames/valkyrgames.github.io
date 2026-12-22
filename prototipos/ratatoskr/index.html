@@ -36,7 +36,7 @@
     <h1><img src="img/logo.webp" alt="Ratatoskr y los 9 Reinos"></h1>
     <div class="acciones">
       <span class="demo">DEMO</span>
-      <button class="btn-icono" id="btnInfo" type="button" aria-label="Reglas y pagos">?</button>
+      <button class="btn-icono" id="btnInfo" type="button" aria-label="Reglas y pagos" hidden>?</button>
     </div>
   </header>
 
@@ -76,21 +76,38 @@
     <span>Ganado <b id="bonoTotal">0,00</b></span>
   </section>
 
-  <section class="controles">
-    <div class="dato"><small>Saldo</small><b id="saldo">1.000,00</b></div>
-    <div class="dato">
-      <small>Apuesta</small>
-      <div class="apuesta-ctl">
-        <button type="button" id="menos" aria-label="Bajar apuesta">−</button>
-        <b id="apuesta">1,00</b>
-        <button type="button" id="mas" aria-label="Subir apuesta">+</button>
+  <section class="controles barra" id="barra">
+    <div class="barra-izq">
+      <button class="bt bt-info" id="btnInfo2" type="button" aria-label="Información y reglas"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="6.5" r="1.8" fill="currentColor"/><path d="M10 10.5h3v7.5h1.8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <div class="bt-apuesta-w">
+        <button class="bt bt-monedas" id="btnApuesta" type="button" aria-label="Cambiar la apuesta" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6.5" rx="7" ry="2.8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 6.5v4c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-4M5 10.5v4c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-4M5 14.5v3.5c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-3.5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+        <div class="selector" id="selectorApuesta" hidden>
+          <small>Apuesta</small>
+          <div class="selector-fila"><button type="button" id="menos" aria-label="Bajar apuesta">−</button><b id="apuestaSel">1,00</b><button type="button" id="mas" aria-label="Subir apuesta">+</button></div>
+          <div class="selector-lista" id="listaApuestas"></div>
+        </div>
+      </div>
+      <div class="textos">
+        <span><small>Apuesta</small> <b id="apuesta">1,00</b></span>
+        <span><small>Saldo</small> <b id="saldo">1.000,00</b></span>
       </div>
     </div>
+    <div class="barra-der">
+      <div class="textos"><span><small>Premio</small> <b id="premio">0,00</b></span></div>
+      <div class="bt-auto-w">
+        <button class="bt bt-auto" id="btnAuto" type="button" aria-label="Giro automático" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 1-8 5.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M2.6 4.6 4 9.4l4.7-1.3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 8.3v7.4l6-3.7z" fill="currentColor"/></svg><span class="auto-n" id="autoN" hidden>0</span></button>
+        <div class="selector" id="selectorAuto" hidden>
+          <small>Giros automáticos</small>
+          <div class="selector-lista"><button type="button" data-n="10">10</button><button type="button" data-n="25">25</button><button type="button" data-n="50">50</button><button type="button" data-n="100">100</button></div>
+          <em>Se corta si entrás a tiradas gratis, si ganás 100 veces la apuesta o si no te alcanza el saldo.</em>
+        </div>
+      </div>
+      <button class="bt bt-turbo rapido" id="rapido" type="button" aria-pressed="false" aria-label="Turbo: animaciones rápidas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6.2z" fill="currentColor"/></svg></button>
+    </div>
     <button class="girar" id="girar" type="button" aria-label="Girar">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a8 8 0 1 1-7.4 5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M2 4l3 5.5L10 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="girar-aro"></span>
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 7a17 17 0 0 1 15.6 10.3" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round"/><path d="m41.5 10.5-1.6 7.6-7.4-2.4" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 41A17 17 0 0 1 8.4 30.7" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round"/><path d="m6.5 37.5 1.6-7.6 7.4 2.4" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 17.5c-3.6 0-6 2.6-6 6.3 0 4.4 3 7.7 6 9.7 3-2 6-5.3 6-9.7 0-3.7-2.4-6.3-6-6.3z" fill="currentColor"/><path d="M17.3 21.3c1.8-2.9 4-3.8 6.7-3.8s4.9.9 6.7 3.8c-4.3-1-9.1-1-13.4 0z" fill="#5a3412"/></svg>
     </button>
-    <div class="dato"><small>Premio</small><b id="premio">0,00</b></div>
-    <button class="rapido" id="rapido" type="button" aria-pressed="false" aria-label="Animaciones rápidas">⚡</button>
   </section>
 
   <footer class="pie">
