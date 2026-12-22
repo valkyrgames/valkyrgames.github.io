@@ -21,7 +21,6 @@
   var IMAGENES = ['rubi', 'zafiro', 'esmeralda', 'amatista', 'escudo', 'hacha', 'yelmo', 'cuerno', 'anillo', 'runa', 'manzana', 'bellota'];
 
   // ---- Matemática (ver MATEMATICA.md) ----
-  var YELMO_MAX = 7; // el chisme solo toca gemas y objetos (no Draupnir, runas ni manzanas)
 
   var CFG = {
     // Pesos de aparición por casilla (índice = símbolo). La runa solo cae en el llenado inicial.
@@ -45,26 +44,28 @@
     dragonCascadas: 2,        // bono: con 2 cascadas en una tirada el dragón muerde y abre una fila para todo el bono
     aguilaProb: 0.22,
     ramaProb: 0.4,            // juego base: cuando el árbol crece, probabilidad de que sea de costado (Ratatoskr roe una rama)
-    chismeProb: 0.10,         // juego base: probabilidad de que Ratatoskr cuente un chisme al arrancar la tirada
-    chismeAguila: 0.55,       // de esos chismes, cuántos ofenden al águila (si no, al dragón)         // bono: probabilidad de que el águila chille en una tirada con manzanas (las duplica)
-    escalaBase: 0.418,               // perilla solo del juego base (para equilibrar la mochila)
-    escalaTotal: 0.743,          // perilla final de RTP: multiplica todos los pagos
-    // La mochila de Ratatoskr: en cada giro del juego base tira bellotas comodín (y en el nivel 5 una manzana).
-    // Cada cascada en la que una bellota ayuda a ganar suma un pergamino; con los pergaminos sube de nivel.
-    mochila: [null,
-      { bellotas: 1, mult: [[1, 1]] },
-      { bellotas: 1, mult: [[1, 55], [2, 45]] },
-      { bellotas: 1, mult: [[2, 60], [3, 40]] },
-      { bellotas: 2, mult: [[1, 50], [2, 35], [3, 15]] },
-      { bellotas: 2, mult: [[2, 50], [3, 35], [5, 15]] }
+    escalaBase: 0.702,               // perilla solo del juego base (para equilibrar la subida)
+    escalaTotal: 0.484,          // perilla final de RTP: multiplica todos los pagos
+    // Ratatoskr tira una bellota comodín (x1) en cada giro del juego base
+    bellotasPorGiro: 1,
+    minimoConBellota: 7,      // la bellota solo ayuda a un símbolo que ya tiene al menos 7 en la grilla
+    // La subida de Ratatoskr: cada símbolo que gana le da savia al árbol. Con 25 de savia la ardilla
+    // sube al mundo siguiente y pasa lo de ese mundo, en ese mismo giro. Son 9 mundos; Asgard da tiradas gratis.
+    saviaPorMundo: 25,
+    probGota: 0.25,           // chance de que un símbolo del juego base traiga gota de savia
+    mundos: [
+      { id: 'helheim', nombre: 'Helheim', efecto: 'Hel se lleva todas las gemas de un color' },
+      { id: 'niflheim', nombre: 'Niflheim', efecto: 'La escarcha copia el símbolo que más hay en 6 casillas' },
+      { id: 'muspelheim', nombre: 'Muspelheim', efecto: 'El dragón quema la fila de abajo y una gema' },
+      { id: 'svartalfheim', nombre: 'Svartalfheim', efecto: 'Los enanos forjan 3 bellotas x2' },
+      { id: 'jotunheim', nombre: 'Jötunheim', efecto: 'El gigante llena una columna con un mismo símbolo' },
+      { id: 'midgard', nombre: 'Midgard', efecto: 'El águila convierte un símbolo en otro' },
+      { id: 'vanaheim', nombre: 'Vanaheim', efecto: 'Iðunn deja caer 2 manzanas' },
+      { id: 'alfheim', nombre: 'Alfheim', efecto: 'Los elfos tiran 3 bellotas x3' },
+      { id: 'asgard', nombre: 'Asgard', efecto: '6 tiradas gratis con el multiplicador que no se pierde' }
     ],
-    minimoConBellota: 7,                // la bellota solo ayuda a un símbolo que ya tiene al menos 5 en la grilla
-    pergaminosNivel: [0, 8, 10, 12, 14],
-    tiradasNivel5: 10,                  // en el nivel 5 la mochila dura 10 giros y vuelve al nivel 1   // pergaminos para pasar del nivel i al i+1
-    mochilaBono: [0, 0, 1, 2, 3, 5],
-    // Jörmungandr: rodea el marco. Cada cascada del juego base le prende un tramo; con todos prendidos,
-    // en el giro siguiente se muerde la cola y escupe bellotas con multiplicador además de las de la mochila.
-    serpiente: { tramos: 18, bellotas: 2, mult: [[2, 50], [3, 35], [5, 15]] },    // multiplicador con el que arranca Ratatoskr en el bono según el nivel
+    asgardTiradas: 6,
+    asgardMult: 0,
     premioMaximo: 5000,
     maxPasos: 200
   };
@@ -85,10 +86,13 @@
   // Una casilla: { s: símbolo, v: valor si es manzana }
   function nueva(pesos, rng) {
     var s = elegir(pesos, rng);
-    return s === MANZANA ? { s: s, v: valorManzana(rng, pesos === CFG.pesosBono || pesos.bono) } : { s: s };
+    if (s === MANZANA) return { s: s, v: valorManzana(rng, pesos === CFG.pesosBono || pesos.bono) };
+    // en el juego base algunos símbolos traen una gota de savia: si ganan, la savia sube al árbol
+    if (s <= ANILLO && pesos !== CFG.pesosBono && !pesos.bono && rng() < CFG.probGota) return { s: s, gota: 1 };
+    return { s: s };
   }
 
-  function copiar(g) { return g.map(function (f) { return f.map(function (c) { return c ? { s: c.s, v: c.v, m: c.m } : null; }); }); }
+  function copiar(g) { return g.map(function (f) { return f.map(function (c) { return c ? { s: c.s, v: c.v, m: c.m, gota: c.gota } : null; }); }); }
 
   function filaNueva(pesos, rng, cols) {
     var f = [];
@@ -136,7 +140,7 @@
    * bono (opcional): { filas, mult }. En el bono las filas abiertas y el multiplicador de Ratatoskr se guardan.
    * Devuelve { eventos, premio (× apuesta), runas, filas }
    */
-  function girar(rng, bono, mochila) {
+  function girar(rng, bono, subida) {
     var enBono = !!bono;
     var pesos = enBono ? CFG.pesosBono : CFG.pesos;
     var filas = enBono ? bono.filas : FILAS_MIN;
@@ -157,53 +161,80 @@
       ev.push({ t: 'aguila', manzanas: celdasA });
     }
 
-    // Juego base: Ratatoskr cuenta un chisme y el ofendido reacciona
-    if (!enBono && rng() < CFG.chismeProb) {
-      var cnt = contar(g), presentes = [];
-      for (var q = 0; q <= YELMO_MAX; q++) if (cnt[q]) presentes.push(q);
-      if (presentes.length >= 2) {
-        if (rng() < CFG.chismeAguila) {
-          // el águila baja en picada: todos los de un tipo pasan a ser de otro tipo
-          var a = presentes[Math.floor(rng() * presentes.length)];
-          var otros = presentes.filter(function (x) { return x !== a; });
-          var de = otros[Math.floor(rng() * otros.length)], cambian = [];
-          g.forEach(function (f, rr) { f.forEach(function (c, cc) { if (c.s === de) { c.s = a; cambian.push([rr, cc]); } }); });
-          ev.push({ t: 'chisme', quien: 'aguila', de: de, a: a, celdas: cambian, grilla: copiar(g) });
-        } else {
-          // el dragón roe la raíz: se come todos los de un tipo bajo y caen nuevos
-          var bajos = presentes.filter(function (x) { return x <= 3; });
-          if (!bajos.length) bajos = presentes;
-          var come = bajos[Math.floor(rng() * bajos.length)], comidas = [];
-          g.forEach(function (f, rr) { f.forEach(function (c, cc) { if (c.s === come) { comidas.push([rr, cc]); g[rr][cc] = null; } }); });
-          ev.push({ t: 'chisme', quien: 'dragon', sim: come, celdas: comidas });
-          ev.push({ t: 'caer', desde: caer(g, pesosCaida, rng), grilla: copiar(g), maduran: [] });
-        }
-      }
+    // Juego base: Ratatoskr tira su bellota
+    var savia = 0, mundos = [], asgard = false;
+    function libres() {
+      var l = [];
+      g.forEach(function (f, rr) { f.forEach(function (c, cc) { if (c && c.s !== RUNA && c.s !== MANZANA && c.s !== COMODIN) l.push([rr, cc]); }); });
+      return l;
     }
-
-    // Juego base: Ratatoskr tira lo que tiene en la mochila
-    var pergaminos = 0;
-    if (!enBono && mochila) {
-      var nv = CFG.mochila[mochila.nivel], libres = [], items = [];
-      g.forEach(function (f, rr) { f.forEach(function (c, cc) { if (c.s !== RUNA && c.s !== MANZANA) libres.push([rr, cc]); }); });
-      var cuantos = nv.bellotas + (nv.manzana && rng() < nv.manzana ? 1 : 0);
-      for (var b = 0; b < cuantos && libres.length; b++) {
-        var p = libres.splice(Math.floor(rng() * libres.length), 1)[0];
-        var cas = b < nv.bellotas ? { s: COMODIN, m: nv.mult[elegir(nv.mult.map(function (x) { return x[1]; }), rng)][0] }
-          : { s: MANZANA, v: valorManzana(rng, false) };
-        g[p[0]][p[1]] = cas;
-        items.push({ r: p[0], c: p[1], cas: { s: cas.s, v: cas.v, m: cas.m } });
+    function poner(cuantas, mult) {
+      var l = libres(), items = [];
+      for (var b = 0; b < cuantas && l.length; b++) {
+        var p = l.splice(Math.floor(rng() * l.length), 1)[0], cas = mult === 'manzana' ? { s: MANZANA, v: valorManzana(rng, false) } : { s: COMODIN, m: mult };
+        g[p[0]][p[1]] = cas; items.push({ r: p[0], c: p[1], cas: { s: cas.s, v: cas.v, m: cas.m } });
       }
-      ev.push({ t: 'mochila', nivel: mochila.nivel, items: items, grilla: copiar(g) });
-      if (mochila.abrazo) {
-        var sp = CFG.serpiente, its = [];
-        for (var b2 = 0; b2 < sp.bellotas && libres.length; b2++) {
-          var q = libres.splice(Math.floor(rng() * libres.length), 1)[0];
-          var cs = { s: COMODIN, m: sp.mult[elegir(sp.mult.map(function (x) { return x[1]; }), rng)][0] };
-          g[q[0]][q[1]] = cs;
-          its.push({ r: q[0], c: q[1], cas: { s: cs.s, m: cs.m } });
+      return items;
+    }
+    if (!enBono && subida) {
+      ev.push({ t: 'mochila', nivel: 1, items: poner(CFG.bellotasPorGiro, 1), grilla: copiar(g) });
+    }
+    // lo que pasa al llegar a cada mundo (devuelve true si sacó casillas y hay que hacer caer)
+    function llegar(i) {
+      var cnt = contar(g), presentes = [], ev0 = { t: 'mundo', mundo: i, id: CFG.mundos[i].id, nombre: CFG.mundos[i].nombre, efecto: CFG.mundos[i].efecto, celdas: [] };
+      for (var q = 0; q <= ANILLO; q++) if (cnt[q]) presentes.push(q);
+      var masComun = presentes.slice().sort(function (x, y) { return cnt[y] - cnt[x] || y - x; })[0];
+      var gemas = presentes.filter(function (x) { return x <= AMATISTA; });
+      var quita = false;
+      if (i === 0 || i === 2) {
+        var gema = gemas.length ? gemas.sort(function (x, y) { return cnt[y] - cnt[x]; })[0] : masComun;
+        g.forEach(function (f, rr) { f.forEach(function (c, cc) {
+          if (!c) return;
+          var fondo = i === 2 && rr === g.length - 1 && c.s !== RUNA;
+          if (c.s === gema || fondo) { ev0.celdas.push([rr, cc]); g[rr][cc] = null; }
+        }); });
+        ev0.sim = gema; quita = true;
+      } else if (i === 1) {
+        var l = libres().filter(function (p) { return g[p[0]][p[1]].s !== masComun; });
+        for (var e = 0; e < 6 && l.length; e++) { var p = l.splice(Math.floor(rng() * l.length), 1)[0]; g[p[0]][p[1]] = { s: masComun }; ev0.celdas.push(p); }
+        ev0.sim = masComun;
+      } else if (i === 3) {
+        ev0.items = poner(3, 2);
+      } else if (i === 4) {
+        var col = Math.floor(rng() * g[0].length);
+        g.forEach(function (f, rr) { if (f[col].s !== RUNA && f[col].s !== MANZANA) { f[col] = { s: masComun }; ev0.celdas.push([rr, col]); } });
+        ev0.sim = masComun;
+      } else if (i === 5) {
+        var otros = presentes.filter(function (x) { return x !== masComun; });
+        if (otros.length) {
+          var de = otros[Math.floor(rng() * otros.length)];
+          g.forEach(function (f, rr) { f.forEach(function (c, cc) { if (c.s === de) { c.s = masComun; ev0.celdas.push([rr, cc]); } }); });
+          ev0.de = de; ev0.sim = masComun;
         }
-        ev.push({ t: 'serpiente', items: its, grilla: copiar(g) });
+      } else if (i === 6) {
+        ev0.items = poner(2, 'manzana');
+      } else if (i === 7) {
+        ev0.items = poner(3, 3);
+      } else if (i === 8) {
+        asgard = true;
+      }
+      ev0.grilla = copiar(g);
+      ev.push(ev0);
+      if (quita) ev.push({ t: 'caer', desde: caer(g, pesosCaida, rng), grilla: copiar(g), maduran: [] });
+      return ev0;
+    }
+    function sumarSavia(n) {
+      if (enBono || !subida) return;
+      subida.savia += n;
+      ev.push({ t: 'savia', savia: Math.min(subida.savia, CFG.saviaPorMundo), mundo: subida.mundo });
+      while (subida.savia >= CFG.saviaPorMundo && !asgard) {
+        subida.savia -= CFG.saviaPorMundo;
+        var i = subida.mundo;
+        mundos.push(i);
+        var evM = llegar(i);
+        subida.mundo = i + 1;
+        if (i === 8) { subida.mundo = 0; subida.savia = 0; }
+        evM.resto = subida.savia;
       }
     }
 
@@ -229,12 +260,13 @@
         total += v;
         detalle.push({ sim: s, cuantos: cuantos, premio: v, bellota: s === ayuda });
       });
+      var gotas = 0;
       g.forEach(function (f, rr) { f.forEach(function (c, cc) {
         if (!c) return;
+        if (c.gota && ganan.indexOf(c.s) >= 0) gotas++;
         if (c.s === COMODIN && ayuda >= 0) { comodines.push([rr, cc, c.m || 1]); celdas.push([rr, cc]); g[rr][cc] = null; }
         else if (ganan.indexOf(c.s) >= 0) { celdas.push([rr, cc]); g[rr][cc] = null; }
       }); });
-      if (comodines.length) pergaminos++;
       ganado += total;
       cascadas++;
       ev.push({ t: 'gana', detalle: detalle, celdas: celdas, premio: total, acumulado: ganado, comodines: comodines, multComodin: multC });
@@ -243,6 +275,8 @@
       var maduran = [];
       g.forEach(function (f, rr) { f.forEach(function (c, cc) { if (c && c.s === MANZANA) { c.v += CFG.maduraPorCascada; maduran.push([rr, cc, c.v]); } }); });
       ev.push({ t: 'caer', desde: caer(g, pesosCaida, rng), grilla: copiar(g), maduran: maduran });
+      // cada símbolo ganador con gota le da savia al árbol
+      sumarSavia(gotas);
 
       // el árbol crece: en el base cada 2 cascadas (para abajo con las raíces o de costado si Ratatoskr roe una rama);
       // en el bono muerde el dragón
@@ -287,12 +321,12 @@
     if (pr) ev.push({ t: 'runas', cuantas: runas, premio: pr });
     premio += pr;
 
-    return { eventos: ev, premio: premio, runas: runas, filas: g.length, pergaminos: pergaminos, cascadas: cascadas };
+    return { eventos: ev, premio: premio, runas: runas, filas: g.length, cascadas: cascadas, mundos: mundos, asgard: asgard };
   }
 
-  function bono(rng, runas, yaGanado, multInicial) {
+  function bono(rng, runas, yaGanado, multInicial, tiradasFijas) {
     var est = { filas: FILAS_MIN, mult: multInicial || 0 };
-    var inicial = CFG.tiradasRunas[Math.min(runas, 6)];
+    var inicial = tiradasFijas || CFG.tiradasRunas[Math.min(runas, 6)];
     var quedan = inicial, tiradas = [], total = 0;
     while (quedan > 0) {
       quedan--;
@@ -305,37 +339,20 @@
     return { tiradas: tiradas, premio: total, inicial: inicial };
   }
 
-  // Una jugada pagada: giro base y, si caen 4 o más runas, las tiradas gratis.
-  // mochila: { nivel, pergaminos } — se guarda aparte para cada apuesta; la jugada la actualiza.
-  function nuevaMochila() { return { nivel: 1, pergaminos: 0, turnos: 0, serpiente: 0 }; }
-  function jugada(rng, mochila) {
-    mochila = mochila || nuevaMochila();
-    var antes = mochila.nivel;
-    mochila.serpiente = mochila.serpiente || 0;
-    var serpAntes = mochila.serpiente;
-    mochila.abrazo = serpAntes >= CFG.serpiente.tramos;
-    var base = girar(rng, null, mochila);
-    mochila.serpiente = mochila.abrazo ? 0 : Math.min(CFG.serpiente.tramos, serpAntes + base.cascadas);
-    var abrazo = mochila.abrazo; delete mochila.abrazo;
-    var res = { base: base, bono: null, premio: base.premio, tope: false };
-    mochila.pergaminos += base.pergaminos;
-    while (mochila.nivel < 5 && mochila.pergaminos >= CFG.pergaminosNivel[mochila.nivel]) {
-      mochila.pergaminos -= CFG.pergaminosNivel[mochila.nivel]; mochila.nivel++;
-    }
-    if (antes === 5) {
-      mochila.turnos = (mochila.turnos || 0) + 1;
-      if (mochila.turnos >= CFG.tiradasNivel5) { mochila.nivel = 1; mochila.pergaminos = 0; mochila.turnos = 0; }
-    } else if (mochila.nivel === 5) { mochila.pergaminos = 0; mochila.turnos = 0; }
-    res.mochila = { antes: antes, nivel: mochila.nivel, pergaminos: mochila.pergaminos, sumo: base.pergaminos, turnos: mochila.turnos || 0 };
-    res.serpiente = { antes: serpAntes, ahora: mochila.serpiente, abrazo: abrazo, llena: mochila.serpiente >= CFG.serpiente.tramos };
-    if (base.runas >= 4) {
-      // la mochila se vacía en el bono: Ratatoskr arranca con multiplicador según el nivel
-      var inicial = CFG.mochilaBono[mochila.nivel];
-      res.bono = bono(rng, base.runas, base.premio, inicial);
-      res.bono.multInicial = inicial;
+  // Una jugada pagada: giro base y, si caen 4 o más runas o se llega a Asgard, las tiradas gratis.
+  // subida: { mundo (0-8), savia } — se guarda aparte para cada apuesta; la jugada la actualiza.
+  function nuevaSubida() { return { mundo: 0, savia: 0 }; }
+  function jugada(rng, subida) {
+    subida = subida || nuevaSubida();
+    var antes = { mundo: subida.mundo, savia: subida.savia };
+    var base = girar(rng, null, subida);
+    var res = { base: base, bono: null, premio: base.premio, tope: false, subida: { antes: antes, mundo: subida.mundo, savia: subida.savia, mundos: base.mundos } };
+    if (base.runas >= 4 || base.asgard) {
+      var porAsgard = base.runas < 4;
+      res.bono = bono(rng, porAsgard ? 0 : base.runas, base.premio, CFG.asgardMult * (base.asgard ? 1 : 0), porAsgard ? CFG.asgardTiradas : 0);
+      res.bono.multInicial = base.asgard ? CFG.asgardMult : 0;
+      res.bono.asgard = base.asgard;
       res.premio += res.bono.premio;
-      mochila.nivel = 1; mochila.pergaminos = 0; mochila.turnos = 0;
-      res.mochila.vacia = true;
     }
     if (res.premio >= CFG.premioMaximo) { res.premio = CFG.premioMaximo; res.tope = true; }
     return res;
@@ -344,6 +361,6 @@
   return {
     COLS: COLS, COLS_MAX: COLS_MAX, FILAS_MIN: FILAS_MIN, FILAS_MAX: FILAS_MAX, CFG: CFG, NOMBRES: NOMBRES, IMAGENES: IMAGENES,
     SIM: { RUBI: RUBI, ZAFIRO: ZAFIRO, ESMERALDA: ESMERALDA, AMATISTA: AMATISTA, ESCUDO: ESCUDO, HACHA: HACHA, YELMO: YELMO, CUERNO: CUERNO, ANILLO: ANILLO, RUNA: RUNA, MANZANA: MANZANA, COMODIN: COMODIN },
-    girar: girar, bono: bono, jugada: jugada, nuevaMochila: nuevaMochila, pagoDe: pagoDe, minimoPara: minimoPara
+    girar: girar, bono: bono, jugada: jugada, nuevaSubida: nuevaSubida, nuevaMochila: nuevaSubida, pagoDe: pagoDe, minimoPara: minimoPara
   };
 });

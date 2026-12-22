@@ -767,3 +767,140 @@ body.bono .corredora { opacity: 0; transition: opacity .4s; }
   .rb-abajo { width: 100vw; }
 }
 @media (prefers-reduced-motion: reduce) { .rb { animation: none !important; } }
+
+/* ---------- La subida: el Yggdrasil de fondo con los 9 mundos ---------- */
+.ramas-borde, .corredora, .aurora, .mundo::after { display: none !important; }
+.mundo { background: #0b1a22; }
+.escenario { position: absolute; left: 0; top: 0; width: 100vw; height: 100vh; pointer-events: none; }
+.escenario.arriba { position: fixed; z-index: 40; overflow: visible; }
+.fondo-arbol { position: absolute; inset: 0; width: 100%; height: 100%; display: block; user-select: none;
+  animation: respira-arbol 14s ease-in-out infinite alternate; transform-origin: 50% 100%; }
+@keyframes respira-arbol { to { transform: scale(1.012); } }
+/* los mundos a los que todavía no llegó están apagados */
+.velo-mundo { position: absolute; border-radius: 50%; pointer-events: none;
+  -webkit-backdrop-filter: grayscale(.85) brightness(.42) blur(1px); backdrop-filter: grayscale(.85) brightness(.42) blur(1px);
+  -webkit-mask-image: radial-gradient(closest-side, #000 72%, transparent 100%); mask-image: radial-gradient(closest-side, #000 72%, transparent 100%);
+  transition: backdrop-filter 1.4s ease, -webkit-backdrop-filter 1.4s ease; }
+.velo-mundo::after { content: ''; position: absolute; inset: 8%; border-radius: 50%; opacity: 0; transition: opacity 1s;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--c) 45%, transparent), transparent); mix-blend-mode: screen; }
+.velo-mundo.encendido { -webkit-backdrop-filter: none; backdrop-filter: none; }
+.velo-mundo.encendido::after { opacity: .25; animation: late-mundo 4s ease-in-out infinite alternate; }
+.velo-mundo.enciende::after { opacity: 1; animation: enciende-mundo 1.8s ease-out; }
+@keyframes late-mundo { to { opacity: .45; } }
+@keyframes enciende-mundo { 0% { opacity: 0; transform: scale(.4); } 25% { opacity: 1; transform: scale(1.15); } 100% { opacity: .3; transform: scale(1); } }
+.velo-mundo.proximo { -webkit-backdrop-filter: grayscale(.55) brightness(.62); backdrop-filter: grayscale(.55) brightness(.62); }
+.velo-mundo.proximo::after { opacity: .2; animation: llama-mundo 1.6s ease-in-out infinite alternate; }
+@keyframes llama-mundo { to { opacity: .55; } }
+.velo-nombre { position: absolute; left: 50%; top: 8%; transform: translateX(-50%); white-space: nowrap;
+  font: 700 clamp(10px, 1.05vw, 16px) 'Cinzel Decorative', serif; letter-spacing: .06em; color: #e9dcc0; opacity: .55;
+  text-shadow: 0 2px 4px #000, 0 0 12px #000; transition: opacity .6s, color .6s; }
+.velo-mundo.proximo .velo-nombre { opacity: .95; color: #fff3c4; }
+.velo-mundo.encendido .velo-nombre { opacity: .9; color: #fff; text-shadow: 0 2px 4px #000, 0 0 14px var(--c); }
+/* el camino de la savia hasta el próximo mundo */
+.camino-savia { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.cs-fondo { fill: none; stroke: #ffe3a0; stroke-opacity: .35; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 16; }
+.cs-savia { fill: none; stroke: #ffd45c; stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; }
+.cs-punta { fill: #fff6c8; transition: opacity .3s; }
+.escenario.casi .cs-punta { animation: punta-casi .5s ease-in-out infinite alternate; }
+@keyframes punta-casi { to { r: 14; } }
+.escenario.viajando .cs-fondo, .escenario.viajando .cs-savia, .escenario.viajando .cs-punta { opacity: 0; transition: opacity .3s; }
+/* Ratatoskr en el árbol */
+.trepadora { position: absolute; transform-origin: 50% 91%; width: 8.2%; aspect-ratio: 441 / 362; transform-origin: 50% 92%; will-change: transform, left, top;
+  transition: opacity .5s; filter: drop-shadow(0 6px 6px #000c); }
+.tr-cuerpo { position: absolute; inset: 0; transform-origin: 50% 100%; }
+.tr-corre, .tr-quieta { position: absolute; inset: 0; overflow: hidden; display: none; }
+.tr-corre img { position: absolute; left: 0; top: 0; height: 100%; width: 800%; }
+.tr-quieta img { position: absolute; left: 0; top: 0; height: 100%; width: 400%; }
+.tr-trepa { position: absolute; inset: 0; overflow: hidden; display: none; }
+.tr-trepa img { position: absolute; left: 0; top: 0; height: 100%; width: 1200%; }
+.trepadora.sentada .tr-quieta, .trepadora.corriendo .tr-corre { display: block; }
+.trepadora.trepando .tr-trepa, .trepadora.aire .tr-trepa, .trepadora.reacciona .tr-trepa { display: block; }
+.trepadora.reacciona .tr-quieta { display: none; }
+.trepadora.sentada .tr-cuerpo { animation: respira-tr 1.8s ease-in-out infinite; }
+@keyframes respira-tr { 50% { transform: scale(1.02, .975); } }
+.trepadora.corriendo .tr-cuerpo { animation: galope .24s ease-in-out infinite alternate; }
+.trepadora.trepando .tr-cuerpo { animation: trepa-tr .3s ease-in-out infinite alternate; }
+@keyframes trepa-tr { to { transform: translateX(3%) rotate(2deg); } }
+.trepadora.festeja .tr-cuerpo { animation: brinca-tr .42s cubic-bezier(.3,1.6,.5,1) 3 alternate; }
+@keyframes brinca-tr { to { transform: translateY(-22%) rotate(-4deg); } }
+.trepadora.lanza .tr-cuerpo { animation: lanza-tr .35s ease-out; }
+@keyframes lanza-tr { 40% { transform: rotate(-10deg) translateY(-8%); } }
+.trepadora.preparada .tr-cuerpo { animation: agacha-tr .28s ease-in; }
+@keyframes agacha-tr { to { transform: scale(1.08, .86); } }
+.trepadora.desvanece { opacity: 0; }
+.trepadora.aparece { animation: aparece-tr .6s ease-out; }
+@keyframes aparece-tr { from { opacity: 0; transform: translate(-50%,-91%) scale(.5); } }
+/* panel de la subida */
+.subida-hud { --c: #ffd45c; }
+.subida-hud b { font-family: 'Cinzel Decorative', serif; font-size: 16px; color: #fff; text-shadow: 0 0 10px var(--c), 0 2px 0 #000; }
+.subida-hud .mochila-barra { height: 9px; box-shadow: inset 0 0 0 1px #ffd45c55; }
+.subida-hud .mochila-barra i { background: linear-gradient(90deg, #c98a1e, #ffd45c, #fff3b0); box-shadow: 0 0 10px #ffd45c; }
+.subida-hud em.paso { font-size: 10px; opacity: .75; letter-spacing: .05em; }
+.subida-hud.llena .mochila-barra i { animation: barra-casi .5s ease-in-out infinite alternate; }
+@keyframes barra-casi { to { filter: brightness(1.5); } }
+.subida-hud.late { animation: late-hud .4s ease-out; }
+@keyframes late-hud { 40% { transform: scale(1.06); } }
+.gota-ico, .ficha .gota { display: inline-block; width: 12px; height: 16px; border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
+  background: radial-gradient(circle at 35% 62%, #fff8d0, #ffd45c 45%, #c98a1e); box-shadow: 0 0 8px #ffd45c, 0 1px 2px #000a; clip-path: polygon(50% 0, 82% 40%, 100% 70%, 85% 95%, 50% 100%, 15% 95%, 0 70%, 18% 40%); }
+.ficha .gota { position: absolute; right: 6%; top: 5%; width: calc(var(--cell) * .2); height: calc(var(--cell) * .27); z-index: 2; animation: gota-brilla 1.6s ease-in-out infinite alternate; }
+@keyframes gota-brilla { to { filter: brightness(1.35); transform: translateY(-6%); } }
+.ficha.chau .gota { animation: gota-sube .4s ease-in forwards; }
+@keyframes gota-sube { to { transform: translateY(-260%) scale(1.6); opacity: 0; } }
+/* algo vuela desde el árbol */
+.vuela-arbol { position: fixed; left: 0; top: 0; z-index: 45; pointer-events: none; filter: drop-shadow(0 0 10px #ffd45c) drop-shadow(0 4px 4px #000a); }
+/* cartel al llegar a un mundo */
+.llega-mundo { position: absolute; left: 50%; top: 42%; z-index: 26; transform: translate(-50%, -50%); pointer-events: none; text-align: center;
+  display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 14px 26px; border-radius: 16px; min-width: 60%;
+  background: radial-gradient(ellipse at center, #0b1a22ee, #0b1a22aa 70%, transparent); animation: llega-entra .55s cubic-bezier(.3,1.5,.5,1); }
+.llega-mundo small { font: 800 12px 'Nunito', sans-serif; letter-spacing: .18em; text-transform: uppercase; color: #ffe3a0; }
+.llega-mundo b { font: 900 clamp(26px, calc(var(--cell) * .62), 52px) 'Cinzel Decorative', serif; color: #fff; text-shadow: 0 0 22px var(--c), 0 0 6px var(--c), 0 3px 0 #000; }
+.llega-mundo em { font: 800 clamp(13px, calc(var(--cell) * .22), 18px) 'Nunito', sans-serif; font-style: normal; color: #fff3d6; }
+.llega-mundo.sale { animation: llega-sale .45s ease-in forwards; }
+@keyframes llega-entra { from { transform: translate(-50%, -50%) scale(.3); opacity: 0; } }
+@keyframes llega-sale { to { transform: translate(-50%, -60%) scale(1.1); opacity: 0; } }
+.ficha.toque-mundo { animation: toque-mundo .55s ease-out; }
+.ficha.toque-mundo::after { content: ''; position: absolute; inset: -8%; border-radius: 22%; pointer-events: none;
+  box-shadow: 0 0 0 3px var(--c), 0 0 22px var(--c); animation: toque-anillo .6s ease-out forwards; }
+@keyframes toque-mundo { 40% { filter: brightness(1.8) drop-shadow(0 0 12px var(--c)); } }
+@keyframes toque-anillo { from { opacity: 1; transform: scale(.7); } to { opacity: 0; transform: scale(1.25); } }
+body.mundo-muspelheim .marco, body.mundo-svartalfheim .marco { animation: sacude-suave .4s ease-in-out 2; }
+@keyframes sacude-suave { 25% { translate: 2px 0; } 75% { translate: -2px 0; } }
+@media (orientation: portrait) {
+  .trepadora { width: 9%; }
+  .velo-nombre { font-size: 9px; }
+}
+/* línea de la subida, debajo del árbol del juego */
+.regla { display: none; }
+.subida-linea { --c: #ffd45c; position: relative; z-index: 12; margin-top: 8px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center;
+  padding: 6px 16px; border-radius: 99px; background: #0b1a22d9; border: 1.5px solid #ffd45c88; box-shadow: 0 0 14px #000a;
+  font: 800 13px 'Nunito', sans-serif; color: #f3e6c8; max-width: 96%; }
+.subida-linea .sl-paso { font: 700 11px 'Cinzel Decorative', serif; color: #ffd45c; }
+.subida-linea .sl-txt b { font-family: 'Cinzel Decorative', serif; color: #fff; text-shadow: 0 0 10px var(--c); }
+.sl-barra { width: 110px; height: 9px; border-radius: 5px; background: #ffffff1f; overflow: hidden; box-shadow: inset 0 0 0 1px #ffd45c44; }
+.sl-barra i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #c98a1e, #ffd45c, #fff3b0); box-shadow: 0 0 10px #ffd45c; transition: width .5s ease-out; }
+.sl-n { display: inline-flex; align-items: center; gap: 5px; }
+.sl-n b { color: #fff; }
+.subida-linea em { font-style: normal; font-weight: 700; font-size: 12px; color: #ffe3a0; opacity: .9; }
+.subida-linea.llena { border-color: #ffd45c; box-shadow: 0 0 18px #ffd45c88; }
+.subida-linea.llena .sl-barra i { animation: barra-casi .5s ease-in-out infinite alternate; }
+.subida-linea.late { animation: late-hud .4s ease-out; }
+.subida-hud small { font-size: 9px; }
+.subida-hud b { font-family: 'Nunito', sans-serif; font-size: 20px; }
+@media (max-width: 700px) {
+  .subida-linea { gap: 6px; padding: 5px 10px; font-size: 12px; margin-top: 6px; }
+  .subida-linea em { flex-basis: 100%; text-align: center; font-size: 11px; }
+  .sl-barra { width: 70px; }
+}
+@media (max-width: 700px) { .subida-hud { display: none !important; } }
+
+/* el árbol encendido aparece desde abajo a medida que sube la savia */
+@property --nivel { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
+.fondo-arbol.encendido { --nivel: 0%;
+  -webkit-mask-image: linear-gradient(to top, #000 calc(var(--nivel) - 4%), transparent calc(var(--nivel) + 4%));
+  mask-image: linear-gradient(to top, #000 calc(var(--nivel) - 4%), transparent calc(var(--nivel) + 4%));
+  transition: --nivel 1.4s cubic-bezier(.3,.8,.4,1); }
+
+.trepadora.aterriza .tr-cuerpo { animation: aterriza-tr .26s ease-out; }
+@keyframes aterriza-tr { 0% { transform: scale(1.12, .82); } 60% { transform: scale(.97, 1.04); } 100% { transform: none; } }
+.trepadora.reacciona .tr-cuerpo { animation: reacciona-tr .3s cubic-bezier(.3,1.6,.5,1); }
+@keyframes reacciona-tr { from { transform: scale(.94, 1.06); } }

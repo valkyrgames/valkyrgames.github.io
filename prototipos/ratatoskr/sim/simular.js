@@ -9,11 +9,11 @@ var rng = mulberry32(semilla);
 
 var total = 0, total2 = 0, conPremio = 0, bonos = 0, totalBono = 0, totalBase = 0, maximo = 0, topes = 0;
 var cortes = [1, 10, 100, 1000], sobre = [0, 0, 0, 0];
-var mochila = Motor.nuevaMochila(), niveles = [0, 0, 0, 0, 0, 0], abrazos = 0, premioAbrazo = 0;
+var subida = Motor.nuevaSubida(), llegadas = [0, 0, 0, 0, 0, 0, 0, 0, 0], asgards = 0, premioAsgard = 0;
 for (var i = 0; i < N; i++) {
-  niveles[mochila.nivel]++;
-  var j = Motor.jugada(rng, mochila);
-  if (j.serpiente.abrazo) { abrazos++; premioAbrazo += j.base.premio; }
+  var j = Motor.jugada(rng, subida);
+  j.base.mundos.forEach(function (m) { llegadas[m]++; });
+  if (j.bono && j.bono.asgard) { asgards++; premioAsgard += j.bono.premio; }
   var w = j.premio;
   total += w; total2 += w * w;
   if (w > 0) conPremio++;
@@ -32,8 +32,7 @@ console.log('Bono: 1 cada', (N / bonos).toFixed(0), 'giros · paga en promedio',
 console.log('Desvío estándar por giro:', desvio.toFixed(2), '· índice de volatilidad (1,96·σ):', (1.96 * desvio).toFixed(1));
 console.log('Premio máximo visto:', maximo.toFixed(1) + 'x · llegaron al tope de', Motor.CFG.premioMaximo + 'x:', topes);
 cortes.forEach(function (c, k) { console.log('  Premios ≥', c + 'x: 1 cada', sobre[k] ? (N / sobre[k]).toFixed(0) : '—', 'giros'); });
-console.log('Nivel de la mochila al girar:', niveles.slice(1).map(function (x, i) { return 'N' + (i + 1) + ' ' + pct(x / N); }).join(' · '));
+console.log('Llegadas a cada mundo: 1 cada', (N / llegadas[0]).toFixed(1), 'giros por mundo · Asgard 1 cada', (N / Math.max(1, asgards)).toFixed(0), 'giros · paga en promedio', (premioAsgard / Math.max(1, asgards)).toFixed(1) + 'x (' + pct(premioAsgard / N) + ' del RTP)');
 var se = desvio / Math.sqrt(N);
 console.log('Margen del RTP (95%): ±' + pct(1.96 * se));
 
-console.log('Abrazo de Jörmungandr: 1 cada ' + (N / Math.max(1, abrazos)).toFixed(1) + ' giros · el giro paga en promedio ' + (premioAbrazo / Math.max(1, abrazos)).toFixed(2) + 'x');
