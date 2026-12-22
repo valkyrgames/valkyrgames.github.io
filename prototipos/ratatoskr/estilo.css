@@ -1129,3 +1129,15 @@ body.mundo-muspelheim .marco, body.mundo-svartalfheim .marco { animation: sacude
 [data-fondo="ambar"] .fn-cielo { background: radial-gradient(ellipse 90% 70% at 50% 10%, #7a4e1e 0%, #3a240f 50%, #180e06 100%); }
 .camino-savia .cs-tallo { stroke: #6b4a22; stroke-width: 4; opacity: .9; }
 @media (max-width: 700px) { .barra { padding-right: 6px; min-height: 92px; } }
+
+/* ---------- La ardilla en la rama de arriba: la rama es la barra de savia y en la punta espera el próximo mundo ---------- */
+.subida-linea { display: none !important; }
+@media (min-width: 701px) { .escena { padding-top: max(40px, 7.5vh); } }
+.camino-savia .cs-tallo { display: none; }
+.escenario.arriba.rama .camino-savia .cs-fondo { stroke: #ffe3a0; stroke-opacity: .5; stroke-width: 5; stroke-dasharray: 1 14; }
+.escenario.arriba.rama .camino-savia .cs-savia { stroke-width: 8; stroke: #ffd45c; }
+.escenario.arriba.rama .medallon { opacity: 0; transform: scale(.6); transition: opacity .5s, transform .5s, filter 1.2s; }
+.escenario.arriba.rama .medallon.actual { opacity: 1; transform: none; filter: drop-shadow(0 0 10px var(--c)) drop-shadow(0 4px 6px #000c); }
+.escenario.arriba.rama .medallon.actual.proximo { animation: medallon-llama 1.4s ease-in-out infinite alternate; }
+.escenario.arriba.rama .medallon.enciende { opacity: 1; animation: medallon-enciende 1.4s ease-out; }
+.escenario.arriba.rama .velo-nombre { display: none; }

@@ -106,7 +106,7 @@
     var ancho = window.innerWidth * (angosta ? 1.0 : 0.96);
     // en compu el juego entra en el hueco del medio del árbol, entre los dos troncos
 
-    var alto = escena.height - 34 - (angosta ? 34 : 0); // en celu deja lugar arriba para la ardilla
+    var alto = escena.height - 34 - (angosta ? 34 : Math.max(40, window.innerHeight * 0.075)); // arriba queda lugar para la ardilla en la rama // en celu deja lugar arriba para la ardilla
     var KB = angosta ? 0.5 : 1.0;                       // grosor de la corteza en celdas
     var kc = KB / MARCO.banda;                          // px de pantalla por px de la imagen, por celda
     // en compu la grilla se separa de los costados para no quedar debajo de los huecos; en celu, de arriba

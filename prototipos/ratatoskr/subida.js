@@ -26,9 +26,20 @@
     { id: 'vanaheim', color: '#7dff9a', part: 'hojas' }, { id: 'alfheim', color: '#c9a8ff', part: 'pluma' },
     { id: 'asgard', color: '#ffe27a', part: 'oro' }
   ];
-  var INICIO = { x: 0, y: 0 }, PARADAS = [], TAM = 80, TIRA = false, COL = null, TRONCO = { i: 100, d: 1200 };
+  var INICIO = { x: 0, y: 0 }, PARADAS = [], TAM = 80, TIRA = false, COL = null, RAMA = false, TRONCO = { i: 100, d: 1200 };
   function geometria() {
     IW = innerWidth; IH = innerHeight;
+    // la ardilla corre por la rama de arriba del marco: la savia se llena bajo sus pies y en la punta espera el próximo mundo
+    var tr = document.querySelector('.tronco'), rt = tr ? tr.getBoundingClientRect() : { left: IW * 0.1, top: 60, width: IW * 0.8, height: IH * 0.7 };
+    var cel = IW <= 700 || IH > IW;
+    RAMA = true; TIRA = false; COL = null;
+    var xL = rt.left + rt.width * (cel ? 0.16 : 0.27), xR = rt.left + rt.width * (cel ? 0.84 : 0.73);
+    var pie = rt.top + rt.height * (cel ? 0.075 : 0.085);
+    TAM = cel ? 38 : Math.max(48, Math.min(74, IH * 0.085));
+    ESC = cel ? 0.5 : Math.max(0.9, Math.min(1.5, IH / 620));
+    INICIO = { x: xL, y: pie };
+    PARADAS = MUNDOS.map(function () { return { x: xR - TAM * 0.62, y: pie, mx: xR, my: pie - TAM * 0.42, l: 'i' }; });
+    return;
     TIRA = IH > IW || IW <= 700; COL = null;
     var tI = document.querySelector('.pz.tronco-i'), tD = document.querySelector('.pz.tronco-d');
     if (TIRA) {
@@ -71,6 +82,7 @@
   // Cada tramo: {x, y, tipo} donde tipo dice cómo se llega a ese punto ('corre', 'trepa', 'salta').
   function camino(i) {
     var A = i === 0 ? INICIO : PARADAS[i - 1], B = PARADAS[i];
+    if (RAMA) return [{ x: INICIO.x, y: INICIO.y }, { x: B.x, y: B.y, tipo: 'corre' }];
     if (TIRA) return [{ x: A.x, y: A.y }, { x: B.x, y: B.y, tipo: i === 0 ? 'corre' : 'salta' }];
     if (i === 0 || COL) return [{ x: A.x, y: A.y }, { x: B.x, y: B.y, tipo: 'trepa' }];
     var yJ = Math.min(A.y, B.y - TAM * 0.3);
@@ -92,9 +104,9 @@
   var svg = document.createElementNS(NS, 'svg');
   svg.setAttribute('viewBox', '0 0 ' + IW + ' ' + IH);
   svg.setAttribute('class', 'camino-savia');
-  svg.innerHTML = '<defs><filter id="brilloSavia" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>' +
+  svg.innerHTML = '<defs><filter id="brilloSavia" filterUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>' +
     '<path class="cs-tallo" d=""/><path class="cs-fondo" d=""/><path class="cs-savia" d="" filter="url(#brilloSavia)"/><circle class="cs-punta" r="9" filter="url(#brilloSavia)"/>';
-  fondo.appendChild(svg);
+  capa.appendChild(svg); // arriba del marco: la savia se ve sobre la rama
   var pTallo = svg.querySelector('.cs-tallo'), pFondo = svg.querySelector('.cs-fondo'), pSavia = svg.querySelector('.cs-savia'), punta = svg.querySelector('.cs-punta');
   var velos = MUNDOS.map(function (mu, i) {
     var v = document.createElement('div');
@@ -115,18 +127,37 @@
 
   var estado = { mundo: 0, savia: 0 }, pos = { x: 0, y: 0, a: 0, espejo: false }, largo = 1, saviaVista = 0;
   function aPantalla(x, y) { return [x, y]; }
-  api.medir = function () {
+  var reMedir = 0;
+  api.medir = function (otra) {
+    // el marco se acomoda con animación: se vuelve a medir cuando termina
+    if (otra !== true) { clearTimeout(reMedir); reMedir = setTimeout(function () { api.medir(true); }, 700); }
     geometria();
     svg.setAttribute('viewBox', '0 0 ' + IW + ' ' + IH);
-    capa.classList.toggle('tira', TIRA); fondo.classList.toggle('tira', TIRA); capa.classList.toggle('columna', !!COL);
+    capa.classList.toggle('tira', TIRA); fondo.classList.toggle('tira', TIRA); capa.classList.toggle('columna', !!COL); capa.classList.toggle('rama', RAMA); fondo.classList.toggle('rama', RAMA);
     pTallo.setAttribute('d', COL ? 'M' + COL.x + ' ' + INICIO.y + ' L' + COL.x + ' ' + (PARADAS[8].y - TAM * 0.4) : '');
     velos.forEach(function (v, i) {
-      var P = PARADAS[i], t = i === 8 && !TIRA && !COL ? TAM * 1.2 : TAM;
+      var P = PARADAS[i], t = i === 8 && !TIRA && !COL && !RAMA ? TAM * 1.2 : TAM;
       v.style.width = v.style.height = t + 'px';
       v.style.left = (P.mx - t / 2) + 'px'; v.style.top = (P.my - t / 2) + 'px';
     });
     ard.style.width = (TIRA ? 54 : 118 * ESC) + 'px';
+    if (RAMA) ard.style.width = (cel() ? 72 : 118 * ESC) + 'px';
     if (!viajando) { sentarEn(estado.mundo - 1); dibujarCamino(); }
+  };
+  function cel() { return IW <= 700 || IH > IW; }
+  function xDe(f) { return INICIO.x + (PARADAS[0].x - INICIO.x) * Math.max(0, Math.min(1, f)); }
+  var corriendoSavia = Promise.resolve();
+  // corre por la rama hasta donde llegó la savia
+  async function correA(x) {
+    if (Math.abs(x - pos.x) < 3) return;
+    var izq = x < pos.x;
+    if (pos.espejo !== izq) { pos.espejo = izq; await girarSuave(); }
+    await tramo({ x: pos.x, y: pos.y }, { x: x, y: INICIO.y, tipo: 'corre' }, true, true);
+    ard.className = 'trepadora sentada'; vis.sqx = vis.sqy = 1; pos.a = 0;
+    for (var n = 0; n < 4; n++) { cuadroQuieta(n); pintar(); await esperar(70); }
+    if (pos.espejo) { pos.espejo = false; await girarSuave(); }
+  }
+  api.__nada = function () {
   };
   api.ardillaEnPantalla = function () { return [pos.x, pos.y - 30 * ESC]; };
   api.mundoEnPantalla = function (i) { var P = PARADAS[i]; return [P.mx, P.my]; };
@@ -197,6 +228,7 @@
   }
   function sentarEn(i) {
     var P = i < 0 ? INICIO : PARADAS[i];
+    if (RAMA) P = { x: xDe(saviaVista / Motor.CFG.saviaPorMundo), y: INICIO.y, l: 'i' };
     // sentada arriba del medallion, mirando hacia el slot
     pos = { x: P.x, y: P.y, a: 0, espejo: P.l === 'd' };
     ard.className = 'trepadora sentada'; cuadroQuieta(3); vis.sqx = vis.sqy = 1; pintar(true);
@@ -205,17 +237,19 @@
     estado = { mundo: e.mundo, savia: e.savia };
     velos.forEach(function (v, i) { v.classList.toggle('encendido', i < e.mundo); v.classList.toggle('proximo', i === e.mundo); });
     saviaVista = Math.min(e.savia, Motor.CFG.saviaPorMundo);
+    velos.forEach(function (v, i) { v.classList.toggle('actual', i === Math.min(8, e.mundo)); });
     sentarEn(e.mundo - 1);
     dibujarCamino();
   };
   api.savia = function (n) {
     var desde = saviaVista, hasta = Math.min(n, Motor.CFG.saviaPorMundo), t0 = performance.now(), dur = (api.rapido ? 250 : 600);
     saviaVista = hasta;
+    var corre = RAMA && !viajando ? correA(xDe(hasta / Motor.CFG.saviaPorMundo)) : null;
     return new Promise(function (ok) {
       (function paso(ts) {
         var u = Math.min(1, (ts - t0) / dur), e = 1 - Math.pow(1 - u, 3);
         mostrarSavia(desde + (hasta - desde) * e);
-        if (u < 1) requestAnimationFrame(paso); else ok();
+        if (u < 1) requestAnimationFrame(paso); else if (corre) corre.then(ok); else ok();
       })(t0);
     });
   };
@@ -305,6 +339,20 @@
   function esperar(ms) { return new Promise(function (ok) { setTimeout(ok, ms * (api.rapido ? 0.4 : 1)); }); }
   api.viajar = async function () {
     var i = estado.mundo, pts = camino(i);
+    if (RAMA) {
+      fondo.classList.add('viajando'); viajando = true;
+      cuadroTrepa(4); ard.className = 'trepadora reacciona preparada'; await esperar(200);
+      await tramo({ x: pos.x, y: pos.y }, PARADAS[i], true, false);
+      // salta y le pega al medallón
+      var P = PARADAS[i];
+      await tramo({ x: P.x, y: P.y }, { x: P.x + 2, y: P.y, tipo: 'salta' }, false, false);
+      vieneDeSalto = false; cuerpo.style.transform = '';
+      ard.className = 'trepadora sentada'; vis.sqx = vis.sqy = 1; pos.a = 0;
+      for (var n = 0; n < 4; n++) { cuadroQuieta(n); pintar(); await esperar(70); }
+      fondo.classList.remove('viajando'); viajando = false;
+      estado.mundo = i + 1; saviaVista = 0;
+      return i;
+    }
     fondo.classList.add('viajando'); viajando = true;
     // se agacha para arrancar
     pos.espejo = (i === 0 ? INICIO : PARADAS[i - 1]).x > camino(i)[1].x; await girarSuave();
@@ -332,7 +380,12 @@
     if (i < 8) dibujarCamino(); else if (encendido) encendido.style.setProperty('--nivel', '100%');
   };
   api.color = function (i) { return (MUNDOS[i] || MUNDOS[8]).color; };
-  api.seguir = function (resto) { saviaVista = 0; dibujarCamino(); return api.savia(resto); };
+  api.seguir = async function (resto) {
+    saviaVista = 0; dibujarCamino();
+    velos.forEach(function (v, k) { v.classList.toggle('actual', k === Math.min(8, estado.mundo)); });
+    if (RAMA) { viajando = true; await correA(INICIO.x); viajando = false; }
+    return api.savia(resto);
+  };
   api.reiniciar = async function () {
     ard.classList.add('desvanece');
     await esperar(500);
