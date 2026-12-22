@@ -33,7 +33,7 @@
     var tr = document.querySelector('.tronco'), rt = tr ? tr.getBoundingClientRect() : { left: IW * 0.1, top: 60, width: IW * 0.8, height: IH * 0.7 };
     var cel = IW <= 700 || IH > IW;
     RAMA = true; TIRA = false; COL = null;
-    var xL = rt.left + rt.width * (cel ? 0.16 : 0.27), xR = rt.left + rt.width * (cel ? 0.84 : 0.73);
+    var xL = rt.left + rt.width * (cel ? 0.16 : 0.27), xR = rt.left + rt.width * (cel ? 0.8 : 0.66);
     var pie = rt.top + rt.height * (cel ? 0.075 : 0.085);
     TAM = cel ? 38 : Math.max(48, Math.min(74, IH * 0.085));
     ESC = cel ? 0.5 : Math.max(0.9, Math.min(1.5, IH / 620));
@@ -112,10 +112,11 @@
     var v = document.createElement('div');
     v.className = 'medallon';
     v.style.setProperty('--c', mu.color);
-    v.innerHTML = '<img src="img/arbol2/m-' + mu.id + '.webp" alt=""><span class="velo-nombre">' + (window.Motor ? Motor.CFG.mundos[i].nombre : mu.id) + '</span>';
+    v.innerHTML = '<img src="img/ui/m-' + mu.id + '.webp" alt=""><span class="velo-nombre">' + (window.Motor ? Motor.CFG.mundos[i].nombre : mu.id) + '</span>';
     capa.appendChild(v);
     return v;
   });
+  var placa = document.createElement('img'); placa.className = 'placa-proximo'; placa.src = 'img/ui/placa-mundo.webp'; placa.alt = ''; capa.insertBefore(placa, velos[0]);
   var ard = document.createElement('div');
   ard.className = 'trepadora sentada';
   ard.innerHTML = '<div class="tr-cuerpo"><div class="tr-corre"><img src="img/ardilla/corre16.webp" alt=""></div><div class="tr-quieta"><img src="img/ardilla/frena4.webp" alt=""></div><div class="tr-trepa"><img src="img/ardilla/trepa16.webp" alt=""></div></div>';
@@ -140,6 +141,7 @@
       v.style.width = v.style.height = t + 'px';
       v.style.left = (P.mx - t / 2) + 'px'; v.style.top = (P.my - t / 2) + 'px';
     });
+    if (RAMA) { var pw = TAM * 3.3; placa.style.width = pw + 'px'; placa.style.left = (PARADAS[0].mx - pw / 2) + 'px'; placa.style.top = (PARADAS[0].my - pw * 0.42 * 188 / 585) + 'px'; placa.style.display = ''; } else placa.style.display = 'none';
     ard.style.width = (TIRA ? 54 : 118 * ESC) + 'px';
     if (RAMA) ard.style.width = (cel() ? 72 : 118 * ESC) + 'px';
     if (!viajando) { sentarEn(estado.mundo - 1); dibujarCamino(); }

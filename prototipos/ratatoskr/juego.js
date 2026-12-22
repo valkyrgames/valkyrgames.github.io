@@ -106,7 +106,7 @@
     var ancho = window.innerWidth * (angosta ? 1.0 : 0.96);
     // en compu el juego entra en el hueco del medio del árbol, entre los dos troncos
 
-    var alto = escena.height - 34 - (angosta ? 34 : Math.max(40, window.innerHeight * 0.075)); // arriba queda lugar para la ardilla en la rama // en celu deja lugar arriba para la ardilla
+    var alto = escena.height - 34 - (angosta ? 34 : Math.max(40, window.innerHeight * 0.075)) - (angosta ? 40 : 44); // abajo, la barra de savia // arriba queda lugar para la ardilla en la rama // en celu deja lugar arriba para la ardilla
     var KB = angosta ? 0.5 : 1.0;                       // grosor de la corteza en celdas
     var kc = KB / MARCO.banda;                          // px de pantalla por px de la imagen, por celda
     // en compu la grilla se separa de los costados para no quedar debajo de los huecos; en celu, de arriba
@@ -352,7 +352,7 @@
       var dx = hx - a.left, dy = hy - a.top, pasos = [];
       for (var s = 0; s <= 12; s++) { var u = s / 12; pasos.push({ transform: 'translate(' + (a.left + dx * u).toFixed(1) + 'px,' + (a.top + dy * u - Math.abs(dx) * 0.25 * 4 * u * (1 - u)).toFixed(1) + 'px) scale(' + (1.3 - 0.6 * u).toFixed(2) + ')' }); }
       var an = g.animate(pasos, { duration: (620 + k * 25) * (est.rapido ? 0.5 : 1), delay: k * 45, easing: 'cubic-bezier(.45,.05,.55,1)', fill: 'both' });
-      an.onfinish = function () { g.remove(); fr.classList.remove('recibe'); void fr.getBBox(); fr.classList.add('recibe'); };
+      an.onfinish = function () { g.remove(); fr.classList.remove('recibe'); void fr.offsetWidth; fr.classList.add('recibe'); };
       k++;
     });
   }
@@ -362,8 +362,11 @@
     $('subidaMundo').textContent = mu.nombre;
     $('mochilaBarra').style.width = (100 * n / max) + '%';
     $('slBarra').style.width = (100 * n / max) + '%';
-    $('mochilaTxt').textContent = n;
-    nivelFrasco(n / max);
+    $('mochilaTxt').textContent = Math.min(9, i + 1);
+    document.querySelectorAll('#mundosPuntos i').forEach(function (p, k) { p.className = k < i ? 'hecho' : k === i ? 'actual' : ''; p.style.setProperty('--c', Subida.color(k)); });
+    $('bsN').textContent = n;
+    $('bsLleno').style.width = (100 * n / max) + '%';
+    $('barraSavia').classList.toggle('llena', n >= max * 0.8);
     $('slN').textContent = n + '/' + max;
     $('mochilaTira').textContent = mu.efecto;
     $('subidaPaso').textContent = (i + 1) + '/9';

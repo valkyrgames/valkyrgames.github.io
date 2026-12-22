@@ -1181,3 +1181,70 @@ body.mundo-muspelheim .marco, body.mundo-svartalfheim .marco { animation: sacude
 @keyframes salta-gota { 35% { transform: translateY(-14%) scaleY(1.05); } 70% { transform: translateY(0) scale(1.06, .94); } }
 .frasco { width: calc(var(--cell, 80px) * .62); height: calc(var(--cell, 80px) * .9); max-height: 88%; }
 @media (max-width: 700px) { .frasco { width: 22px; height: 33px; } }
+
+/* ===================== Interfaz con los assets nórdicos de Andy ===================== */
+/* botones: imagen + estados hover / pressed / focus / disabled */
+.bt, .barra .girar { background: center / 100% 100% no-repeat; border: 0; border-radius: 50%; box-shadow: 0 6px 12px #000a; -webkit-backdrop-filter: none; backdrop-filter: none; transition: filter .15s, transform .12s, box-shadow .2s; }
+.bt { width: 60px; height: 60px; }
+.bt svg, .barra .girar svg, .barra .girar::after { display: none; }
+.bt-info { background-image: url(img/ui/b-info.webp); }
+.bt-monedas { background-image: url(img/ui/b-apuesta.webp); }
+.bt-auto { background-image: url(img/ui/b-auto.webp); }
+.bt-auto.activo, .bt-auto[aria-pressed="true"] { background: url(img/ui/b-parar.webp) center / 100% 100% no-repeat; box-shadow: 0 0 0 2px #ffd45c, 0 0 18px #ffd45caa, 0 6px 12px #000a; }
+.bt-auto.activo::after { display: none; }
+.bt-turbo { background-image: url(img/ui/b-turbo.webp); }
+.bt-turbo[aria-pressed="true"] { background: url(img/ui/b-turbo.webp) center / 100% 100% no-repeat; box-shadow: 0 0 0 2px #3ff5d4, 0 0 22px #3ff5d4cc, 0 6px 12px #000a; color: inherit; }
+.bt:hover:not(:disabled), .barra .girar:hover:not(:disabled) { filter: brightness(1.12) drop-shadow(0 0 8px #ffd45c99); background-color: transparent; }
+.bt:active:not(:disabled) { transform: scale(.93); filter: brightness(.95); }
+.bt:disabled, .barra .girar:disabled { filter: grayscale(.65) brightness(.7); opacity: 1; cursor: default; }
+.bt:focus-visible, .barra .girar:focus-visible { outline: 3px solid #3ff5d4; outline-offset: 3px; }
+.barra .girar { width: 128px; height: 128px; background-image: url(img/ui/b-girar.webp); box-shadow: 0 10px 22px #000c, 0 0 24px #ffd45c44; }
+.barra .girar.gira { animation: none; }
+.barra .girar.gira::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: url(img/ui/b-girar.webp) center / 100% 100%; animation: rota 1s linear infinite; }
+.barra .girar:disabled.gira { filter: none; }
+.auto-n { z-index: 2; }
+/* placas de madera para apuesta, saldo y premio (texto por código) */
+.textos { background: url(img/ui/placa-vacia.webp) center / 100% 100% no-repeat; padding: 14px 28px 10px; min-width: 170px; font-size: 14px; }
+.textos small { font-size: 11px; }
+/* hueco izquierdo: en qué mundo vas, con los 9 puntos (hechos, actual, pendientes) */
+.mochila.subida-hud { flex-direction: column; gap: 3px; }
+.mochila .mundo-n { font: 700 clamp(18px, calc(var(--cell, 80px) * .28), 28px) 'Cinzel Decorative', serif; color: #fff; text-shadow: 0 0 10px #ffd45c, 0 2px 0 #3a2200; line-height: 1; }
+.mochila .mundo-n i { font-style: normal; font-size: .55em; color: #ffe3a0; }
+.mundos-puntos { display: flex; gap: 3px; }
+.mundos-puntos i { width: 7px; height: 7px; border-radius: 50%; background: #0008; box-shadow: inset 0 0 0 1px #ffe3a055; }
+.mundos-puntos i.hecho { background: var(--c); box-shadow: 0 0 5px var(--c); }
+.mundos-puntos i.actual { background: #ffd45c; box-shadow: 0 0 7px #ffd45c; animation: punto-late 1s ease-in-out infinite alternate; }
+@keyframes punto-late { to { transform: scale(1.35); } }
+/* barra de savia mágica, debajo del slot */
+.barra-savia { position: relative; z-index: 12; width: min(560px, 70vw); aspect-ratio: 959 / 137; margin-top: 4px; background: url(img/ui/barra-savia-vacia.webp) center / 100% 100% no-repeat; }
+.bs-pista { position: absolute; left: 8.2%; right: 8.4%; top: 33%; bottom: 35%; border-radius: 99px; overflow: hidden; }
+.bs-pista > i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 99px; transition: width .6s cubic-bezier(.2,.8,.3,1);
+  background: repeating-linear-gradient(90deg, transparent 0 calc(100% / 25 - 2px), #00302a99 calc(100% / 25 - 2px) calc(100% / 25)), linear-gradient(#b8fff4, #3ff5d4 45%, #0f9e8a); background-size: calc(100% * 25 / 25) 100%; box-shadow: 0 0 12px #3ff5d4aa; }
+.bs-brillo { position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, #ffffff55 45%, transparent 60%); background-size: 250% 100%; animation: bs-brillo 3.5s linear infinite; mix-blend-mode: screen; pointer-events: none; }
+@keyframes bs-brillo { from { background-position: 150% 0; } to { background-position: -100% 0; } }
+.bs-frasco { position: absolute; left: -2.5%; top: 50%; height: 175%; transform: translateY(-55%); filter: drop-shadow(0 0 8px #3ff5d466) drop-shadow(0 3px 4px #000a); }
+.bs-frasco.recibe { animation: frasco-recibe2 .35s ease-out; }
+@keyframes frasco-recibe2 { 40% { transform: translateY(-55%) scale(1.12) rotate(-5deg); filter: drop-shadow(0 0 16px #3ff5d4) drop-shadow(0 3px 4px #000a); } }
+.barra-savia.llena .bs-frasco { animation: frasco-late2 .9s ease-in-out infinite alternate; }
+@keyframes frasco-late2 { to { filter: drop-shadow(0 0 18px #3ff5d4) drop-shadow(0 3px 4px #000a); } }
+.bs-n { position: absolute; right: 10%; top: 50%; transform: translateY(-52%); font: 700 clamp(13px, 1.6vw, 18px) 'Cinzel Decorative', serif; color: #fff; text-shadow: 0 0 8px #3ff5d4, 0 2px 2px #000; }
+.bs-n i { font-style: normal; font-size: .7em; color: #c9fff6; }
+.bs-rotulo { position: absolute; left: 11%; top: 50%; transform: translateY(-52%); font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: #ffffffcc; text-shadow: 0 1px 2px #000; pointer-events: none; }
+/* placa del próximo mundo, en la punta de la rama */
+.placa-proximo { position: absolute; pointer-events: none; filter: drop-shadow(0 4px 6px #000b); }
+.escenario.arriba.rama .medallon.actual .velo-nombre { margin-top: 6px; }
+@media (max-width: 700px) {
+  .bt { width: 44px; height: 44px; }
+  .barra .girar { width: 88px; height: 88px; }
+  .textos { background: none; padding: 0; min-width: 0; }
+  .barra-savia { width: 92vw; }
+  .bs-rotulo { display: none; }
+}
+.bs-frasco { height: 138%; left: -1.5%; transform: translateY(-56%); }
+@keyframes frasco-recibe2 { 40% { transform: translateY(-56%) scale(1.12) rotate(-5deg); filter: drop-shadow(0 0 16px #3ff5d4) drop-shadow(0 3px 4px #000a); } }
+.bs-rotulo { left: 13.5%; }
+@media (max-width: 700px) { .escenario.arriba.rama .medallon.actual .velo-nombre { display: none; } }
+/* reposo con vida: respira suave desde la base, sin congelarse */
+.trepadora.sentada:not(.salta-gota):not(.reacciona) .tr-cuerpo { transform-origin: 50% 92%; animation: respira-ardilla 3.6s ease-in-out infinite; }
+@keyframes respira-ardilla { 0%, 100% { transform: scale(1, 1); } 45% { transform: scale(1.008, 1.022); } }
+@media (prefers-reduced-motion: reduce) { .trepadora .tr-cuerpo, .fn-cielo, .fn-bokeh, .fn-rayos, .bs-brillo { animation: none !important; } }
