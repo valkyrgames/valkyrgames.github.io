@@ -26,10 +26,10 @@
     { id: 'vanaheim', color: '#7dff9a', part: 'hojas' }, { id: 'alfheim', color: '#c9a8ff', part: 'pluma' },
     { id: 'asgard', color: '#ffe27a', part: 'oro' }
   ];
-  var INICIO = { x: 0, y: 0 }, PARADAS = [], TAM = 80, TIRA = false, TRONCO = { i: 100, d: 1200 };
+  var INICIO = { x: 0, y: 0 }, PARADAS = [], TAM = 80, TIRA = false, COL = null, TRONCO = { i: 100, d: 1200 };
   function geometria() {
     IW = innerWidth; IH = innerHeight;
-    TIRA = IH > IW || IW <= 700;
+    TIRA = IH > IW || IW <= 700; COL = null;
     var tI = document.querySelector('.pz.tronco-i'), tD = document.querySelector('.pz.tronco-d');
     if (TIRA) {
       // celu: tira de medallones entre el logo y el slot
@@ -40,6 +40,20 @@
       INICIO = { x: x0 - TAM * 0.9, y: y };
       ESC = 0.55;
     } else {
+      // compu: enredadera vertical chica a la izquierda del slot; la ardilla trepa de mundo en mundo
+      var mr = document.getElementById('marco'), rr = mr ? mr.getBoundingClientRect() : { left: 200 };
+      var hueco = Math.max(70, rr.left);
+      COL = { x: Math.max(70, Math.min(hueco * 0.45, 110)) };
+      TAM = Math.max(34, Math.min(46, IH * 0.055));
+      var yTop = IH * 0.2, yBot = IH * 0.78;
+      PARADAS = MUNDOS.map(function (m, i) {
+        var y = yBot - (yBot - yTop) * i / 8;
+        return { x: COL.x, y: y + TAM * 0.45, mx: COL.x - TAM * 0.85, my: y, l: 'i' };
+      });
+      INICIO = { x: COL.x, y: IH * 0.87 };
+      ESC = Math.max(0.5, Math.min(0.72, IH / 1300));
+    }
+    if (false) {
       var ri = tI ? tI.getBoundingClientRect() : { left: -40, width: 400 }, rd = tD ? tD.getBoundingClientRect() : { left: IW - 360, width: 400 };
       TRONCO = { i: ri.left + ri.width * 0.43, d: rd.left + rd.width * 0.57 };
       TAM = Math.max(58, Math.min(92, IH * 0.11));
@@ -58,7 +72,7 @@
   function camino(i) {
     var A = i === 0 ? INICIO : PARADAS[i - 1], B = PARADAS[i];
     if (TIRA) return [{ x: A.x, y: A.y }, { x: B.x, y: B.y, tipo: i === 0 ? 'corre' : 'salta' }];
-    if (i === 0) return [{ x: A.x, y: A.y }, { x: B.x, y: B.y, tipo: 'trepa' }];
+    if (i === 0 || COL) return [{ x: A.x, y: A.y }, { x: B.x, y: B.y, tipo: 'trepa' }];
     var yJ = Math.min(A.y, B.y - TAM * 0.3);
     var pts = [{ x: A.x, y: A.y }];
     if (A.y - yJ > 8) pts.push({ x: A.x, y: yJ, tipo: 'trepa' });
@@ -79,9 +93,9 @@
   svg.setAttribute('viewBox', '0 0 ' + IW + ' ' + IH);
   svg.setAttribute('class', 'camino-savia');
   svg.innerHTML = '<defs><filter id="brilloSavia" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>' +
-    '<path class="cs-fondo" d=""/><path class="cs-savia" d="" filter="url(#brilloSavia)"/><circle class="cs-punta" r="9" filter="url(#brilloSavia)"/>';
+    '<path class="cs-tallo" d=""/><path class="cs-fondo" d=""/><path class="cs-savia" d="" filter="url(#brilloSavia)"/><circle class="cs-punta" r="9" filter="url(#brilloSavia)"/>';
   fondo.appendChild(svg);
-  var pFondo = svg.querySelector('.cs-fondo'), pSavia = svg.querySelector('.cs-savia'), punta = svg.querySelector('.cs-punta');
+  var pTallo = svg.querySelector('.cs-tallo'), pFondo = svg.querySelector('.cs-fondo'), pSavia = svg.querySelector('.cs-savia'), punta = svg.querySelector('.cs-punta');
   var velos = MUNDOS.map(function (mu, i) {
     var v = document.createElement('div');
     v.className = 'medallon';
@@ -104,9 +118,10 @@
   api.medir = function () {
     geometria();
     svg.setAttribute('viewBox', '0 0 ' + IW + ' ' + IH);
-    capa.classList.toggle('tira', TIRA); fondo.classList.toggle('tira', TIRA);
+    capa.classList.toggle('tira', TIRA); fondo.classList.toggle('tira', TIRA); capa.classList.toggle('columna', !!COL);
+    pTallo.setAttribute('d', COL ? 'M' + COL.x + ' ' + INICIO.y + ' L' + COL.x + ' ' + (PARADAS[8].y - TAM * 0.4) : '');
     velos.forEach(function (v, i) {
-      var P = PARADAS[i], t = i === 8 && !TIRA ? TAM * 1.2 : TAM;
+      var P = PARADAS[i], t = i === 8 && !TIRA && !COL ? TAM * 1.2 : TAM;
       v.style.width = v.style.height = t + 'px';
       v.style.left = (P.mx - t / 2) + 'px'; v.style.top = (P.my - t / 2) + 'px';
     });
@@ -167,7 +182,7 @@
   // la savia turquesa sube por el trenzado de los troncos: hasta la rama del último mundo y un poco más según la savia
   function nivel(mundo, f) {
     if (mundo > 8) return 100;
-    if (TIRA) return Math.min(100, (mundo + f) / 9 * 100);
+    if (TIRA || COL) return Math.min(100, (mundo + f) / 9 * 100);
     var y0 = mundo === 0 ? IH : PARADAS[mundo - 1].my, y1 = mundo === 8 ? 0 : PARADAS[mundo].my, y = y0 + (y1 - y0) * f;
     return Math.max(0, Math.min(100, (IH - y) / IH * 100 + (mundo === 0 && f === 0 ? 0 : 2)));
   }

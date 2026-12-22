@@ -1038,25 +1038,94 @@ body.mundo-muspelheim .marco, body.mundo-svartalfheim .marco { animation: sacude
   .pz.raices { width: 200vw; left: -50vw; bottom: -6vh; }
 }
 
-/* ---------- Botones con las imágenes del juego ---------- */
-.bt { background: center / 100% 100% no-repeat; border: 0; box-shadow: 0 6px 12px #000a; border-radius: 50%; }
+/* ---------- Botonera discreta: círculos oscuros translúcidos, íconos claros; solo el girar es grande ---------- */
+.bt { width: 52px; height: 52px; border: 1.5px solid #ffffff2e; background: #0a141899; color: #f4ead2;
+  box-shadow: 0 4px 10px #0007; -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
 .bt::before { display: none; }
-.bt svg { display: none; }
-.bt-info { background-image: url(img/arbol2/b-info.webp); }
-.bt-monedas { background-image: url(img/arbol2/b-apuesta.webp); }
-.bt-auto { background-image: url(img/arbol2/b-auto.webp); }
-.bt-auto.activo, .bt-auto[aria-pressed="true"] { background: url(img/arbol2/b-parar.webp) center / 100% 100% no-repeat; box-shadow: 0 0 0 2px #ffd45c, 0 0 18px #ffd45caa, 0 6px 12px #000a; }
-.bt-turbo { background-image: url(img/arbol2/b-turbo.webp); }
-.bt-turbo[aria-pressed="true"] { background: url(img/arbol2/b-turbo.webp) center / 100% 100% no-repeat; box-shadow: 0 0 0 2px #3ff5d4, 0 0 22px #3ff5d4cc, 0 6px 12px #000a; filter: brightness(1.15); }
-.bt:hover:not(:disabled) { filter: brightness(1.15) drop-shadow(0 0 8px #ffd45c99); box-shadow: 0 6px 12px #000a; }
-.barra .girar { background: url(img/arbol2/b-girar.webp) center / 100% 100% no-repeat; box-shadow: 0 10px 22px #000c, 0 0 26px #ffd45c55; }
-.barra .girar svg, .girar-aro { display: none; }
-.barra .girar:hover:not(:disabled) { filter: brightness(1.12) drop-shadow(0 0 14px #ffd45c); box-shadow: 0 10px 22px #000c, 0 0 26px #ffd45c55; }
-.barra .girar.gira { animation: rota 1s linear infinite; }
-.barra .girar:active:not(:disabled) { transform: translateY(-50%) scale(.94); }
-.textos { padding: 9px 22px 10px; border-radius: 10px; background: url(img/arbol2/b-placa.webp) center / 100% 100% no-repeat; min-width: 150px; }
+.bt svg { width: 24px; height: 24px; filter: none; }
+.bt:hover:not(:disabled) { filter: none; background: #14262cb3; border-color: #ffd45c88; box-shadow: 0 4px 10px #0007; }
+.bt[aria-pressed="true"], .bt.activo { color: #ffd45c; background: #2a2208cc; border-color: #ffd45c; box-shadow: 0 0 14px #ffd45c66; }
+.bt-auto.activo svg { display: none; }
+.bt-auto.activo::after { content: ''; width: 16px; height: 16px; border-radius: 3px; background: #ffd45c; }
+.textos { padding: 0; background: none; min-width: 0; font-size: 15px; gap: 3px; }
+.textos small { color: #ffd45c; font-size: 12px; }
+.barra { min-height: 76px; padding-right: 150px; }
+.barra .girar { width: 118px; height: 118px; background: #0a141880; border: 2px solid #ffffff38; color: #f4ead2;
+  box-shadow: 0 6px 18px #0008, inset 0 0 22px #0006; -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); transform: translateY(-50%); }
+.barra .girar::after { content: ''; position: absolute; inset: 6px; border-radius: 50%; border: 1px solid #ffd45c44; pointer-events: none; }
+.barra .girar svg { display: block; width: 62%; height: 62%; filter: drop-shadow(0 2px 3px #000a); }
+.girar-aro { display: none; }
+.barra .girar:hover:not(:disabled) { filter: none; border-color: #ffd45ccc; box-shadow: 0 6px 18px #0008, 0 0 20px #ffd45c55, inset 0 0 22px #0006; }
+.barra .girar:active:not(:disabled) { transform: translateY(-50%) scale(.95); }
+.barra .girar.gira { animation: none; }
+.barra .girar.gira svg { animation: rota .9s linear infinite; }
+.barra .girar:disabled { filter: none; opacity: .75; }
 @media (max-width: 700px) {
-  .barra .girar.gira { animation: rota 1s linear infinite; }
-  .barra .girar:active:not(:disabled) { transform: scale(.94); }
-  .textos { background: none; padding: 0; min-width: 0; }
+  .bt { width: 42px; height: 42px; }
+  .bt svg { width: 20px; height: 20px; }
+  .barra .girar { width: 84px; height: 84px; transform: none; }
+  .barra .girar:active:not(:disabled) { transform: scale(.95); }
 }
+
+/* ---------- Fondo nuevo: suave y de poco contraste, para que resalte la grilla. Tres direcciones (?fondo=bosque|aurora|ambar) ---------- */
+.escenario .piezas, .escenario .pz.copa, .escenario .luz-fondo, .escenario .niebla-capa { display: none; }
+.fondo-nuevo { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.fondo-nuevo > * { position: absolute; inset: 0; }
+.fn-montes { top: auto; height: 34%; width: 100%; }
+.fn-cielo { background: radial-gradient(ellipse 70% 60% at 50% 45%, #1c3a3a 0%, #0f2224 55%, #081315 100%); }
+.fn-vineta { background: radial-gradient(ellipse 85% 75% at 50% 48%, transparent 55%, #000a 100%); }
+.fn-aurora, .fn-estrellas, .fn-rayos, .fn-bokeh { opacity: 0; }
+.fn-montes path { fill: #0b1a1c; } .fn-montes .m1 { fill: #102426; opacity: .8; }
+/* bosque: niebla verde, luciérnagas fuera de foco */
+.fn-bokeh { opacity: 1; background:
+  radial-gradient(circle at 8% 22%, #ffd45c33 0 2.2vmin, transparent 2.6vmin),
+  radial-gradient(circle at 15% 70%, #3ff5d422 0 3.4vmin, transparent 4vmin),
+  radial-gradient(circle at 91% 30%, #ffd45c2a 0 2.8vmin, transparent 3.3vmin),
+  radial-gradient(circle at 86% 78%, #3ff5d41f 0 4vmin, transparent 4.6vmin),
+  radial-gradient(circle at 4% 52%, #ffd45c1f 0 1.6vmin, transparent 2vmin),
+  radial-gradient(circle at 96% 58%, #ffd45c26 0 1.8vmin, transparent 2.2vmin),
+  radial-gradient(circle at 22% 10%, #3ff5d41a 0 2vmin, transparent 2.5vmin),
+  radial-gradient(circle at 78% 8%, #ffd45c1c 0 2.4vmin, transparent 2.9vmin);
+  filter: blur(3px); animation: bokeh 14s ease-in-out infinite alternate; }
+@keyframes bokeh { to { transform: translate(-1.5%, -2%) scale(1.04); } }
+/* aurora: noche nórdica con aurora, estrellas y montañas */
+[data-fondo="aurora"] .fn-cielo { background: linear-gradient(#050b1a 0%, #0b1730 45%, #13243a 75%, #0a1420 100%); }
+[data-fondo="aurora"] .fn-estrellas { opacity: .7; background-image:
+  radial-gradient(1.5px 1.5px at 12% 18%, #fff, transparent), radial-gradient(1px 1px at 27% 8%, #fff, transparent),
+  radial-gradient(1.5px 1.5px at 72% 12%, #fff, transparent), radial-gradient(1px 1px at 88% 22%, #fff, transparent),
+  radial-gradient(1px 1px at 5% 40%, #fff, transparent), radial-gradient(1.5px 1.5px at 95% 45%, #fff, transparent),
+  radial-gradient(1px 1px at 40% 5%, #fff, transparent), radial-gradient(1px 1px at 60% 3%, #fff, transparent),
+  radial-gradient(1px 1px at 18% 32%, #fff, transparent), radial-gradient(1px 1px at 82% 35%, #fff, transparent); }
+[data-fondo="aurora"] .fn-aurora { opacity: .55; filter: blur(30px); mix-blend-mode: screen;
+  background: radial-gradient(ellipse 40% 18% at 25% 22%, #3ff5a0 0, transparent 70%), radial-gradient(ellipse 35% 14% at 70% 16%, #7a5cff 0, transparent 70%),
+  radial-gradient(ellipse 30% 12% at 50% 28%, #2fd6c8 0, transparent 70%); animation: aurora 18s ease-in-out infinite alternate; }
+@keyframes aurora { to { transform: translateX(4%) skewX(-6deg); opacity: .4; } }
+[data-fondo="aurora"] .fn-bokeh { opacity: 0; }
+[data-fondo="aurora"] .fn-montes .m1 { fill: #16243a; opacity: 1; } [data-fondo="aurora"] .fn-montes .m2 { fill: #0b1422; }
+/* ámbar: luz cálida de atardecer entrando entre las ramas */
+[data-fondo="ambar"] .fn-cielo { background: radial-gradient(ellipse 80% 60% at 50% 20%, #5a3a18 0%, #2e1d0e 50%, #140c06 100%); }
+[data-fondo="ambar"] .fn-rayos { opacity: .45; mix-blend-mode: screen; filter: blur(8px);
+  background: repeating-conic-gradient(from 160deg at 50% -10%, #ffcf7a22 0 3deg, transparent 3deg 9deg);
+  -webkit-mask: linear-gradient(#000, transparent 85%); mask: linear-gradient(#000, transparent 85%); animation: rayosA 12s ease-in-out infinite alternate; }
+@keyframes rayosA { to { opacity: .3; transform: rotate(1.5deg); } }
+[data-fondo="ambar"] .fn-bokeh { filter: blur(3px) sepia(1) saturate(2.5) hue-rotate(-10deg); }
+[data-fondo="ambar"] .fn-montes .m1 { fill: #24160a; } [data-fondo="ambar"] .fn-montes .m2 { fill: #160d06; }
+
+/* ---------- Mundos en una enredadera chica a la izquierda: la ardilla trepa, nada parece un botón ---------- */
+.escenario.arriba.columna .medallon { border-radius: 50%; box-shadow: none; }
+.escenario.arriba.columna .medallon img { border-radius: 50%; opacity: .55; }
+.escenario.arriba.columna .medallon.encendido img { opacity: 1; }
+.escenario.arriba.columna .velo-nombre { display: none; }
+.escenario.arriba.columna .medallon.proximo .velo-nombre { display: none; left: 120%; top: 50%; transform: translateY(-50%); white-space: nowrap; font-size: 12px; }
+.camino-savia .cs-tallo { fill: none; stroke: #3b2a14; stroke-width: 5; stroke-linecap: round; opacity: .85; }
+
+.tronco { filter: saturate(.78) brightness(.94); }
+[data-fondo="aurora"] .fn-aurora { opacity: .95; filter: blur(22px);
+  background: radial-gradient(ellipse 45% 22% at 22% 20%, #3ff5a0cc 0, transparent 70%), radial-gradient(ellipse 40% 18% at 74% 14%, #8a6cffbb 0, transparent 70%),
+  radial-gradient(ellipse 35% 14% at 50% 30%, #2fd6c8aa 0, transparent 70%), radial-gradient(ellipse 25% 30% at 8% 40%, #3ff5a066 0, transparent 70%), radial-gradient(ellipse 25% 30% at 94% 38%, #8a6cff66 0, transparent 70%); }
+[data-fondo="aurora"] .fn-montes .m1 { fill: #1e3352; } [data-fondo="aurora"] .fn-montes .m2 { fill: #0e1a2c; }
+[data-fondo="aurora"] .fn-estrellas { opacity: 1; }
+[data-fondo="ambar"] .fn-rayos { opacity: .9; background: repeating-conic-gradient(from 150deg at 50% -15%, #ffcf7a40 0 2.5deg, transparent 2.5deg 8deg); }
+[data-fondo="ambar"] .fn-cielo { background: radial-gradient(ellipse 90% 70% at 50% 10%, #7a4e1e 0%, #3a240f 50%, #180e06 100%); }
+.camino-savia .cs-tallo { stroke: #6b4a22; stroke-width: 4; opacity: .9; }
+@media (max-width: 700px) { .barra { padding-right: 6px; min-height: 92px; } }

@@ -428,24 +428,49 @@
   }
 
   // ---------- Animación de eventos ----------
+  // ---------- Caída con gravedad: acelera, aterriza aplastándose un poco y rebota corto ----------
+  // Cada ficha cae desde su fila de antes (r0) a la nueva (r). Escalonado por columna y de abajo hacia arriba.
+  function caerFicha(el, r0, r, c, demora) {
+    var a = xy(r0, c), b = xy(r, c), filasC = Math.max(0.3, r - r0);
+    var v = est.rapido ? 0.55 : 1, dur = (230 + 95 * Math.sqrt(filasC)) * v, reb = 190 * v;
+    var T = function (y, sx, sy) { return 'translate(' + b[0] + 'px,' + y.toFixed(1) + 'px) scale(' + sx + ',' + sy + ')'; };
+    el.style.transition = 'none';
+    el.style.transformOrigin = '50% 100%';
+    el.style.transform = T(a[1], 1, 1);
+    var total = dur + reb, f = dur / total;
+    var an = el.animate([
+      { transform: T(a[1], 0.97, 1.04), easing: 'cubic-bezier(.5,0,.9,.6)' },
+      { transform: T(b[1], 0.96, 1.06), offset: f, easing: 'ease-out' },
+      { transform: T(b[1], 1.08, 0.88), offset: f + (1 - f) * 0.3, easing: 'ease-out' },
+      { transform: T(b[1] - celda * 0.06, 0.98, 1.03), offset: f + (1 - f) * 0.65, easing: 'ease-in-out' },
+      { transform: T(b[1], 1, 1) }
+    ], { duration: total, delay: demora, fill: 'backwards' });
+    return new Promise(function (ok) {
+      an.onfinish = function () {
+        el.style.transform = T(b[1], 1, 1).replace(/ scale\([^)]*\)/, '');
+        an.cancel();
+        requestAnimationFrame(function () { el.style.transition = ''; el.style.transformOrigin = ''; });
+        ok();
+      };
+    });
+  }
+
   async function llenar(g) {
     tablero.querySelectorAll('.ficha').forEach(function (el) { el.classList.add('chau'); setTimeout(function () { el.remove(); }, 300); });
     cols = g[0].length; document.documentElement.style.setProperty('--cols', cols);
     ponerFilas(g.length);
     await esperar(150);
     fichas = [];
+    var promesas = [], v = est.rapido ? 0.45 : 1;
     for (var r = 0; r < g.length; r++) {
       fichas.push([]);
       for (var c = 0; c < cols; c++) {
         var el = crearFicha(g[r][c], r - g.length - 1, c);
-        el.style.transitionDelay = ((c * 35 + (g.length - r) * 25) * (est.rapido ? 0.4 : 1)) + 'ms';
         fichas[r].push(el);
+        promesas.push(caerFicha(el, r - g.length - 0.6, r, c, (c * 45 + (g.length - 1 - r) * 28) * v));
       }
     }
-    await cuadro();
-    fichas.forEach(function (f, r) { f.forEach(function (el, c) { mover(el, r, c); }); });
-    await esperar(600);
-    tablero.querySelectorAll('.ficha').forEach(function (el) { el.style.transitionDelay = ''; });
+    await Promise.all(promesas);
   }
 
   async function gana(ev, acum) {
@@ -485,10 +510,19 @@
         nuevas[r2][c] = d >= 0 ? fichas[d][c] : crearFicha(ev.grilla[r2][c], r2 - nNuevas - 0.3, c);
       }
     }
+    var origen = nuevas.map(function (f, r) { return f.map(function (el, c) { var d = ev.desde[r][c]; return d >= 0 ? d : null; }); });
     fichas = nuevas;
-    await cuadro();
-    fichas.forEach(function (f, r) { f.forEach(function (el, c) { mover(el, r, c); }); });
-    await esperar(360);
+    var promesas = [], v = est.rapido ? 0.45 : 1;
+    for (var c2 = 0; c2 < cols; c2++) {
+      var nN = 0; for (var q = 0; q < F; q++) if (ev.desde[q][c2] < 0) nN++;
+      for (var r3 = F - 1; r3 >= 0; r3--) {
+        var d0 = origen[r3][c2], el2 = fichas[r3][c2];
+        if (d0 === r3) continue;
+        var desdeFila = d0 !== null ? d0 : r3 - nN - 0.6;
+        promesas.push(caerFicha(el2, desdeFila, r3, c2, (c2 * 35 + (F - 1 - r3) * 22) * v));
+      }
+    }
+    await Promise.all(promesas);
     // las manzanas que sobrevivieron maduran
     var maduro = false;
     fichas.forEach(function (f, r) {
