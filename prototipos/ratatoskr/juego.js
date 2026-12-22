@@ -735,8 +735,7 @@
   async function tirarMochila(ev) {
     for (var i = 0; i < ev.items.length; i++) {
       var it = ev.items[i];
-      Subida.pose('lanza');
-      await esperar(180);
+      if (Subida.lanzar) await Subida.lanzar(); else { Subida.pose('lanza'); await esperar(180); }
       await volarA('img/' + (it.cas.s === SIM.COMODIN ? 'bellota' : 'manzana') + '.webp', Subida.ardillaEnPantalla(), it.r, it.c, 620);
       caeItem(it);
       await esperar(200);

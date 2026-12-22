@@ -126,11 +126,52 @@
   var placa = document.createElement('img'); placa.className = 'placa-proximo'; placa.src = 'img/ui/placa-mundo.webp'; placa.alt = ''; capa.insertBefore(placa, velos[0]);
   var ard = document.createElement('div');
   ard.className = 'trepadora sentada';
-  ard.innerHTML = '<div class="tr-cuerpo"><div class="tr-corre"><img src="img/ardilla/corre16.webp" alt=""></div><div class="tr-quieta"><img src="img/ardilla/frena4.webp" alt=""></div><div class="tr-trepa"><img src="img/ardilla/trepa16.webp" alt=""></div></div>';
+  // ---------- la ardilla nueva: cuadros reales sacados de video a 24 fps (img/ardilla2) ----------
+  // cada hoja es una grilla de 8 columnas de celdas de 384x279; los pies van al 97% de la celda
+  var HOJAS = { reposo: { n: 40, filas: 5 }, corre: { n: 19, filas: 3 }, lanza: { n: 65, filas: 9 }, salta: { n: 40, filas: 5 } };
+  var html = '<div class="tr-cuerpo">';
+  Object.keys(HOJAS).forEach(function (k) { html += '<div class="hoja2 h-' + k + '"><img src="img/ardilla2/' + k + '.webp" alt="" decoding="sync"></div>'; });
+  ard.innerHTML = html + '</div>';
   capa.appendChild(ard);
-  var imgCorre = ard.querySelector('.tr-corre img'), imgQuieta = ard.querySelector('.tr-quieta img'), cuerpo = ard.querySelector('.tr-cuerpo'), imgTrepa = ard.querySelector('.tr-trepa img');
-  // trepa16: 0-3 trepar (de espaldas), 4-7 salto (agacha, impulso, estirada, cae), 8 llega, 9 festeja, 10 chisme, 11 susto, 12-15 intermedios de trepar
-  function cuadroTrepa(n) { imgTrepa.style.transform = 'translateX(' + (-n * 100 / 16).toFixed(3) + '%)'; }
+  var cuerpo = ard.querySelector('.tr-cuerpo'), hojaVista = null;
+  Object.keys(HOJAS).forEach(function (k) {
+    var h = HOJAS[k]; h.el = ard.querySelector('.h-' + k); h.img = h.el.querySelector('img');
+    h.img.style.width = '800%'; h.img.style.height = (h.filas * 100) + '%';
+  });
+  function mostrar(k, n) {
+    var h = HOJAS[k]; n = Math.max(0, Math.min(h.n - 1, n | 0));
+    if (hojaVista !== k) { if (hojaVista) HOJAS[hojaVista].el.classList.remove('ve'); h.el.classList.add('ve'); hojaVista = k; }
+    h.img.style.transform = 'translate(' + (-(n % 8) * 12.5) + '%,' + (-Math.floor(n / 8) * 100 / h.filas).toFixed(4) + '%)';
+  }
+  // modo: 'reposo' (respira y parpadea solo), 'lanza' (tira la bellota) u 'otro' (lo maneja el recorrido)
+  var modo = 'reposo', tic = { t: 0, k: 0, dir: 1, lanzaK: 0, alSoltar: null, alTerminar: null };
+  var SOLTAR = 46; // cuadro del lanzamiento en que la bellota deja la mano
+  (function ticker(ts) {
+    var dt = tic.t ? Math.min(60, ts - tic.t) : 0; tic.t = ts;
+    if (modo === 'reposo') {
+      tic.acc = (tic.acc || 0) + dt;
+      while (tic.acc > 1000 / 24) { tic.acc -= 1000 / 24; tic.k += tic.dir; if (tic.k >= 39) { tic.k = 39; tic.dir = -1; } else if (tic.k <= 0) { tic.k = 0; tic.dir = 1; } }
+      mostrar('reposo', tic.k);
+    } else if (modo === 'lanza') {
+      tic.lanzaK += dt / (1000 / (api.rapido ? 80 : 44));
+      if (tic.alSoltar && tic.lanzaK >= SOLTAR) { var f = tic.alSoltar; tic.alSoltar = null; f(); }
+      if (tic.lanzaK >= HOJAS.lanza.n - 1) { modo = 'reposo'; tic.k = 0; tic.dir = 1; }
+      else mostrar('lanza', tic.lanzaK);
+    }
+    requestAnimationFrame(ticker);
+  })(performance.now());
+  // tira la bellota: la promesa se cumple justo cuando la suelta; después vuelve sola al reposo
+  api.lanzar = function () {
+    if (viajando) return Promise.resolve();
+    return new Promise(function (ok) { modo = 'lanza'; tic.lanzaK = 0; tic.alSoltar = ok; cuerpo.style.transform = ''; });
+  };
+  // equivalencias con los cuadros viejos: 4-7 salto, 8 llega, 9 festeja, 10 chisme, 11 susto
+  function cuadroTrepa(n) {
+    modo = 'otro';
+    if (n === 4) mostrar('salta', 9); else if (n === 5) mostrar('salta', 15); else if (n === 6) mostrar('corre', 4);
+    else if (n === 7) mostrar('salta', 17); else if (n === 9) mostrar('lanza', 36); else if (n === 11) mostrar('salta', 8);
+    else mostrar('reposo', n === 10 ? 20 : 0);
+  }
   var CICLO_TREPA = [0, 12, 1, 13, 2, 14, 3, 15];
 
   var estado = { mundo: 0, savia: 0 }, pos = { x: 0, y: 0, a: 0, espejo: false }, largo = 1, saviaVista = 0;
@@ -151,7 +192,7 @@
     placa.style.display = 'none';
     if (false) { var pw = TAM * 3.3; placa.style.width = pw + 'px'; placa.style.left = (PARADAS[0].mx - pw / 2) + 'px'; placa.style.top = (PARADAS[0].my - pw * 0.42 * 188 / 585) + 'px'; placa.style.display = ''; } else placa.style.display = 'none';
     ard.style.width = (TIRA ? 54 : 118 * ESC) + 'px';
-    if (RAMA) ard.style.width = (cel() ? 84 : 118 * ESC) + 'px';
+    if (RAMA) ard.style.width = (cel() ? 100 : 132 * ESC) + 'px';
     if (!viajando) { sentarEn(estado.mundo - 1); dibujarCamino(); }
   };
   function cel() { return IW <= 700 || IH > IW; }
@@ -164,22 +205,33 @@
     if (pos.espejo !== izq) { pos.espejo = izq; await girarSuave(); }
     await tramo({ x: pos.x, y: pos.y }, { x: x, y: INICIO.y, tipo: 'corre' }, true, true);
     ard.className = 'trepadora sentada'; vis.sqx = vis.sqy = 1; pos.a = 0;
-    for (var n = 0; n < 4; n++) { cuadroQuieta(n); pintar(); await esperar(70); }
+    await asentarse();
     if (pos.espejo) { pos.espejo = false; await girarSuave(); }
   }
   api.__nada = function () {
   };
-  api.ardillaEnPantalla = function () { return [pos.x, pos.y - 30 * ESC]; };
+  api.ardillaEnPantalla = function () { var w = ard.offsetWidth, h = ard.offsetHeight; return [pos.x + w * 0.2 * (pos.espejo ? -1 : 1), pos.y - h * 0.78]; };
   api.mundoEnPantalla = function (i) { var P = PARADAS[i]; return [P.mx, P.my]; };
   var viajando = false;
 
-  function cuadroQuieta(n) { imgQuieta.style.transform = 'translateX(' + (-n * 25) + '%)'; }
+  // frenada: los últimos cuadros del aterrizaje y queda en reposo
+  // se asienta: los cuadros del aterrizaje del video (frena con peso y queda quieta)
+  async function asentarse() {
+    modo = 'otro'; cuerpo.style.transform = '';
+    var t0 = performance.now(), fps = api.rapido ? 70 : 40;
+    await new Promise(function (ok) {
+      (function p(ts) { var k = 18 + (ts - t0) / (1000 / fps); if (k >= 39) { ok(); return; } mostrar('salta', k); pintar(); requestAnimationFrame(p); })(t0);
+    });
+    modo = 'reposo'; tic.k = 0; tic.dir = 1;
+  }
+  function cuadroQuieta(n) { if (n >= 3) { if (modo !== 'lanza') { modo = 'reposo'; } return; } modo = 'otro'; mostrar('salta', 30 + n * 3); }
   var cuadroCorre = 0;
   // corre16: los 8 cuadros dibujados con un intermedio cada uno, hecho por flujo óptico (sin mezcla, no deja imagen doble)
-  function cuadroSig() { cuadroCorre = (cuadroCorre + 1) % 16; imgCorre.style.transform = 'translateX(' + (-cuadroCorre * 6.25) + '%)'; }
+  function cuadroSig() { modo = 'otro'; cuadroCorre = (cuadroCorre + 1) % 19; mostrar('corre', cuadroCorre); }
   // movimiento del cuerpo atado a la fase de la zancada: sube en la estirada y baja al apoyar, se inclina un poco.
   // Va continuo entre cuadro y cuadro, así el ojo no ve el salto de imagen.
   function cuerpoFase(f, trepa) {
+    cuerpo.style.transform = ''; return; // los cuadros del video ya traen el movimiento del cuerpo
     var ph = f * Math.PI * 2;
     cuerpo.style.transform = trepa
       ? 'translateX(' + (Math.sin(ph) * 2.5).toFixed(2) + '%) rotate(' + (Math.sin(ph) * 2.2).toFixed(2) + 'deg)'
@@ -199,7 +251,7 @@
     }
     var sx = Math.abs(vis.sx) < 0.15 ? (vis.sx < 0 ? -0.15 : 0.15) : vis.sx;
     ard.style.left = pos.x.toFixed(1) + 'px'; ard.style.top = pos.y.toFixed(1) + 'px';
-    ard.style.transform = 'translate(-50%,-91%) rotate(' + vis.a.toFixed(2) + 'deg) scale(' + (sx * vis.sqx).toFixed(3) + ',' + vis.sqy.toFixed(3) + ')';
+    ard.style.transform = 'translate(-50%,-97%) rotate(' + vis.a.toFixed(2) + 'deg) scale(' + (sx * vis.sqx).toFixed(3) + ',' + vis.sqy.toFixed(3) + ')';
   }
   function pathDe(pts) {
     var d = 'M' + pts[0].x + ' ' + pts[0].y;
@@ -279,7 +331,7 @@
   function tramo(q, p, primero, ultimo) {
     return new Promise(function (ok) {
       var dx = p.x - q.x, dy = p.y - q.y, dist = Math.hypot(dx, dy), salta = p.tipo === 'salta', trepa = p.tipo === 'trepa';
-      var vel = (salta ? 950 : trepa ? 230 : 380) * ESC * (api.rapido ? 1.8 : 1); // px por segundo
+      var vel = (salta ? 950 : trepa ? 230 : 300) * ESC * (api.rapido ? 1.8 : 1); // px por segundo
       // arranca acelerando y llega frenando: el camino extra por la curva de velocidad se compensa con más tiempo
       var curva = (primero && !salta ? 1 : 0) + (ultimo && !salta ? 1 : 0);
       var dur = Math.max(salta ? 650 : 220, dist / vel * 1000 * (1 + 0.3 * curva)), t0 = performance.now(), recorrido = 0, prev = { x: q.x, y: q.y };
@@ -308,7 +360,7 @@
           var tx = 2 * (1 - u) * (cx - q.x) + 2 * u * (p.x - cx), ty = 2 * (1 - u) * (cy - q.y) + 2 * u * (p.y - cy);
           a = Math.atan2(ty, Math.abs(tx)) * 180 / Math.PI * 0.5;
           // salto en 4 cuadros: impulso, estirada, y al caer junta las patas; el cuerpo se estira en el aire
-          cuadroTrepa(u < 0.12 ? 4 : u < 0.3 ? 5 : u < 0.8 ? 6 : 7);
+          modo = 'otro'; if (u < 0.15) mostrar('salta', 9 + u / 0.15 * 6); else if (u < 0.85) mostrar('corre', 3 + (u - 0.15) / 0.7 * 3); else mostrar('salta', 16 + (u - 0.85) / 0.15 * 3);
           var est = Math.sin(Math.PI * u);
           vis.sqx = u < 0.1 ? 1.08 - u * 0.8 : 1 + 0.08 * est;
           vis.sqy = u < 0.1 ? 0.86 + u * 1.4 : 1 - 0.05 * est;
@@ -316,7 +368,7 @@
         } else {
           var e = avance(u); x = q.x + dx * e; y = q.y + dy * e;
           recorrido += Math.hypot(x - prev.x, y - prev.y);
-          var zanc = (trepa ? 12 : 10.5) * ESC;
+          var zanc = (trepa ? 12 : 11.5) * ESC;
           while (recorrido > zanc) {
             recorrido -= zanc;
             if (trepa) { nTrepa = (nTrepa + 1) % 8; cuadroTrepa(CICLO_TREPA[nTrepa]); } else cuadroSig();
@@ -359,7 +411,7 @@
       await tramo({ x: P.x, y: P.y }, { x: P.x + 2, y: P.y, tipo: 'salta' }, false, false);
       vieneDeSalto = false; cuerpo.style.transform = '';
       ard.className = 'trepadora sentada'; vis.sqx = vis.sqy = 1; pos.a = 0;
-      for (var n = 0; n < 4; n++) { cuadroQuieta(n); pintar(); await esperar(70); }
+      await asentarse();
       fondo.classList.remove('viajando'); viajando = false;
       estado.mundo = i + 1; saviaVista = 0;
       return i;
@@ -374,7 +426,7 @@
     // frena en 4 cuadros (se inclina para atrás, derrapa, se agacha y se sienta) y se da vuelta hacia el mundo
     ard.className = 'trepadora sentada';
     vis.sqx = vis.sqy = 1; pos.a = 0;
-    for (var n = 0; n < 4; n++) { cuadroQuieta(n); pintar(); await esperar(85); }
+    await asentarse();
     pos.espejo = PARADAS[i].l === 'd';
     await girarSuave();
     fondo.classList.remove('viajando'); viajando = false;

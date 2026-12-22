@@ -75,9 +75,17 @@
 (function () {
   // hojas de cuadros: todas de 441x362 por cuadro, en fila
   var HOJAS = { corre16: { src: 'img/ardilla/corre16.webp', n: 16 }, frena4: { src: 'img/ardilla/frena4.webp', n: 4 }, trepa16: { src: 'img/ardilla/trepa16.webp', n: 16 },
-    reposo40: { src: 'img/ardilla/reposo40.webp', n: 40, cols: 8, filas: 5, aspecto: '498 / 360', pies: 98 } };
+    reposo40: { src: 'img/ardilla/reposo40.webp', n: 40, cols: 8, filas: 5, aspecto: '498 / 360', pies: 98 },
+    n_reposo: { src: 'img/ardilla2/reposo.webp', n: 40, cols: 8, filas: 5, aspecto: '384 / 279', pies: 97 },
+    n_corre: { src: 'img/ardilla2/corre.webp', n: 19, cols: 8, filas: 3, aspecto: '384 / 279', pies: 97 },
+    n_lanza: { src: 'img/ardilla2/lanza.webp', n: 65, cols: 8, filas: 9, aspecto: '384 / 279', pies: 97 },
+    n_salta: { src: 'img/ardilla2/salta.webp', n: 40, cols: 8, filas: 5, aspecto: '384 / 279', pies: 97 } };
   function ida(n) { var r = []; for (var i = 0; i < n; i++) r.push(i); for (i = n - 2; i > 0; i--) r.push(i); return r; }
   var ANIMS = {
+    'JUEGO · Reposo (40, ida y vuelta)': { hoja: 'n_reposo', cuadros: ida(40), fps: 24 },
+    'JUEGO · Carrera (19)': { hoja: 'n_corre', cuadros: range(0, 19), fps: 26 },
+    'JUEGO · Lanzar bellota (65)': { hoja: 'n_lanza', cuadros: range(0, 65), fps: 44 },
+    'JUEGO · Agacharse y aterrizar (40)': { hoja: 'n_salta', cuadros: range(0, 40), fps: 30 },
     'Reposo nuevo (video, 40 cuadros ida y vuelta)': { hoja: 'reposo40', cuadros: ida(40), fps: 24 },
     'Correr (16 cuadros)': { hoja: 'corre16', cuadros: range(0, 16), fps: 18 },
     'Frenar y sentarse': { hoja: 'frena4', cuadros: [0, 1, 2, 3], fps: 10, unaVez: true },
@@ -131,7 +139,7 @@
   toggle('bSuelo', function (on) { $('suelo').hidden = !on; });
   toggle('bFantasma', function (on) { $('hojaF').hidden = !on; });
   toggle('bCamino', function (on) { $('camino').innerHTML = on ? '<path d="M40 ' + ($('escena').clientHeight * 0.62) + ' H' + ($('escena').clientWidth - 40) + '" stroke="#3ff5d4" stroke-dasharray="6 6" fill="none"/>' : ''; });
-  toggle('bMover', function (on) { st.mover = on; st.x = 60; st.recorrido = 0; if (on && st.anim.hoja !== 'corre16') { sel.value = 'Correr (16 cuadros)'; ponerAnim(); } pintar(); });
+  toggle('bMover', function (on) { st.mover = on; st.x = 60; st.recorrido = 0; if (on && st.anim.hoja !== 'n_corre') { sel.value = 'JUEGO · Carrera (19)'; ponerAnim(); } if (on) $('zanc').value = 11.5, $('zancTxt').textContent = '11.5'; pintar(); });
   document.querySelectorAll('[data-f]').forEach(function (b) { b.onclick = function () { document.querySelectorAll('[data-f]').forEach(function (o) { o.classList.toggle('on', o === b); }); $('escena').className = b.dataset.f === 'liso' ? '' : b.dataset.f; }; });
   document.querySelectorAll('[data-p]').forEach(function (b) { b.onclick = function () {
     document.querySelectorAll('[data-p]').forEach(function (o) { o.classList.toggle('on', o === b); });

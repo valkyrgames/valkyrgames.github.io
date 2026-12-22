@@ -1343,3 +1343,11 @@ body.mundo-muspelheim .marco, body.mundo-svartalfheim .marco { animation: sacude
 #menos, #mas { width: 40px; height: 40px; border: 0; border-radius: 50%; font-size: 0; color: transparent; background: center / 100% 100% no-repeat; box-shadow: 0 3px 6px #0009; }
 #menos { background-image: url(img/ui/b-menos.webp); } #mas { background-image: url(img/ui/b-mas.webp); }
 #menos:disabled, #mas:disabled { filter: grayscale(.7) brightness(.7); }
+
+/* ---------- Ardilla nueva (cuadros de video) ---------- */
+.trepadora { aspect-ratio: 384 / 279 !important; transform-origin: 50% 97% !important; }
+.trepadora .tr-corre, .trepadora .tr-quieta, .trepadora .tr-trepa { display: none !important; }
+.hoja2 { position: absolute; inset: 0; overflow: hidden; display: none; }
+.hoja2.ve { display: block; }
+.hoja2 img { position: absolute; left: 0; top: 0; max-width: none; will-change: transform; }
+.trepadora .tr-cuerpo { transform-origin: 50% 97%; }
