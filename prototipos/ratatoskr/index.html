@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Ratatoskr y los 9 Reinos · Demo · Valkyr Games</title>
+<meta name="claude:search" content="Prototipo jugable de un slot nórdico con pagos por cantidad en una grilla de 6 columnas que crece de 5 a 8 filas, sobre un Yggdrasil animado. Gemas rúnicas, objetos vikingos y manzanas doradas que maduran y multiplican. En las tiradas gratis aparecen la ardilla Ratatoskr, el águila y el dragón. Se juega con créditos ficticios, sin dinero real.">
+<meta name="description" content="Prototipo de slot de Valkyr Games. Demo con créditos de juego, sin dinero real.">
+<meta name="theme-color" content="#0b1a22">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Cinzel+Decorative:wght@700;900&family=Montserrat:wght@600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+<link rel="preload" as="image" href="img/ardilla2/reposo.webp">
+<link rel="preload" as="image" href="img/ardilla2/corre.webp">
+<link rel="preload" as="image" href="img/ardilla2/lanza.webp">
+<link rel="preload" as="image" href="img/ardilla2/salta.webp">
+<link rel="preload" as="image" href="img/ardilla/cabeza.webp">
+<link rel="preload" as="image" href="img/ardilla/parpadea.webp">
+<link rel="preload" as="image" href="img/ardilla/carcajada.webp">
+</head>
+<body>
+<script>document.body.dataset.fondo=(/[?&]fondo=(\w+)/.exec(location.search)||[0,"arte"])[1];</script>
+<div class="mundo" aria-hidden="true">
+  <div class="escenario" id="escenario">
+    <div class="luz-fondo"></div><div class="niebla-capa n1"></div><div class="niebla-capa n2"></div>
+    <div class="piezas apagadas"><img class="pz tronco-i" src="img/arbol2/tronco-izq-apagado.webp" alt=""><img class="pz tronco-d" src="img/arbol2/tronco-der-apagado.webp" alt=""><img class="pz raices" src="img/arbol2/raices-apagado.webp" alt=""></div>
+    <div class="piezas encendidas" id="arbolEncendido"><img class="pz tronco-i" src="img/arbol2/tronco-izq.webp" alt=""><img class="pz tronco-d" src="img/arbol2/tronco-der.webp" alt=""><img class="pz raices" src="img/arbol2/raices.webp" alt=""></div>
+    <img class="pz copa" src="img/arbol2/copa.webp" alt="">
+    <div class="fondo-nuevo"><div class="fn-cielo"></div><div class="fn-aurora"></div><div class="fn-estrellas"></div><div class="fn-rayos"></div><div class="fn-bokeh"></div><svg class="fn-montes" viewBox="0 0 1600 300" preserveAspectRatio="none"><path class="m1" d="M0 300V170l90-60 70 40 110-90 90 70 80-30 120 100 90-60 110 50 100-110 120 90 90-40 110 70 120-80 100 60 100-30V300z"/><path class="m2" d="M0 300V230l140-50 120 40 160-70 140 60 150-30 160 60 140-50 170 40 150-60 170 70V300z"/></svg><div class="fn-vineta"></div></div>
+  </div>
+  <div class="arbol"></div>
+  <div class="aurora"></div>
+  <div class="savia"></div>
+  <div class="rayos"></div>
+  <div class="niebla"></div>
+  <div class="vida" id="vida"></div>
+  <img class="farol izq" src="img/faroles.webp" alt="">
+  <img class="farol der" src="img/faroles.webp" alt="">
+</div>
+
+<div class="escenario arriba" id="escenarioArriba" aria-hidden="true"></div>
+
+<main class="juego" id="juego">
+  <header class="cabeza">
+    <h1><img src="img/logo.webp" alt="Ratatoskr y los 9 Reinos"></h1>
+    <div class="acciones">
+      <span class="demo">DEMO</span>
+      <button class="btn-icono" id="btnInfo" type="button" aria-label="Reglas y pagos" hidden>?</button>
+    </div>
+  </header>
+
+  <section class="escena" id="escena">
+    <div class="marco" id="marco">
+      <div class="tronco" id="tronco" aria-hidden="true"></div>
+      <div class="corredora quieta p-sentada" id="corredora" aria-hidden="true"><div class="cuerpo">
+        <div class="corre"><img id="correImg" src="img/ardilla/corre8.webp" alt=""></div>
+        <div class="quieta"><img id="quietaImg" src="img/ardilla/frena4.webp" alt="" style="transform: translateX(-75%)"></div>
+        <img class="salto" src="img/ardilla/salta.webp" alt="">
+        <img class="pose" id="pose" src="img/ardilla-sentada.webp" alt="">
+        <div class="rigw"><div class="rig" id="rig">
+          <img class="p cola" src="img/ardilla/cola.webp" alt="">
+          <img class="p brazo2" src="img/ardilla/brazo2.webp" alt="">
+          <img class="p torso" src="img/ardilla/torso.webp" alt="">
+          <img class="p pierna" src="img/ardilla/pierna.webp" alt="">
+          <div class="p cabezaw"><img class="p oreja1" src="img/ardilla/oreja1.webp" alt=""><img class="p oreja2" src="img/ardilla/oreja2.webp" alt=""><img class="p cabeza" id="rigCabeza" src="img/ardilla/cabeza.webp" alt=""></div>
+          <img class="p brazo" src="img/ardilla/brazo.webp" alt="">
+        </div></div>
+      </div></div>
+      <div class="premio-centro" id="premioCentro" hidden><small>Ganaste</small><b id="premioCentroN">0,00</b></div>
+      <div class="ofendido" id="ofendido" hidden><img id="ofendidoImg" src="img/aguila-ofendida.webp" alt=""></div>
+      <div class="guardian aguila" id="aguila"><img src="img/aguila.webp" alt="El águila"></div>
+      <div class="guardian ardilla" id="ardilla"><img src="img/ardilla.webp" alt="Ratatoskr"><b id="multArdilla">x0</b></div>
+      <div class="guardian dragon" id="dragon"><img src="img/dragon.webp" alt="El dragón"></div>
+      <div class="tablero" id="tablero" role="img" aria-label="Grilla del juego"></div>
+      <div class="cartel" id="cartel" hidden></div>
+      <div class="mochila subida-hud" id="mochila"><small>Mundo</small><b class="mundo-n"><span id="mochilaTxt">1</span><i>/9</i></b><span class="mundos-puntos" id="mundosPuntos"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="mochila-barra" hidden><i id="mochilaBarra"></i></span></div>
+      <div class="combo" id="combo" aria-hidden="true" hidden><small>Cadena</small><b id="comboN">x2</b><span class="combo-barra"><i></i><i></i><i></i><i></i><i></i></span></div>
+    </div>
+    <div class="regla" id="regla">8 iguales en cualquier lugar · tocá el árbol para sacudirlo</div>
+    <div class="barra-savia" id="barraSavia" aria-live="polite"><img class="bs-frasco" id="frasco" src="img/ui/frasco.webp" alt=""><div class="bs-pista"><i id="bsLleno"></i><em class="bs-brillo"></i></em></div><b class="bs-n"><span id="bsN">0</span><i>/25</i></b><small class="bs-rotulo">Savia</small></div>
+    <div class="subida-linea" id="subidaLinea" aria-live="polite"><span class="sl-paso" id="subidaPaso">1/9</span><span class="sl-txt">Rumbo a <b id="subidaMundo">Helheim</b></span><span class="sl-barra"><i id="slBarra"></i></span><span class="sl-n"><i class="gota-ico"></i><b id="slN">0/25</b></span><em id="mochilaTira"></em></div>
+  </section>
+
+  <section class="estado-bono" id="estadoBono" hidden>
+    <span>Tiradas gratis <b id="bonoTiradas">0</b></span>
+    <span>Ganado <b id="bonoTotal">0,00</b></span>
+  </section>
+
+  <section class="controles barra" id="barra">
+    <div class="barra-izq">
+      <button class="bt bt-info" id="btnInfo2" type="button" aria-label="Información y reglas"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="6.5" r="1.8" fill="currentColor"/><path d="M10 10.5h3v7.5h1.8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <div class="bt-apuesta-w">
+        <button class="bt bt-monedas" id="btnApuesta" type="button" aria-label="Cambiar la apuesta" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6.5" rx="7" ry="2.8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 6.5v4c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-4M5 10.5v4c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-4M5 14.5v3.5c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-3.5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+        <div class="selector" id="selectorApuesta" hidden>
+          <small>Apuesta</small>
+          <div class="selector-fila"><button type="button" id="menos" aria-label="Bajar apuesta">−</button><b id="apuestaSel">1,00</b><button type="button" id="mas" aria-label="Subir apuesta">+</button></div>
+          <div class="selector-lista" id="listaApuestas"></div>
+        </div>
+      </div>
+    </div>
+    <div class="placas">
+      <div class="placa p-saldo"><span class="sr">Saldo</span><b id="saldo">1.000,00</b></div>
+      <div class="placa p-apuesta"><span class="sr">Apuesta</span><b id="apuesta">1,00</b></div>
+      <div class="placa p-premio"><span class="sr">Premio</span><b id="premio">0,00</b></div>
+      <div class="placa p-mult"><span class="sr">Multiplicador</span><b id="multN">–</b></div>
+    </div>
+    <div class="barra-der">
+      <div class="bt-auto-w">
+        <button class="bt bt-auto" id="btnAuto" type="button" aria-label="Giro automático" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 1-8 5.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M2.6 4.6 4 9.4l4.7-1.3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 8.3v7.4l6-3.7z" fill="currentColor"/></svg><span class="auto-n" id="autoN" hidden>0</span></button>
+        <div class="selector" id="selectorAuto" hidden>
+          <small>Giros automáticos</small>
+          <div class="selector-lista"><button type="button" data-n="10">10</button><button type="button" data-n="25">25</button><button type="button" data-n="50">50</button><button type="button" data-n="100">100</button></div>
+          <em>Se corta si entrás a tiradas gratis, si ganás 100 veces la apuesta o si no te alcanza el saldo.</em>
+        </div>
+      </div>
+      <button class="bt bt-turbo rapido" id="rapido" type="button" aria-pressed="false" aria-label="Turbo: animaciones rápidas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6.2z" fill="currentColor"/></svg></button>
+    </div>
+    <button class="girar" id="girar" type="button" aria-label="Girar">
+      <span class="girar-aro"></span>
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 7a17 17 0 0 1 15.6 10.3" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round"/><path d="m41.5 10.5-1.6 7.6-7.4-2.4" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 41A17 17 0 0 1 8.4 30.7" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round"/><path d="m6.5 37.5 1.6-7.6 7.4 2.4" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 17.5c-3.6 0-6 2.6-6 6.3 0 4.4 3 7.7 6 9.7 3-2 6-5.3 6-9.7 0-3.7-2.4-6.3-6-6.3z" fill="currentColor"/><path d="M17.3 21.3c1.8-2.9 4-3.8 6.7-3.8s4.9.9 6.7 3.8c-4.3-1-9.1-1-13.4 0z" fill="#5a3412"/></svg>
+    </button>
+  </section>
+
+  <footer class="pie">
+    <span>Demo con créditos de juego: sin dinero real ni premios.</span>
+    <span>Sesión <b id="tiempo">0:00</b> · resultado <b id="neto">+0,00</b></span>
+    <a href="#" id="lnkResp">Juego responsable</a>
+  </footer>
+</main>
+
+<dialog class="modal" id="modalInfo">
+  <form method="dialog"><button class="cerrar" aria-label="Cerrar">✕</button></form>
+  <h2>Cómo se juega</h2>
+  <ol>
+    <li><b>Pagos por cantidad:</b> 8 o más símbolos iguales en cualquier lugar de la grilla pagan. Desaparecen, cae lo de arriba y se sigue (cascadas).</li>
+    <li><b>El árbol crece:</b> cada 2 cascadas seguidas crece el árbol. A veces Ratatoskr roe una rama y se abre una columna al costado (hasta 7), y si no, las raíces abren una fila abajo (hasta 8). Con cada fila o columna nueva hace falta 1 igual más para ganar.</li>
+    <li><b>Manzanas de Iðunn:</b> caen con un multiplicador y maduran +1 en cada cascada que sobreviven. Al final del giro, si hubo premio, se suman y lo multiplican.</li>
+    <li><b>La bellota de Ratatoskr:</b> en cada giro la ardilla tira una bellota comodín. La bellota completa a un símbolo que ya tiene 7 o más (al que más paga).</li>
+    <li><b>La subida de Ratatoskr:</b> algunos símbolos traen una <b>gota de savia</b>. Cada gota que gana sube por el árbol, y con 25 la ardilla llega al mundo siguiente y pasa algo en ese mismo giro:
+      <ul id="listaMundos"></ul>
+      Después de Asgard la subida vuelve a empezar desde las raíces. Cada apuesta tiene su propia subida, que queda guardada.</li>
+    <li><b>Runas del árbol:</b> 4 runas dan 14 tiradas gratis, 5 dan 17 y 6 dan 22. En las tiradas gratis, 3 runas dan 5 más.</li>
+    <li><b>En las tiradas gratis despiertan los guardianes:</b>
+      <ul>
+        <li><b>Ratatoskr</b> se lleva las manzanas de cada tirada con premio a un multiplicador que no se pierde hasta el final.</li>
+        <li><b>El dragón</b> muerde las raíces con 2 cascadas en una tirada y abre una fila para todo el bono.</li>
+        <li><b>El águila</b> a veces chilla al empezar la tirada y duplica las manzanas.</li>
+      </ul>
+    </li>
+  </ol>
+  <h3>Pagos con 5 filas (× apuesta)</h3>
+  <div class="tabla-pagos" id="tablaPagos"></div>
+  <p class="nota" id="notaMat"></p>
+  <p><button class="btn-ok" id="btnDemoBono" type="button">Ver tiradas gratis (vista previa, no usa saldo)</button></p>
+</dialog>
+
+<dialog class="modal" id="modalResp">
+  <form method="dialog"><button class="cerrar" aria-label="Cerrar">✕</button></form>
+  <h2>Juego responsable</h2>
+  <p>Esta es una demo de Valkyr Games para mostrar el juego a casinos y proveedores. Se juega con créditos ficticios: no se puede depositar, apostar dinero real ni cobrar premios.</p>
+  <p>En un casino real, los slots son juegos de azar: el resultado de cada giro es aleatorio y, a la larga, la casa siempre gana. Jugá solo por diversión, con un límite de tiempo y de plata que te puedas permitir perder, y nunca para recuperar pérdidas.</p>
+  <p>Si sentís que el juego dejó de ser un entretenimiento, pedí ayuda. En <a href="https://findahelpline.com/es-419/topics/gambling" target="_blank" rel="noopener">findahelpline.com</a> están las líneas gratuitas de cada país.</p>
+  <p>Cada 20 minutos de juego la demo te muestra cuánto tiempo llevás y tu resultado.</p>
+</dialog>
+
+<dialog class="modal" id="modalPausa">
+  <h2>¿Una pausa?</h2>
+  <p id="pausaTexto"></p>
+  <form method="dialog"><button class="btn-ok">Seguir jugando</button></form>
+</dialog>
+
+<script src="lib/pixi.min.js"></script>
+<script src="particulas.js"></script>
+<script src="motor.js"></script>
+<script src="subida.js"></script>
+<script src="ambiente.js"></script>
+<script src="juego.js"></script>
+<script src="ramas.js"></script>
+</body>
+</html>
