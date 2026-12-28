@@ -781,6 +781,7 @@ export class Game {
     this.ui.bumpLives();
     this.ui.setCombo(run.combo);
     this.stage.env.setCombo(run.combo); this.drive.setCombo(run.combo);
+    if (this.inf2on) this.inf2.resume(); // la Máquina Imposible vuelve de la vista final al zócalo
     this.stage.setCamMode('play');
     this.scene.fog.near = 22;
     this.scene.fog.far = 62;
