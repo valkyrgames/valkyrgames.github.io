@@ -1147,6 +1147,18 @@ export class Inf2 {
     if (st.camMode !== 'cine') st.setCamMode('cine');
   }
 
+  /**
+   * REVIVIR: sale de la vista final y vuelve al zócalo donde se perdió, al instante y con el detalle
+   * de siempre. Sin esto la máquina quedaba parada y centrada como en la vista final (con la niebla
+   * congelada) y la cámara de juego apuntaba a cualquier lado.
+   */
+  resume() {
+    if (!this.on || !this.final) return;
+    this.final = null;
+    this.admire = 0;
+    this.present(true);
+  }
+
   debug() {
     const tiers = [0, 0, 0, 0];
     let animParts = 0;
