@@ -9,6 +9,7 @@ import {
 import { WORKSHOPS } from './campaign.js';
 import { loadProgress } from './level.js';
 import * as online from './online.js';
+import { isNative } from './platform/native.js';
 import { LANG, locale } from './i18n.js';
 
 const $ = (id) => document.getElementById(id);
@@ -368,6 +369,8 @@ export class ProfileUI {
     this.game.ui.el.start.classList.remove('show');
     $('profile').classList.add('show');
     this.show(tab);
+    // el SDK de Google queda listo antes de tocar "Iniciar sesión" (si no, el celu bloquea la ventana)
+    if (!this.user) online.preload();
   }
   close() {
     $('pf-pick')?.classList.remove('show');
@@ -601,19 +604,35 @@ ${daily}
 
   async signIn() {
     this.authErr = '';
-    try { await online.signInGoogle(); } catch (e) {
-      console.warn('[perfil] login', e);
-      const code = e?.code || '';
-      this.authErr = /unauthorized-domain/.test(code) ? 'Este sitio todavía no está autorizado para iniciar sesión.'
-        : code === 'fip/native-auth-unavailable' ? 'El inicio de sesión todavía no está configurado en esta versión de la app.'
-          : 'No se pudo iniciar sesión. Probá de nuevo.';
+    // Google no deja iniciar sesión dentro de Instagram, Facebook, TikTok, etc.: avisar antes de fallar
+    if (!isNative() && online.inAppBrowser()) {
+      this.authErr = 'Para iniciar sesión, abrí el juego en Chrome o Safari (desde este navegador Google no lo permite).';
       this.render();
+      return;
     }
+    try { await online.signInGoogle(); } catch (e) { this.authFailed(e); }
+  }
+
+  authFailed(e) {
+    console.warn('[perfil] login', e);
+    const code = e?.code || '';
+    const msg = e?.message || '';
+    this.authErr = /unauthorized-domain/.test(code) ? 'Este sitio todavía no está autorizado para iniciar sesión.'
+      : code === 'fip/native-auth-unavailable' ? 'El inicio de sesión todavía no está configurado en esta versión de la app.'
+        : /network-request-failed|timeout/.test(code + msg) ? 'Sin conexión. Revisá internet y probá de nuevo.'
+          : /web-storage-unsupported|fip\/redirect-lost/.test(code) ? 'Tu navegador no dejó completar el inicio de sesión. Probá en Chrome o Safari, fuera del modo incógnito.'
+            : /popup-blocked/.test(code) ? 'El navegador bloqueó la ventana de Google. Tocá de nuevo «Iniciar sesión».'
+              : /\b10:|DEVELOPER_ERROR|Developer console/i.test(msg) ? 'El inicio de sesión de esta versión de la app no está habilitado. Actualizá la app o probá más tarde.'
+                : 'No se pudo iniciar sesión. Probá de nuevo.';
+    if (this.isOpen) this.render();
   }
 
   /** Cambió la sesión: trae la copia de la nube, la une con la local y sube el récord. */
   async onUser(u) {
     this.user = u;
+    // volvió de Google por redirección sin poder abrir la sesión: decirlo en vez de no hacer nada
+    const lost = online.takeRedirectError();
+    if (lost && !u) this.authFailed(lost);
     this.myRank = null;
     this.badge();
     if (u) {
