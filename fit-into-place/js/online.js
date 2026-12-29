@@ -24,6 +24,30 @@ let fb = null; // { app, auth, db, A (auth), F (firestore) }
 let loading = null;
 const listeners = new Set();
 let user = null;
+let redirectError = null; // error de la vuelta de una redirección (se muestra en el perfil)
+
+// marca propia de "se fue a Google por redirección": al volver hay que arrancar Firebase sí o sí para
+// completar el inicio de sesión (antes solo se arrancaba si ya había una sesión guardada y se perdía)
+// (fuera de los prefijos del juego: no entra en el respaldo nativo de guardados)
+const REDIRECT_KEY = 'fipAuth.redirect';
+const SEEN_KEY = 'fipAuth.seen';
+function redirectPending() {
+  try { return Date.now() - Number(localStorage.getItem(REDIRECT_KEY) || 0) < 10 * 60 * 1000; } catch (_) { return false; }
+}
+function setRedirectPending(on) {
+  try { if (on) localStorage.setItem(REDIRECT_KEY, String(Date.now())); else localStorage.removeItem(REDIRECT_KEY); } catch (_) { /* sin storage */ }
+}
+
+/** Error de la última vuelta por redirección (y se olvida). */
+export function takeRedirectError() { const e = redirectError; redirectError = null; return e; }
+
+/**
+ * Navegadores dentro de otras apps (Instagram, Facebook, TikTok, WebView de Android...): Google no deja
+ * iniciar sesión ahí (error 403 disallowed_useragent). Hay que abrir el juego en Chrome o Safari.
+ */
+export function inAppBrowser(ua = (typeof navigator !== 'undefined' && navigator.userAgent) || '') {
+  return /FBAN|FBAV|FB_IAB|Instagram|Line\/|MicroMessenger|TikTok|musical_ly|Bytedance|Snapchat|Twitter|; wv\)/i.test(ua);
+}
 
 // import con URL armada en tiempo de ejecución: el empaquetador no intenta incluir el SDK
 const load = (name) => import(/* @vite-ignore */ SDK + name);
@@ -39,8 +63,17 @@ async function boot() {
       const db = F.getFirestore(app);
       try { await A.setPersistence(auth, A.browserLocalPersistence); } catch (_) { /* navegador sin storage */ }
       // vuelta de un inicio de sesión por redirección (celulares que bloquean ventanas emergentes)
-      try { await A.getRedirectResult(auth); } catch (_) { /* nada pendiente */ }
-      A.onAuthStateChanged(auth, (u) => { user = u ? { uid: u.uid, name: u.displayName || '', photo: u.photoURL || '' } : null; for (const f of listeners) f(user); });
+      try { await A.getRedirectResult(auth); } catch (e) { redirectError = e; }
+      if (redirectPending()) {
+        setRedirectPending(false);
+        // volvió de Google pero el navegador no dejó leer la sesión (bloqueo de almacenamiento de terceros)
+        if (!auth.currentUser && !redirectError) { redirectError = new Error('redirect sin sesión'); redirectError.code = 'fip/redirect-lost'; }
+      } else redirectError = null;
+      A.onAuthStateChanged(auth, (u) => {
+        user = u ? { uid: u.uid, name: u.displayName || '', photo: u.photoURL || '' } : null;
+        try { if (u) localStorage.setItem(SEEN_KEY, '1'); else localStorage.removeItem(SEEN_KEY); } catch (_) { /* sin storage */ }
+        for (const f of listeners) f(user);
+      });
       fb = { app, auth, db, A, F };
       return fb;
     })().catch((e) => { loading = null; throw e; });
@@ -53,7 +86,16 @@ export function warmup() {
   if (!onlineAvailable()) return;
   let had = false;
   try { had = Object.keys(localStorage).some((k) => k.startsWith('firebase:authUser:')); } catch (_) { /* sin storage */ }
-  if (had) boot().catch(() => {});
+  // también al volver de una redirección (todavía sin sesión guardada) o si la sesión quedó guardada
+  // en IndexedDB (persistencia por defecto de Firebase) en vez de localStorage
+  try { had = had || !!localStorage.getItem(SEEN_KEY); } catch (_) { /* sin storage */ }
+  if (had || redirectPending()) boot().catch(() => {});
+}
+
+/** Precarga el SDK (al abrir el perfil): así el botón abre la ventana de Google en el mismo toque. */
+export function preload() {
+  if (!onlineAvailable() || fb || isNative()) return;
+  boot().catch(() => {});
 }
 
 export function onUser(fn) { listeners.add(fn); fn(user); return () => listeners.delete(fn); }
@@ -84,17 +126,31 @@ async function signInGoogleNative({ auth, A }) {
   return user;
 }
 
-export async function signInGoogle() {
-  const { auth, A } = await boot();
+export function signInGoogle() {
+  // Con el SDK ya cargado (preload al abrir el perfil) la ventana de Google se abre SIN esperar nada:
+  // los navegadores de celular (sobre todo Safari) bloquean una ventana que se abre después de una
+  // espera, y la alternativa por redirección no funciona en navegadores que bloquean el almacenamiento
+  // de terceros (el inicio de sesión "no entra" en el celu).
+  if (fb) return signInWith(fb);
+  return boot().then(signInWith);
+}
+
+async function signInWith({ auth, A }) {
   if (isNative()) return signInGoogleNative({ auth, A });
   const prov = new A.GoogleAuthProvider();
   prov.setCustomParameters({ prompt: 'select_account' });
   try {
     await A.signInWithPopup(auth, prov);
   } catch (e) {
-    // ventana emergente bloqueada o no soportada (WebView): por redirección
-    if (/popup-blocked|operation-not-supported|popup-closed-by-browser/.test(e?.code || '')) await A.signInWithRedirect(auth, prov);
-    else if (!/popup-closed-by-user|cancelled-popup-request/.test(e?.code || '')) throw e;
+    const code = e?.code || '';
+    if (/popup-closed-by-user|cancelled-popup-request/.test(code)) return user;
+    // ventana emergente bloqueada o no soportada: por redirección (marcada, para completarla al volver)
+    if (/popup-blocked|operation-not-supported|popup-closed-by-browser/.test(code)) {
+      setRedirectPending(true);
+      await A.signInWithRedirect(auth, prov);
+      return user;
+    }
+    throw e;
   }
   return user;
 }
